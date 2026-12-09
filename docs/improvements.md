@@ -25,7 +25,13 @@ base 1584, `heads2` 1667 (**+83 Elo**), `ar2` 1664 (+80), so the puzzle gain hol
 better reply prediction doesn't help. Next: a 20M-position check of base vs `heads2` (the gain may
 shrink with more data), then a 180M `heads2` run compared against Phase 4.
 
-## Next: ray-visibility attention batch (ray1), see ray_attention_plan.md
+## Next
+
+- **recur20** (planned, docs/recurrence_plan.md): at 20M positions, heads2 vs base, plus more
+  computation per move: a shared recurrent core (fixed 2 iterations; random 1-4 with a test-time
+  sweep) and line refinement (5 candidate lines refined together, read by the move choice).
+  About $7-9 with 2 seeds.
+- **ray1** (planned, ray_attention_plan.md): exact ray-visibility relations in attention, at 2M.
 
 ## Priority shortlist
 
