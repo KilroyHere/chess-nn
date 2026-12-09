@@ -73,7 +73,7 @@ svg .lbl { fill: var(--text-primary); font-size: 12px; }
   </div>
   <div class="card"><h2>Runs</h2><div id="runs"></div></div>
   <div class="card"><h2>Elo matches vs Stockfish 19</h2><div id="matches"></div>
-    <p class="note">600 games per model (200 each at 1600, 1900, 2200); standard error about ± 15–20 Elo.</p></div>
+    <p class="note">600 games per model, 200 at each Stockfish level shown; standard error about ± 15–20 Elo. Shows the selected batch's matches when it has any, otherwise all.</p></div>
   <div class="card md" id="cardBox"></div>
   <div class="tip" id="tip" role="tooltip"></div>
 </div>
@@ -212,11 +212,13 @@ function renderRuns(rs) {
 }
 
 function renderMatches() {
-  const ms = [...DATA.matches].sort((a, b) => b.elo - a.elo);
+  // The selected batch's matches (played by it, or of its runs) when it has any, else all of them.
+  const mine = DATA.matches.filter((m) => m.batch === current || m.run_id.startsWith(current + "."));
+  const ms = [...(mine.length ? mine : DATA.matches)].sort((a, b) => b.elo - a.elo);
   if (!ms.length) { $("matches").innerHTML = '<div class="empty">No matches recorded.</div>'; return; }
-  const lv = Object.keys(ms[0].levels);
+  const lv = [...new Set(ms.flatMap((m) => Object.keys(m.levels)))].sort((a, b) => a - b);
   $("matches").innerHTML = `<table><thead><tr><th>Model</th><th>Weights</th>${lv.map((l) => `<th class="num">SF ${l} W–D–L</th>`).join("")}<th class="num">Elo</th></tr></thead><tbody>`
-    + ms.map((m) => `<tr><td class="mono">${esc(m.run_id)}</td><td>${esc(m.weights)}</td>${lv.map((l) => { const [w, d, L] = m.levels[l] || []; return `<td class="num">${w}–${d}–${L} <span style="color:var(--text-secondary)">${((w + d / 2) / (w + d + L)).toFixed(3)}</span></td>`; }).join("")}<td class="num"><b>${m.elo}</b></td></tr>`).join("")
+    + ms.map((m) => `<tr><td class="mono">${esc(m.run_id)}</td><td>${esc(m.weights)}</td>${lv.map((l) => { if (!m.levels[l]) return `<td class="num" style="color:var(--text-secondary)">—</td>`; const [w, d, L] = m.levels[l]; return `<td class="num">${w}–${d}–${L} <span style="color:var(--text-secondary)">${((w + d / 2) / (w + d + L)).toFixed(3)}</span></td>`; }).join("")}<td class="num"><b>${m.elo}</b></td></tr>`).join("")
     + "</tbody></table>";
 }
 
