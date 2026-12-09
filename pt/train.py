@@ -327,7 +327,9 @@ def main():
         torch.save({"model": model.state_dict(), "opt": opt.state(), "ema": ema, "it": it}, tmp)
         os.replace(tmp, ckpt_path)
 
-    fwd = model if args.no_compile or dev.type != "cuda" else torch.compile(model)
+    if args.iters_train:  # one graph per repeat count (a symbolic count breaks the core loop)
+        torch._dynamo.config.cache_size_limit = max(torch._dynamo.config.cache_size_limit, 32)
+    fwd = model if args.no_compile or dev.type != "cuda" else torch.compile(model, dynamic=False if args.iters_train else None)
 
     @torch.no_grad()
     def evaluate():

@@ -264,16 +264,20 @@ class Pawn(nn.Module):
         n_grad = min(bptt, r) if bptt else r
         out = []
         for t in range(r):
+            # Truncation by detaching, not by turning gradients off: under CUDA autocast a no-grad repeat
+            # caches bf16 weight copies without autograd history, the later repeats reuse them, and the
+            # core weights then get no gradient at all. (A run-time grad switch also breaks torch.compile.)
+            if t and t == r - n_grad:
+                x = x.detach()
             if t:
                 x = x + self.inject * e
-            with torch.set_grad_enabled(torch.is_grad_enabled() and t >= r - n_grad):
-                for b in self.blocks[P : P + C]:
-                    x = blk(b, x)
-                if m:
-                    lg = self.refine_logits(x)
-                    out.append(lg)
-                    fb = self.refine_feedback(lg)
-                    x = torch.cat([x[:, :64], x[:, 64 : 64 + m] + fb.to(x.dtype), x[:, 64 + m :]], 1)
+            for b in self.blocks[P : P + C]:
+                x = blk(b, x)
+            if m:
+                lg = self.refine_logits(x)
+                out.append(lg)
+                fb = self.refine_feedback(lg)
+                x = torch.cat([x[:, :64], x[:, 64 : 64 + m] + fb.to(x.dtype), x[:, 64 + m :]], 1)
         for b in self.blocks[P + C :]:
             x = blk(b, x)
         return x, out
