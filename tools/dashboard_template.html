@@ -68,8 +68,8 @@ svg .lbl { fill: var(--text-primary); font-size: 12px; }
   <div class="grid2">
     <div class="card"><h2 id="barTitle">Puzzle accuracy by arm</h2><div id="bars"></div>
       <p class="note">Large dot: mean over seeds (EMA weights); small dots: each seed; whiskers: ± 1 SD. The axis is zoomed, not from zero. 10K Lichess puzzles (DeepMind protocol).</p></div>
-    <div class="card"><h2>By puzzle rating, vs the batch's first arm</h2><div id="bands"></div>
-      <p class="note">Cells show accuracy (%) and the change vs the first arm in points. Blue is better, red is worse.</p></div>
+    <div class="card"><h2>By puzzle rating, vs the batch's baseline</h2><div id="bands"></div>
+      <p class="note">Cells show accuracy (%) and the change vs the top row in points: the batch's baseline or control arm, else its first arm. Blue is better, red is worse.</p></div>
   </div>
   <div class="card"><h2>Runs</h2><div id="runs"></div></div>
   <div class="card"><h2>Elo matches vs Stockfish 19</h2><div id="matches"></div>
@@ -165,6 +165,9 @@ function renderBars(A) {
 
 function renderBands(A) {
   const withBands = A.filter((a) => a.list.some((r) => (r.metrics_ema.puzzle_bands || r.metrics.puzzle_bands)));
+  // Reference row: the batch's baseline/control arm if it has one, else the first arm.
+  const isRef = (a) => /(^|_)(base|baseline|control)(_|$)/.test(a.arm);
+  withBands.sort((a, b) => isRef(b) - isRef(a));
   if (!withBands.length) { $("bands").innerHTML = '<div class="empty">No results yet.</div>'; return; }
   const bandOf = (r) => r.metrics_ema.puzzle_bands || r.metrics.puzzle_bands || {};
   const keys = Object.keys(bandOf(withBands[0].list[0])).filter((k) => bandOf(withBands[0].list[0])[k][1] >= 50);

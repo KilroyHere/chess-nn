@@ -30,8 +30,6 @@ HW = {"lines_base_s0": L4 | {"concurrent_runs": 2}, "lines_heads2_s0": L4 | {"co
       "lines_ar2_s0": T4 | {"concurrent_runs": 1}, "lines_ar3_s0": T4 | {"concurrent_runs": 1},
       # ar2_s1 was 3 min from done on the T4 when the spot box was reclaimed; both s1 ar runs reran on an L4.
       "lines_ar2_s1": L4 | {"concurrent_runs": 2}, "lines_ar3_s1": L4 | {"concurrent_runs": 2}}
-NOTE = ("Data: data/lichess_l, re-prepared on the box with lines; same positions as data/lichess "
-        "train_000/val (logs/data_compare.txt). Hardware differs by run (see perf), so pos/s is not "
-        "comparable across arms; the card has a same-GPU speed check.")
+NOTE = "Hardware differs by run (see perf): pos/s is not comparable across arms; see the card."
 over = {n: {"code": {"commit": COMMIT, "code_hash": code_hash}, "perf": HW[n], "notes": NOTE} for n in names}
 track.ingest("lines", res, upload="--no-upload" not in sys.argv, overrides=over)

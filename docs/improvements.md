@@ -10,18 +10,19 @@ Everything we could try to make the model stronger, beyond the plan already agre
 Gains below are educated guesses unless a source is given. "Elo" means against Elo-limited
 Stockfish 19 on our match setup (600 games, ±15–20).
 
-## Current plan (not repeated below)
+## Done: best-line test (2026-12-09, card: experiments/cards/lines.md)
 
-A test batch at 2M positions, 2 seeds each, about $2–3, with these arms:
+2M positions, 2 seeds per arm, against a baseline on the same data:
 
-1. **Baseline:** the Phase 2 best config. Reuse the Phase 2 runs if the re-prepared data matches them
-   byte for byte.
-2. **Extra heads:** predict moves 2–3 of Stockfish's top line from the root position.
-3. **Autoregressive lines, 2 move tokens:** each predicted move is conditioned on the moves before
-   it, trained on all 5 of Stockfish's lines.
-4. **Autoregressive lines, 3 move tokens:** the same, one move longer.
+| Arm | Puzzles gain | Train speed | Verdict |
+|---|---|---|---|
+| Extra heads for moves 2–3 of the top line (`heads2`) | **+3.4 pts** (+3.7, +3.0) | −5% | **Adopt** |
+| Autoregressive lines, 2 move tokens (`ar2`) | +2.7 pts | −42% | Drop: too slow, not better than heads |
+| Autoregressive lines, 3 move tokens (`ar3`) | +2.1 pts | −46% | Drop |
 
-It needs `prep.py` to keep moves 2–4 of each line; today it keeps only the first move.
+The play-time model is unchanged. To confirm at scale: the gain may shrink at 180M positions.
+
+## Next: ray-visibility attention batch (ray1), see ray_attention_plan.md
 
 ## Priority shortlist
 
@@ -88,7 +89,7 @@ It needs `prep.py` to keep moves 2–4 of each line; today it keeps only the fir
 | Idea | What | Why / evidence | Cost | Expected gain |
 |---|---|---|---|---|
 | One-step lookahead check | Score each legal move by running the model on the resulting position and reading the value head | About 30 extra forward passes per move; no longer strictly "no search" | Free | +100–200 Elo (guess) |
-| Refutation check | With the autoregressive line model, query the opponent's reply to each top candidate and drop refuted moves | A step towards search; uses what the model learned from lines 2–5 | Free once that model exists | Unknown |
+| Refutation check | With an autoregressive line model (ar arms trained 42–46% slower; dropped for now), query the opponent's reply to each top candidate and drop refuted moves | A step towards search; uses what the model learned from lines 2–5 | Free once that model exists | Unknown |
 | Test-time mirroring | Average predictions over the position and its mirror (when no castling rights) | Cheap ensembling | 2× compute | Small |
 | Learned draw handling | Replace the play page's hand-written repetition rule with history inputs | Cleaner behaviour | Comes with history | Small |
 
