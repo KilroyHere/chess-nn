@@ -3,7 +3,7 @@
     python infra/aws/mkprep_lines.py <n_shards>     # from the repo root; writes infra/aws/out/userdata_prep_lines.sh
 
 Shards are data/lichess_l/{val,train_000..}.npz; the old Phase 2 shards with the same names are presigned for
-the position check. Code shipped is `git archive HEAD` (prep.py).
+the position check. Code shipped is `git archive HEAD` (prep.py and the pawn package it imports).
 """
 import subprocess
 import sys
@@ -12,7 +12,7 @@ import boto3
 
 n = int(sys.argv[1])
 O = "infra/aws/out"
-subprocess.run(f"mkdir -p {O} && git archive --format=tar HEAD prep.py | gzip > {O}/prep_code.tgz", shell=True, check=True)
+subprocess.run(f"mkdir -p {O} && git archive --format=tar HEAD prep.py pawn | gzip > {O}/prep_code.tgz", shell=True, check=True)
 s3 = boto3.client("s3", region_name="us-east-1")
 B, R = "getkite-943436166711-us-east-1", "pawn-experiments/"
 P = R + "prep_lines/"

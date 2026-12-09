@@ -24,6 +24,9 @@ while (b := r.read(1 << 22)):
     sys.stdout.buffer.write(b)
 " | $PY prep.py --out lichess_l --max ${MAX:-20000000} --puzzles puzzles.csv
 ls -la lichess_l
+N=$(ls lichess_l/train_*.npz 2>/dev/null | wc -l)
+WANT=$(( ${MAX:-20000000} / 2000000 ))
+[ -s lichess_l/val.npz ] && [ "$N" -ge "$WANT" ] || { echo "PREP_FAILED: $N train shards, want $WANT"; exit 1; }
 
 # Same positions as data/lichess (Phase 2)? Then the old 20M numbers are comparable too.
 for f in lichess_l/*.npz; do
@@ -31,7 +34,7 @@ for f in lichess_l/*.npz; do
   curl -sf --retry 4 -o old/$n "$(url get lichess/$n)" || echo "download failed old/$n"
 done
 $PY -c "
-import numpy as np, glob, os
+import numpy as np, glob, os, sys
 ok = True
 for f in sorted(glob.glob('lichess_l/*.npz')):
     n = os.path.basename(f)
@@ -43,7 +46,8 @@ for f in sorted(glob.glob('lichess_l/*.npz')):
     except Exception as e:
         print(n, 'compare failed', e, flush=True); ok = False
 print('ALL_SAME' if ok else 'NOT_ALL_SAME')
-"
+sys.exit(0 if ok else 1)
+" || { echo PREP_FAILED: positions differ from data/lichess; exit 1; }
 for f in lichess_l/*.npz; do
   n=lichess_l/$(basename $f)
   for t in 1 2 3 4; do curl -sf -X PUT -T "$f" "$(url put $n)" && { echo "uploaded $n"; break; }; sleep $((t * 10)); done
