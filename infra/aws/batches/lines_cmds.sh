@@ -26,10 +26,11 @@ for n in ['val.npz', 'train_000.npz']:
 " > logs/data_compare.txt 2>&1
 upload
 for s in 0 1; do
-  run lines_base_s$s --seed $s $L2 $BEST &
-  run lines_heads2_s$s --seed $s $L2 $BEST --line-mode heads --line-len 2 &
-  wait
-  run lines_ar2_s$s --seed $s $L2 $BEST --line-mode ar --line-len 2 --line-pvs 5 &
-  run lines_ar3_s$s --seed $s $L2 $BEST --line-mode ar --line-len 3 --line-pvs 5 &
-  wait
+  # Wait on these two PIDs only: a bare `wait` also waits on gpu_box.sh's endless upload loop and hangs.
+  run lines_base_s$s --seed $s $L2 $BEST & a=$!
+  run lines_heads2_s$s --seed $s $L2 $BEST --line-mode heads --line-len 2 & b=$!
+  wait $a $b
+  run lines_ar2_s$s --seed $s $L2 $BEST --line-mode ar --line-len 2 --line-pvs 5 & a=$!
+  run lines_ar3_s$s --seed $s $L2 $BEST --line-mode ar --line-len 3 --line-pvs 5 & b=$!
+  wait $a $b
 done

@@ -12,7 +12,7 @@ upload() {
   curl -s -X PUT -T /tmp/res.tgz "$RES_URL" >/dev/null
   curl -s -X PUT -T /var/log/pawn.log "$LOG_URL" >/dev/null
 }
-( while true; do sleep 120; upload; done ) &
+( while true; do sleep 120; upload; done ) & disown  # disowned so a bare `wait` in cmds.sh does not wait on it
 trap 'upload; shutdown -h now' EXIT
 
 nvidia-smi
