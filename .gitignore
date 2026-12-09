@@ -3,3 +3,7 @@ checkpoints/
 __pycache__/
 .venv/
 .DS_Store
+# launch packaging: holds presigned S3 URLs
+infra/aws/out/
+*.ckpt.pt
+experiments/*.tmp

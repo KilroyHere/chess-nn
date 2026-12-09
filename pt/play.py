@@ -1,0 +1,112 @@
+"""Play Pawn (policy only, no search) against Stockfish at fixed UCI_Elo levels.
+
+    python -m pt.play out/best_ema --levels 1600 1900 2200 --games 200 --avoid-repetition
+
+PyTorch port of play.py. The Stockfish worker pool is sized to the CPU count so Stockfish never
+gets less CPU than its 50 ms per move (oversubscription would weaken it and inflate the Elo).
+"""
+
+import argparse
+import json
+import math
+import os
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+
+import chess
+import chess.engine
+import numpy as np
+
+from pt.engine import Engine
+from pt.model import load
+
+
+def play_level(engine, level, games, movetime, open_plies, temp, seed, avoid_repetition, sf_path="stockfish"):
+    rng = np.random.default_rng(seed)
+    sfs = [chess.engine.SimpleEngine.popen_uci(sf_path) for _ in range(games)]
+    for sf in sfs:
+        sf.configure({"UCI_LimitStrength": True, "UCI_Elo": level, "Threads": 1, "Hash": 16})
+    boards = [chess.Board() for _ in range(games)]
+    model_white = [i % 2 == 0 for i in range(games)]
+    limit = chess.engine.Limit(time=movetime)
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        while True:
+            live = [i for i, b in enumerate(boards) if not b.is_game_over(claim_draw=True) and b.ply() < 400]
+            if not live:
+                break
+            mine = [i for i in live if (boards[i].turn == chess.WHITE) == model_white[i]]
+            theirs = [i for i in live if i not in set(mine)]
+            opening = [i for i in mine if boards[i].ply() < open_plies]
+            rest = [i for i in mine if boards[i].ply() >= open_plies]
+            for group, t in ((opening, temp), (rest, 0.0)):
+                picks = engine.best_moves([boards[i] for i in group], t, rng, avoid_repetition)
+                for i, mv in zip(group, picks):
+                    boards[i].push(mv)
+            for i, res in zip(theirs, pool.map(lambda i: sfs[i].play(boards[i], limit), theirs)):
+                boards[i].push(res.move)
+    for sf in sfs:
+        sf.quit()
+    w = d = l = 0
+    draws = Counter()
+    for b, white in zip(boards, model_white):
+        out = b.outcome(claim_draw=True)
+        if out is None or out.winner is None:
+            d += 1
+            draws[out.termination.name.lower() if out else "move_cap"] += 1
+        elif out.winner == (chess.WHITE if white else chess.BLACK):
+            w += 1
+        else:
+            l += 1
+    score = (w + 0.5 * d) / games
+    return w, d, l, score, draws, list(zip(boards, model_white))
+
+
+def mle_elo(results):
+    """Maximum-likelihood rating given (opponent_elo, score, games) triples."""
+    best, best_ll = None, -1e18
+    for r in range(600, 3400):
+        ll = 0.0
+        for opp, s, n in results:
+            p = 1 / (1 + 10 ** ((opp - r) / 400))
+            ll += n * (s * math.log(p) + (1 - s) * math.log(1 - p))
+        if ll > best_ll:
+            best, best_ll = r, ll
+    return best
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("checkpoint")
+    ap.add_argument("--levels", type=int, nargs="+", default=[1320, 1600, 1900, 2200])
+    ap.add_argument("--games", type=int, default=100)
+    ap.add_argument("--movetime", type=float, default=0.05)
+    ap.add_argument("--open-plies", type=int, default=8, help="plies sampled with temperature for variety")
+    ap.add_argument("--temp", type=float, default=0.5)
+    ap.add_argument("--avoid-repetition", action="store_true")
+    ap.add_argument("--use-q", action="store_true", help="pick moves with the action-value head")
+    ap.add_argument("--stockfish", default="stockfish")
+    ap.add_argument("--json", help="write results here")
+    args = ap.parse_args()
+
+    import torch
+
+    engine = Engine(load(args.checkpoint, "cuda" if torch.cuda.is_available() else "cpu"), use_q=args.use_q)
+    rows = []
+    results = []
+    for k, level in enumerate(args.levels):
+        w, d, l, s, draws, _ = play_level(
+            engine, level, args.games, args.movetime, args.open_plies, args.temp, k, args.avoid_repetition, args.stockfish
+        )
+        rows.append({"level": level, "w": w, "d": d, "l": l, "score": s, "draws": dict(draws)})
+        perf = level + 400 * math.log10(max(s, 1e-3) / max(1 - s, 1e-3))
+        print(f"vs SF {level}: +{w} ={d} -{l}  score {s:.3f}  perf {perf:.0f}  draws {dict(draws)}", flush=True)
+        results.append((level, s, args.games))
+    elo = mle_elo(results)
+    print(f"estimated Elo (Stockfish UCI_Elo scale): {elo}")
+    if args.json:
+        with open(args.json, "w") as f:
+            json.dump({"checkpoint": args.checkpoint, "use_q": args.use_q, "levels": rows, "elo": elo}, f)
+
+
+if __name__ == "__main__":
+    main()

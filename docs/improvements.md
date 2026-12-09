@@ -1,0 +1,144 @@
+# Pawn: improvement backlog
+
+Everything we could try to make the model stronger, beyond the plan already agreed. The state as of
+9 December 2026:
+
+- **Phase 4 model:** 973K parameters, 76.4% on DeepMind's 10K puzzles, about 2132 Elo against
+  Stockfish 19.
+- **DAgger round 2:** 76.2% puzzles, about 2159 Elo.
+
+Gains below are educated guesses unless a source is given. "Elo" means against Elo-limited
+Stockfish 19 on our match setup (600 games, ±15–20).
+
+## Current plan (not repeated below)
+
+A test batch at 2M positions, 2 seeds each, about $2–3, with these arms:
+
+1. **Baseline:** the Phase 2 best config. Reuse the Phase 2 runs if the re-prepared data matches them
+   byte for byte.
+2. **Extra heads:** predict moves 2–3 of Stockfish's top line from the root position.
+3. **Autoregressive lines, 2 move tokens:** each predicted move is conditioned on the moves before
+   it, trained on all 5 of Stockfish's lines.
+4. **Autoregressive lines, 3 move tokens:** the same, one move longer.
+
+It needs `prep.py` to keep moves 2–4 of each line; today it keeps only the first move.
+
+## Priority shortlist
+
+| # | Idea | Cost | Expected gain | Why first |
+|---|---|---|---|---|
+| 1 | Train longer: 500M–1B positions | $5–12 | +30–60 Elo | Puzzles still rising at 180M; lowest risk |
+| 2 | Distil from a 10–20M teacher | $30–50 | +50–150 Elo | How Leela gained 100+ Elo with Chessformer |
+| 3 | Looped (shared-weight) layers | $3 to test | 0 to +2 puzzle pts | More compute per move at the same size; targets hard tactics |
+| 4 | Extra training targets: win/draw/loss, moves left | $1 to test | +0.5–1 pt | KataGo/Lc0 evidence; free at play time |
+| 5 | Attack-map, pin and check input features | $1 to test | 0 to +1.5 pts | Saves a tiny model layers of work |
+| 6 | Deeper DAgger labels (≥1M nodes), bigger rounds | $13 per 2M positions | Unclear | Round 2 showed +27 Elo on shallow labels |
+
+## A. Scale and training
+
+| Idea | What | Why / evidence | Cost | Expected gain |
+|---|---|---|---|---|
+| Train longer | Same model, 500M–1B fresh Lichess positions | Puzzles: 71.1% (51M) → 73.7% (102M) → 76.4% (180M), still rising | $5–12 | +30–60 Elo |
+| Bigger model | 4M or 10M parameters (drops the under-1M claim) | Chessformer: 2.5M → 4M = +87 Elo. DeepMind's 9M model plays about 2000 Elo vs humans | 3–10× compute per position | +150–250 Elo at 4M |
+| Distillation | Train a 10–20M teacher on Stockfish data, then train the 1M student on its full move distributions over about 1B positions, including the student's own games | Leela's Chessformer swap (+100 Elo). Teacher labels about 100× cheaper than Stockfish at 75K nodes, and easier for a small network to learn | $30–50 | +50–150 Elo |
+| Quantisation-aware training | Train with int8 or int4 weights, fitting 2–4× more parameters in the same bytes | Standard in on-device models | Low | Only if the real limit is file size or speed, not parameter count |
+| Hyperparameter sweep | Learning rate, batch size, Muon settings, EMA decay, weight decay, warmup | Never swept; we inherited Pawn's settings | $3–5 | +0.5–1 pt |
+| Policy-target temperature | Tune `POLICY_TAU` (now 0.02): how much weight Stockfish's 2nd–5th moves get | Softer targets carry more "dark knowledge"; never tuned | $1 | 0 to +1 pt |
+| Filter by analysis depth | Train only on Lichess evaluations above a depth threshold, or weight by depth | Shallow cloud evaluations are noisier labels | $1 | Small |
+| Hard-position oversampling | Weight tactical or high-error positions up (curriculum) | The model is weak on puzzles rated 2000+ | $1–2 | Small to moderate on hard bands |
+| Full ChessBench bags | Extract full per-move action values (not the one-pair-per-position training split) | DeepMind trained on 15B action values | CPU time for extraction | Small at our size |
+
+## B. Labels and training targets
+
+| Idea | What | Why / evidence | Cost | Expected gain |
+|---|---|---|---|---|
+| Win/draw/loss value head | Predict 3 outcome probabilities instead of one score | Chessformer and Lc0 use it; better draw handling and a more honest win meter | $1 | Small; better value quality |
+| 128-bin value head (HL-Gauss) | Classify the win chance into bins with Gaussian smoothing | DeepMind searchless model; "Stop Regressing" (2024) | $1 | Small |
+| Moves-left head | Predict how many moves the game has left | Lc0 uses it to convert won positions faster | $1 + needs game data | Small; better endgame conversion |
+| Deeper DAgger labels | Relabel at ≥1M nodes instead of 75K | Lichess cloud labels are deeper; DAgger may have taught shallower opinions | About 10× labelling CPU | Unclear; may unlock DAgger |
+| More, larger DAgger rounds | 10–20M relabelled positions per round, mixed into a long main run | Round 2 gave +27 Elo from only 4M relabelled positions | $15–30 | +20–50 Elo if the trend holds |
+| q head with mixed labels | Revisit the per-move value head with Lichess + ChessBench values | Phase 3: q-head play 71.8% vs policy 71.1% at 40M | Low | Small |
+| Full legal-move values | Stockfish value for every legal move (MultiPV = all), not just the top 5 | Richer policy target; it's what DeepMind used | Expensive labelling | Small to moderate |
+
+## C. Inputs
+
+| Idea | What | Why / evidence | Cost | Expected gain |
+|---|---|---|---|---|
+| Attack maps, pins, checks | Per-square attacker and defender counts, pinned pieces, checking lines as extra inputs | Frees a tiny model from computing them; costs almost no parameters | $1 to test + browser engine code | 0 to +1.5 pts |
+| Position history | Last 7 positions as extra input, blanked out 5% of the time in training | Chessformer +1.4 pts move-matching; Lc0 standard; learned repetition handling | Pipeline work: data must keep game context | Small; fixes repetition behaviour |
+| Repetition and 50-move counters | Feed the repetition count and the half-move clock | Cheap substitute for history; the play page now uses a hand-written repetition rule | Low | Small; fewer drawn won games |
+| Register tokens | 1–4 extra tokens for board-wide facts (material, king safety) | "Vision Transformers Need Registers" (2023); KataGo global pooling | $1 | Small |
+| Mirror augmentation | Left-right mirror positions with no castling rights | A real symmetry of chess once castling is gone; free extra data | Low | Small |
+
+## D. Architecture
+
+| Idea | What | Why / evidence | Cost | Expected gain |
+|---|---|---|---|---|
+| Looped layers | Shared-weight middle block run 2–4×; optionally a random loop count in training, so more loops can be used on hard positions | TRM (7M beats 27M on reasoning puzzles); Deep Thinking nets on chess puzzles; looped transformers (Saunshi, ICLR 2025) | $3 to test | 0 to +2 pts, concentrated in hard bands |
+| Ray-visibility attention (planned next) | Exact occupancy-based relations (visible lines, x-rays split by blocker colour, knight, king, attacks) as learned per-relation attention biases or masks; one arm replaces GAB | Diagnostic: Phase 4 already learns line of sight but only from layer 3, using about 15% of heads; x-rays weakly. See ray_attention_plan.md | About $1–1.5 to test | 0 to +1 pt overall, more on 2000+ tactics |
+| Move-geometry bias | Learned bias per move shape (from-to offset × piece type) in the policy head | The from-to head learns knight and diagonal shapes from scratch | A few thousand parameters | Small |
+| Underpromotion handling | Explicit logits for promoting to knight, bishop or rook | Currently folded into queen promotions | Low | Tiny; correctness in rare positions |
+| GAB tuning | Size of the board-shaped attention bias (templates, hidden size) | GAB was Chessformer's biggest single gain (+83 Elo); our sizes are inherited | $1–2 | Small |
+| Width vs depth at 1M | For example 12 layers × 80 wide, or 6 × 112, instead of 8 × 96 | Never tested; tactics may favour depth | $2 | Unknown |
+| Norm and activation tweaks | QK-norm, DeepNorm, Mish (Lc0) | Stability and speed more than strength | $1 | Small |
+| Tied or factorised embeddings | Free parameters from input and output tables to spend on width | Standard trick in small LMs | Low | Small |
+
+## E. Play-time improvements (no retraining)
+
+| Idea | What | Why / evidence | Cost | Expected gain |
+|---|---|---|---|---|
+| One-step lookahead check | Score each legal move by running the model on the resulting position and reading the value head | About 30 extra forward passes per move; no longer strictly "no search" | Free | +100–200 Elo (guess) |
+| Refutation check | With the autoregressive line model, query the opponent's reply to each top candidate and drop refuted moves | A step towards search; uses what the model learned from lines 2–5 | Free once that model exists | Unknown |
+| Test-time mirroring | Average predictions over the position and its mirror (when no castling rights) | Cheap ensembling | 2× compute | Small |
+| Learned draw handling | Replace the play page's hand-written repetition rule with history inputs | Cleaner behaviour | Comes with history | Small |
+
+## F. Reinforcement learning
+
+| Idea | What | Why / evidence | Cost | Expected gain |
+|---|---|---|---|---|
+| Self-play RL with a pull towards the starting model | Fine-tune on self-play outcomes, regularised towards the starting policy | Beyond Search-Imitation (2026): without that regulariser, self-play collapsed onto a single line of play; a puzzle-only control lost about 260 Elo | Moderate | Unknown; risky at 1M |
+| RL against Stockfish opponents | Reward wins against Elo-limited Stockfish | Directly optimises the metric we report | Moderate | Unknown |
+
+## G. Evaluation
+
+| Idea | What | Why | Cost |
+|---|---|---|---|
+| More match games | About 3,000 games per model, or sequential testing that stops when the result is clear (SPRT) | Current ±15–20 Elo error hides +20-Elo gains | CPU only, about $2 per model |
+| Wider opponent range | Add Stockfish 2500+, and anchor to Lichess bots or CCRL | Scores near 0.5 at 2200 compress the scale | Low |
+| Move-diversity tracking | Monitor how varied the policy is after each fine-tune | Early warning of collapse onto one line | Free |
+| Puzzle-by-theme breakdown | Accuracy by Lichess puzzle theme (fork, pin, mate-in-N) | Shows which tactics are missing | Free |
+
+## H. Deployment
+
+| Idea | What | Cost |
+|---|---|---|
+| WebGPU or WASM SIMD engine | Faster browser inference (now about 80ms a move in plain JavaScript) | A few hours |
+| int8 browser weights | Halve the download (about 2MB → 1MB) | Low |
+| Core ML / on-device MLX app | Native Mac and iPhone play | Moderate |
+
+## Considered and rejected
+
+| Idea | Why not |
+|---|---|
+| Graph attention networks | Attention over 64 squares already sees every square pair; GAT restricts that, it doesn't add to it |
+| Kolmogorov–Arnold networks (KAN) | Fair comparisons favour plain MLPs; slower; we already use a learned SwiGLU gate |
+| Mixture of experts | Adds parameters at fixed compute, the opposite of our constraint |
+| Skill conditioning (Maia) | Targets human-like play, not strength |
+| Linear 77-token board layout | Chessformer shows 64 square tokens are better |
+
+## Sources
+
+- [d3xvn/pawn](https://github.com/d3xvn/pawn)
+- [Chessformer: A Unified Architecture for Chess Modeling](https://arxiv.org/abs/2605.19091)
+- [Mastering Chess with a Transformer Model](https://arxiv.org/abs/2409.12272)
+- [Lc0 blog: Transformer Progress (smolgen)](https://draft.lczero.org/blog/2024/02/transformer-progress)
+- [Beyond Search-Imitation: Prior-Directed Exploration for Searchless Chess](https://arxiv.org/abs/2608.27757)
+- [Less is More: Recursive Reasoning with Tiny Networks (TRM)](https://arxiv.org/abs/2510.04871)
+- [Tracking vs. Deciding: The Dual-Capability Bottleneck](https://arxiv.org/abs/2603.29761)
+- [Evidence of Learned Look-Ahead in a Chess-Playing Neural Network](https://arxiv.org/abs/2406.00877)
+- Gloeckle et al., Better & Faster Large Language Models via Multi-token Prediction (2024)
+- Ruoss et al., Grandmaster-Level Chess Without Search (DeepMind, 2024)
+- Wu, Accelerating Self-Play Learning in Go (KataGo, 2019)
+- Darcet et al., Vision Transformers Need Registers (2023)
+- Farebrother et al., Stop Regressing: Training Value Functions via Classification (2024)
+- Saunshi et al., Reasoning with Latent Thoughts: On the Power of Looped Transformers (ICLR 2025)

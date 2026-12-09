@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 
 import mlx.core as mx
 import mlx.nn as nn
+import numpy as np
 from mlx.utils import tree_flatten
 
 from pawn.board import N_CASTLE, N_EP, N_PIECE
@@ -26,6 +27,12 @@ class Config:
     gab_templates: int = 16
     policy_dim: int = 32
     value_dim: int = 8
+    rel_bias: bool = False  # static 2D relative-offset attention bias (15x15 per head per layer)
+
+
+# REL_IDX[i, j] indexes the (rank offset, file offset) between query square i and key square j.
+_r, _c = np.arange(64) // 8, np.arange(64) % 8
+REL_IDX = mx.array(((_r[None] - _r[:, None] + 7) * 15 + (_c[None] - _c[:, None] + 7)).reshape(-1))
 
 
 class GAB(nn.Module):
@@ -59,6 +66,8 @@ class Block(nn.Module):
         self.kn = nn.RMSNorm(d // h)
         self.proj = nn.Linear(d, d, bias=False)
         self.gab = GAB(cfg) if cfg.gab else None
+        # 3-D on purpose: the optimizer routes 2-D block weights to Muon.
+        self.rel = mx.zeros((h, 15, 15)) if cfg.rel_bias else None
         self.n2 = nn.RMSNorm(d)
         hid = int(cfg.mlp_mult * d)
         self.up = nn.Linear(d, 2 * hid, bias=False)
@@ -72,6 +81,9 @@ class Block(nn.Module):
         qkv = self.qkv(y).reshape(B, T, 3, self.h, D // self.h).transpose(2, 0, 3, 1, 4)
         q, k, v = self.qn(qkv[0]), self.kn(qkv[1]), qkv[2]
         bias = self.gab(y, templates) if self.gab is not None else None
+        if self.rel is not None:
+            rel = self.rel.reshape(self.h, 225)[:, REL_IDX].reshape(1, self.h, 64, 64).astype(x.dtype)
+            bias = rel if bias is None else bias + rel
         a = mx.fast.scaled_dot_product_attention(q, k, v, scale=(D // self.h) ** -0.5, mask=bias)
         x = x + self.proj(a.transpose(0, 2, 1, 3).reshape(B, T, D))
         g, u = mx.split(self.up(self.n2(x)), 2, axis=-1)

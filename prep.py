@@ -3,8 +3,11 @@
     curl -s https://database.lichess.org/lichess_db_eval.jsonl.zst \
       | zstd -dc | uv run prep.py --max 180000000
 
-Per position we store the board, a soft policy over the (up to 5) Stockfish
-multi-PV moves, and the side-to-move win probability.
+Per position we store the board, every legal move (up to K_LEGAL from/to slots, Stockfish's
+multi-PV moves first), a soft policy target over those moves (non-zero only for the multi-PV moves),
+per-move win probabilities where known (NaN otherwise), the side-to-move win probability, and the
+first LINE_LEN moves of each multi-PV line (root frame, -1 padded).
+This is the same shard format pt/prep_chessbench.py writes, so one trainer reads both.
 """
 
 import argparse
@@ -21,8 +24,11 @@ import numpy as np
 from pawn.board import encode_fen, fen_key, pv_wp_white, uci_to_idx
 
 K = 5
+K_LEGAL = 64  # legal-move slots per position (max seen in 30K Lichess positions: 62)
+PAD = 65535
 CASTLE_KING_TAKES_ROOK = {"e1h1": "e1g1", "e1a1": "e1c1", "e8h8": "e8g8", "e8a8": "e8c8"}
 POLICY_TAU = 0.02  # win-probability gap that costs a factor of e in target mass
+LINE_LEN = 4  # moves kept from each multi-PV line (move 1 = that PV's first move), in the root frame
 EXCLUDE: set = set()
 
 
@@ -45,13 +51,28 @@ def init_worker(keys):
     EXCLUDE = keys
 
 
+def line_indices(fen, line, flip):
+    """The first LINE_LEN moves of a PV as root-frame from/to indices; stops at the first illegal move."""
+    board, out = chess.Board(fen), []
+    for uci in line.split()[:LINE_LEN]:
+        try:
+            mv = board.parse_uci(uci)  # also turns king-takes-rook castling into the standard form
+        except ValueError:
+            break
+        out.append(uci_to_idx(mv.uci(), flip))
+        board.push(mv)
+    return out
+
+
 def parse(lines):
     n = len(lines)
     boards = np.zeros((n, 64), np.uint8)
     aux = np.zeros((n, 2), np.uint8)
-    pol_idx = np.full((n, K), 65535, np.uint16)
-    pol_p = np.zeros((n, K), np.float16)
+    moves_a = np.full((n, K_LEGAL), PAD, np.uint16)
+    probs = np.zeros((n, K_LEGAL), np.float16)
+    q = np.full((n, K_LEGAL), np.nan, np.float16)
     value = np.zeros(n, np.float16)
+    pvl = np.full((n, K, LINE_LEN), -1, np.int16)  # -1 = no move
     j = 0
     for line in lines:
         try:
@@ -63,10 +84,11 @@ def parse(lines):
             continue
         ev = max(d["evals"], key=lambda e: (e["depth"], len(e["pvs"])))
         b, c, e, flip = encode_fen(fen)
-        wps, moves = [], []
+        wps, moves, lines_j = [], [], []
         for pv in ev["pvs"][:K]:
             if not pv.get("line"):
                 continue
+            lines_j.append(line_indices(fen, pv["line"], flip))
             wp = pv_wp_white(pv)
             mv = pv["line"].split()[0]
             if mv in CASTLE_KING_TAKES_ROOK and b[uci_to_idx(mv, flip) // 64] == 6:
@@ -78,14 +100,27 @@ def parse(lines):
         best = max(wps)
         w = [math.exp((x - best) / POLICY_TAU) for x in wps]
         s = sum(w)
+        # Multi-PV moves first (deduplicated), then the remaining legal moves.
+        order, target, known = [], {}, {}
+        for m, x, wp in zip(moves, w, wps):
+            if m not in target:
+                order.append(m)
+                target[m], known[m] = x / s, wp
+            else:
+                target[m] += x / s
+        legal = {uci_to_idx(mv.uci(), flip) for mv in chess.Board(fen).legal_moves}
+        order += sorted(legal - set(order))
+        order = order[:K_LEGAL]
         boards[j] = b
         aux[j] = (c, e)
-        for k, (m, x) in enumerate(zip(moves, w)):
-            pol_idx[j, k] = m
-            pol_p[j, k] = x / s
+        moves_a[j, : len(order)] = order
+        probs[j, : len(order)] = [target.get(m, 0.0) for m in order]
+        q[j, : len(order)] = [known.get(m, np.nan) for m in order]
         value[j] = wps[0]
+        for p, li in enumerate(lines_j):
+            pvl[j, p, : len(li)] = li
         j += 1
-    return boards[:j], aux[:j], pol_idx[:j], pol_p[:j], value[:j]
+    return boards[:j], aux[:j], moves_a[:j], probs[:j], q[:j], value[:j], pvl[:j]
 
 
 def chunks(stream, size):
@@ -101,7 +136,9 @@ def chunks(stream, size):
 
 def save(out, name, parts):
     cat = [np.concatenate(x) for x in zip(*parts)]
-    np.savez(os.path.join(out, name), boards=cat[0], aux=cat[1], pol_idx=cat[2], pol_p=cat[3], value=cat[4])
+    tmp = os.path.join(out, name + ".tmp.npz")  # rename when complete, so uploaders never see partial shards
+    np.savez(tmp, boards=cat[0], aux=cat[1], moves=cat[2], probs=cat[3], q=cat[4], value=cat[5], lines=cat[6])
+    os.replace(tmp, os.path.join(out, name))
 
 
 def main():
@@ -123,7 +160,7 @@ def main():
     total, shard_i, buf, buf_n = 0, args.first_shard, [], 0
     val_done = args.no_val
     stream = itertools.islice(sys.stdin, args.skip_lines, None)
-    with Pool(os.cpu_count() - 2, initializer=init_worker, initargs=(keys,)) as pool:
+    with Pool(max(1, os.cpu_count() - 1), initializer=init_worker, initargs=(keys,)) as pool:
         for res in pool.imap(parse, chunks(stream, 20_000)):
             buf.append(res)
             buf_n += len(res[0])

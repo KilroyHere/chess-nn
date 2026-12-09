@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Pawn</title>
+<meta name="claude:search" content="A chess board where you play against Pawn, a 1M-parameter transformer that picks each move in one forward pass with no search. Choose the DAgger fine-tuned model, the retrained Phase 4 model or the released one, play either colour, and watch the model's win estimate and its top candidate moves after every reply.">
+<style>
+/* VOICE: a quiet club table, clear and exact.
+   IDEA: a tournament board with the engine's scoresheet beside it.
+   PICTURE: the board itself, large, with the model's top candidates drawn as arrows.
+   COLOUR and TYPE: walnut and maple squares on deep green felt; Inter Tight for titles, Inter for text.
+   LAYOUT: board left, scoresheet panel right; stacked below 860px. */
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;650&family=Inter:wght@400;550&display=swap");
+:root{color-scheme:light dark;--bg:light-dark(#e9efe9,#0f1a15);--felt:light-dark(#1f4a37,#163528);--panel:light-dark(#ffffff,#16231d);--ink:light-dark(#14201a,#e6efe9);--mute:light-dark(#5b6b62,#93a69b);--line:light-dark(#d5dfd8,#26372e);--lt:#ecd9b8;--dk:#a7774c;--acc:#e8b03a;--sel:rgba(232,176,58,.55);--last:rgba(232,176,58,.32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--felt);color:#f1f5f2;padding:22px max(5vw,16px) 20px}
+h1{font:650 clamp(28px,4vw,40px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;max-width:70ch;color:#c9dbd0;font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;padding:24px max(5vw,16px) 40px;max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.wrapb{position:relative;width:min(100%,640px);aspect-ratio:1;border-radius:6px;box-shadow:0 0 0 10px var(--felt),0 14px 40px rgba(0,0,0,.35);margin:10px auto 0}
+#board{position:absolute;inset:0;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:4px;overflow:hidden;touch-action:manipulation}
+.sq{position:relative;display:grid;place-items:center;border:0;padding:0;font:inherit;cursor:pointer;user-select:none}
+.sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
+.sq.last::after{content:"";position:absolute;inset:0;background:var(--last)}
+.sq.sel::after{content:"";position:absolute;inset:0;background:var(--sel)}
+.sq.chk{background:radial-gradient(circle,#e5484d 0,rgba(229,72,77,.6) 45%,transparent 75%),var(--dk)}
+.sq.tgt::before{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,32,26,.28);z-index:2}
+.sq.tgt.cap::before{width:92%;height:92%;background:none;border:5px solid rgba(20,32,26,.28)}
+.sq:focus-visible{outline:3px solid #3b82f6;outline-offset:-3px;z-index:3}
+.pc{position:relative;z-index:1;font-size:min(9.2vw,64px);line-height:1;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",serif}
+.pc.w{color:#fbf8f1;text-shadow:0 0 1px #1b1b1b,0 0 1px #1b1b1b,0 0 2px #1b1b1b,0 2px 3px rgba(0,0,0,.4)}
+.pc.b{color:#1d1a17;text-shadow:0 1px 0 rgba(255,255,255,.25),0 2px 3px rgba(0,0,0,.35)}
+.co{position:absolute;font:550 11px Inter,sans-serif;z-index:1;opacity:.8}
+.co.r{top:3px;left:4px}.co.f{bottom:2px;right:5px}
+.sq.l .co{color:var(--dk)}.sq.d .co{color:var(--lt)}
+#arrows{position:absolute;inset:0;pointer-events:none;z-index:4}
+#promo{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,20,15,.55);z-index:6;border-radius:4px}
+#promo div{display:flex;gap:8px;background:var(--panel);padding:12px;border-radius:10px}
+#promo button{width:64px;height:64px;font-size:42px;border-radius:8px;border:1px solid var(--line);background:var(--lt);cursor:pointer}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+label.f{display:block;font-size:13px;color:var(--mute);margin:0 0 4px}
+select,button.b{font:550 15px Inter,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
+select{width:100%;font-size:16px}
+button.b.p{background:var(--felt);color:#fff;border-color:transparent}
+button.b:disabled{opacity:.45;cursor:default}
+button.b:focus-visible,select:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+#status{font:650 20px/1.2 "Inter Tight",Inter,sans-serif;margin:4px 0 12px;min-height:24px}
+.meter{height:12px;border-radius:6px;background:#1d1a17;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:#fbf8f1;transition:width .4s}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+.ml{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+h2{font:650 15px "Inter Tight",Inter,sans-serif;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:4px 0;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;background:var(--acc);border-radius:3px}
+#moves{max-height:220px;overflow:auto;font-variant-numeric:tabular-nums;font-size:14px;display:grid;grid-template-columns:2.6em 1fr 1fr;row-gap:2px}
+#moves span.no{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+#load{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Play Pawn</h1>
+  <p>A 1M-parameter transformer that picks every move in a single forward pass, with no search. It runs here in your browser.</p>
+</header>
+<main>
+  <section>
+    <div class="wrapb">
+      <div id="board" role="grid" aria-label="Chess board"></div>
+      <svg id="arrows" viewBox="0 0 8 8" preserveAspectRatio="none"></svg>
+      <div id="promo"><div></div></div>
+    </div>
+  </section>
+  <aside class="panel">
+    <div id="status">Loading model…</div>
+    <div id="load"></div>
+    <label class="f" for="opp">Opponent</label>
+    <div class="row"><select id="opp">
+      <option value="dagger">DAgger round 2 · 2159 Elo</option>
+      <option value="phase4">Phase 4 retrain · 76.4% puzzles</option>
+      <option value="released">Released Pawn · 74.6% puzzles</option>
+    </select></div>
+    <label class="f" for="side">You play</label>
+    <div class="row"><select id="side"><option value="w">White</option><option value="b">Black</option></select></div>
+    <div class="row">
+      <button class="b p" id="new">New game</button>
+      <button class="b" id="undo">Take back</button>
+      <button class="b" id="flip">Flip board</button>
+      <button class="b" id="hint">Hint</button>
+    </div>
+    <h2>Model's win estimate</h2>
+    <div class="meter"><i id="vbar" style="width:50%"></i></div>
+    <div class="ml"><span>White</span><span id="vtxt">–</span><span>Black</span></div>
+    <h2 id="toph">Model's top candidates</h2>
+    <table id="top"><tbody></tbody></table>
+    <h2>Moves</h2>
+    <div id="moves"></div>
+    <p class="note">Arrows show the model's top three candidates for its last move. Under-promotions aren't in its move set, so it always promotes to a queen.</p>
+  </aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="engine.js"></script>
+<script>
+{
+const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+const $ = id => document.getElementById(id);
+const models = {};
+let game = new Chess(), model = null, you = "w", flipped = false, sel = null, busy = false, last = null, arrows = [], reps = {};
+const key = fen => fen.split(" ").slice(0, 4).join(" ");
+
+async function loadModel(name) {
+  if (models[name]) return models[name];
+  $("status").textContent = "Loading model…";
+  const man = await (await fetch(name + ".json")).json();
+  const res = await fetch(name + ".weights.txt"), total = +res.headers.get("Content-Length") || 0, rd = res.body.getReader(), parts = [];
+  let got = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length;
+    $("load").textContent = `Weights: ${(got / 1e6).toFixed(1)}${total ? " / " + (total / 1e6).toFixed(1) : ""} MB`; }
+  const txt = new Uint8Array(got); let o = 0; for (const p of parts) { txt.set(p, o); o += p.length; }
+  const bin = atob(new TextDecoder().decode(txt).trim()), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  $("load").textContent = "";
+  return (models[name] = new Pawn.Model(man, buf.buffer));
+}
+
+function think(g, avoidRep) {
+  const e = Pawn.encode(g.fen()), r = model.forward(e.board, e.castle, e.ep);
+  let legal = g.moves({ verbose: true }).filter(m => !m.promotion || m.promotion === "q");
+  if (avoidRep && r.value > 0.6) {
+    const fresh = legal.filter(m => { g.move(m); const k = key(g.fen()); g.undo(); return !reps[k]; });
+    if (fresh.length) legal = fresh;
+  }
+  const sc = legal.map(m => r.pol[Pawn.moveIndex(m.from, m.to, e.flip)]), mx = Math.max(...sc);
+  const ex = sc.map(s => Math.exp(s - mx)), z = ex.reduce((a, b) => a + b, 0);
+  const ranked = legal.map((m, i) => ({ m, p: ex[i] / z })).sort((a, b) => b.p - a.p);
+  const white = g.turn() === "w" ? r.value : 1 - r.value;
+  return { ranked, white };
+}
+
+function showThoughts(t, who) {
+  $("vbar").style.width = (t.white * 100).toFixed(1) + "%";
+  $("vtxt").textContent = `White ${(t.white * 100).toFixed(0)}%`;
+  $("toph").textContent = who;
+  $("top").tBodies[0].innerHTML = t.ranked.slice(0, 5).map(({ m, p }) =>
+    `<tr><td style="width:5em">${m.san}</td><td><div class="bar" style="width:${(p * 100).toFixed(1)}%"></div></td><td class="n">${(p * 100).toFixed(1)}%</td></tr>`).join("");
+  arrows = t.ranked.slice(0, 3).map(({ m, p }) => ({ from: m.from, to: m.to, p }));
+}
+
+const sqName = (r, f) => "abcdefgh"[f] + (r + 1);
+function xy(s) { let f = s.charCodeAt(0) - 97, r = s.charCodeAt(1) - 49; if (!flipped) r = 7 - r; else f = 7 - f; return [f + 0.5, r + 0.5]; }
+
+function render() {
+  const targets = sel ? game.moves({ square: sel, verbose: true }) : [];
+  const inCheck = game.in_check() ? game.turn() : null;
+  let html = "";
+  for (let i = 0; i < 64; i++) {
+    let r = 7 - (i >> 3), f = i & 7; if (flipped) { r = 7 - r; f = 7 - f; }
+    const s = sqName(r, f), pc = game.get(s), light = (r + f) % 2 === 1;
+    const cls = ["sq", light ? "l" : "d"];
+    if (last && (last.from === s || last.to === s)) cls.push("last");
+    if (sel === s) cls.push("sel");
+    const tg = targets.find(m => m.to === s); if (tg) cls.push("tgt", tg.captured ? "cap" : "");
+    if (pc && pc.type === "k" && pc.color === inCheck) cls.push("chk");
+    const showR = flipped ? f === 7 : f === 0, showF = flipped ? r === 7 : r === 0;
+    html += `<button class="${cls.join(" ")}" data-s="${s}" aria-label="${s}${pc ? " " + (pc.color === "w" ? "white " : "black ") + pc.type : ""}">` +
+      (pc ? `<span class="pc ${pc.color}">${GLYPH[pc.type]}</span>` : "") +
+      (showR ? `<span class="co r">${r + 1}</span>` : "") + (showF ? `<span class="co f">${"abcdefgh"[f]}</span>` : "") + `</button>`;
+  }
+  $("board").innerHTML = html;
+  $("arrows").innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8b03a"/></marker></defs>` +
+    arrows.map(({ from, to, p }, i) => { const [x1, y1] = xy(from), [x2, y2] = xy(to), d = Math.hypot(x2 - x1, y2 - y1), k = (d - 0.3) / d;
+      return `<line x1="${x1}" y1="${y1}" x2="${x1 + (x2 - x1) * k}" y2="${y1 + (y2 - y1) * k}" stroke="#e8b03a" stroke-opacity="${i ? 0.45 : 0.85}" stroke-width="${0.08 + 0.12 * p}" stroke-linecap="round" marker-end="url(#ah)"/>`; }).join("");
+  const h = game.history(); let mv = "";
+  for (let i = 0; i < h.length; i += 2) mv += `<span class="no">${i / 2 + 1}.</span><span>${h[i]}</span><span>${h[i + 1] || ""}</span>`;
+  $("moves").innerHTML = mv; $("moves").scrollTop = 1e6;
+  $("status").textContent = statusText();
+  $("undo").disabled = busy || h.length < 1; $("hint").disabled = busy || game.game_over() || game.turn() !== you;
+}
+
+function statusText() {
+  if (!model) return "Loading model…";
+  if (game.in_checkmate()) return game.turn() === you ? "Checkmate. Pawn wins." : "Checkmate. You win!";
+  if (game.in_stalemate()) return "Draw by stalemate.";
+  if (game.in_threefold_repetition()) return "Draw by repetition.";
+  if (game.insufficient_material()) return "Draw: insufficient material.";
+  if (game.in_draw()) return "Draw by the 50-move rule.";
+  if (busy) return "Pawn is thinking…";
+  return game.turn() === you ? (game.in_check() ? "Your move. You're in check." : "Your move.") : "Pawn to move.";
+}
+
+function played(m) { last = { from: m.from, to: m.to }; const k = key(game.fen()); reps[k] = (reps[k] || 0) + 1; sel = null; }
+
+function modelMove() {
+  if (game.game_over() || game.turn() === you) return render();
+  busy = true; render();
+  setTimeout(() => {
+    const t = think(game, true), m = game.move(t.ranked[0].m);
+    played(m); showThoughts(t, "Model's top candidates"); busy = false; render();
+  }, 30);
+}
+
+function tryMove(from, to, promotion) {
+  const m = game.move({ from, to, promotion: promotion || "q" });
+  if (!m) return false;
+  played(m); arrows = []; modelMove(); return true;
+}
+
+$("board").addEventListener("click", e => {
+  const b = e.target.closest(".sq"); if (!b || busy || !model || game.game_over() || game.turn() !== you) return;
+  const s = b.dataset.s, pc = game.get(s);
+  if (sel) {
+    const mv = game.moves({ square: sel, verbose: true }).find(m => m.to === s);
+    if (mv) {
+      if (mv.flags.includes("p")) return askPromo(sel, s);
+      return tryMove(sel, s);
+    }
+  }
+  sel = pc && pc.color === you ? (sel === s ? null : s) : null; render();
+});
+
+function askPromo(from, to) {
+  const box = $("promo"); box.style.display = "grid";
+  box.firstElementChild.innerHTML = ["q", "r", "b", "n"].map(p => `<button data-p="${p}" aria-label="Promote to ${p}"><span class="pc ${you}" style="font-size:42px">${GLYPH[p]}</span></button>`).join("");
+  box.onclick = e => { const b = e.target.closest("button"); box.style.display = "none"; if (b) tryMove(from, to, b.dataset.p); else { sel = null; render(); } };
+}
+
+function newGame() {
+  game = new Chess(); you = $("side").value; flipped = you === "b"; sel = null; last = null; arrows = []; reps = { [key(game.fen())]: 1 };
+  $("vbar").style.width = "50%"; $("vtxt").textContent = "–"; $("top").tBodies[0].innerHTML = "";
+  modelMove();
+}
+
+$("new").onclick = newGame;
+$("side").onchange = newGame;
+$("flip").onclick = () => { flipped = !flipped; render(); };
+$("undo").onclick = () => {
+  const undoOne = () => { const k = key(game.fen()); if (reps[k]) reps[k]--; return game.undo(); };
+  if (game.turn() === you) undoOne(); undoOne();
+  const h = game.history({ verbose: true }); const m = h[h.length - 1]; last = m ? { from: m.from, to: m.to } : null;
+  sel = null; arrows = []; if (game.turn() !== you) modelMove(); else render();
+};
+$("hint").onclick = () => { const t = think(game, false); showThoughts(t, "Pawn would play for you"); render(); };
+$("opp").onchange = async () => { busy = true; render(); model = await loadModel($("opp").value); busy = false; render(); };
+
+(async () => {
+  try { model = await loadModel("dagger"); newGame(); }
+  catch (err) { $("status").textContent = "Couldn't load the model."; $("load").textContent = String(err); }
+})();
+render();
+}
+</script>
+</body>
+</html>

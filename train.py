@@ -48,12 +48,17 @@ def batch(data, idx):
         mx.array(data["pol_idx"][idx].astype(np.int32)),
         mx.array(data["pol_p"][idx].astype(np.float32)),
         mx.array(data["value"][idx].astype(np.float32)),
+        mx.array(np.unpackbits(data["legal"][idx], axis=1).astype(bool)),
     )
 
 
-def losses(model, boards, aux, pol_idx, pol_p, value):
+def losses(model, boards, aux, pol_idx, pol_p, value, legal, mask=True):
+    """mask=True restricts the policy softmax to legal moves (always on for validation,
+    since play masks illegal moves too; optional for training)."""
     pol, v = model(boards, aux)
     pol = pol.astype(mx.float32)
+    if mask:
+        pol = mx.where(legal, pol, -1e9)
     v = v.astype(mx.float32)
     logp = pol - mx.logsumexp(pol, axis=-1, keepdims=True)
     pl = -(mx.take_along_axis(logp, pol_idx, axis=-1) * pol_p).sum(-1).mean()
@@ -79,9 +84,21 @@ def main():
     ap.add_argument("--layers", type=int, default=8)
     ap.add_argument("--heads", type=int, default=4)
     ap.add_argument("--no-gab", action="store_true")
+    ap.add_argument("--mlp-mult", type=float, default=2.0)
+    ap.add_argument("--gab-templates", type=int, default=16)
+    ap.add_argument("--rel-bias", action="store_true")
+    ap.add_argument("--legal-mask", action="store_true", help="mask illegal moves in the training policy loss")
+    ap.add_argument("--ema", type=float, default=0.998, help="EMA decay; final metrics are reported for raw and EMA weights")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--out", default="checkpoints")
+    ap.add_argument("--puzzles", default="data/puzzles.csv")
     args = ap.parse_args()
 
-    cfg = Config(dim=args.dim, layers=args.layers, heads=args.heads, gab=not args.no_gab)
+    mx.random.seed(args.seed)
+    cfg = Config(
+        dim=args.dim, layers=args.layers, heads=args.heads, gab=not args.no_gab, mlp_mult=args.mlp_mult,
+        gab_templates=args.gab_templates, rel_bias=args.rel_bias,
+    )
     model = Pawn(cfg)
     n_params = count_params(model)
     print(f"{args.name}: {n_params:,} params {asdict(cfg)}", flush=True)
@@ -115,7 +132,7 @@ def main():
     model.update(compute_dtype(master))
 
     def loss_fn(model, *b):
-        pl, vl, acc = losses(model, *b)
+        pl, vl, acc = losses(model, *b, mask=args.legal_mask)
         return pl + args.value_weight * vl, (pl, vl, acc)
 
     grad_fn = nn.value_and_grad(model, loss_fn)
@@ -125,6 +142,7 @@ def main():
 
     st = State()
     st.master = master
+    st.ema = tree_map(lambda x: x, master)
     state = [model.state, opt.state, st.__dict__]
 
     @partial(mx.compile, inputs=state, outputs=state)
@@ -132,6 +150,7 @@ def main():
         (_, aux), g = grad_fn(model, *b)
         g = tree_map(lambda x: x.astype(mx.float32), g)
         st.master = opt.apply_gradients(g, st.master)
+        st.ema = tree_map(lambda e, m: args.ema * e + (1 - args.ema) * m, st.ema, st.master)
         model.update(compute_dtype(st.master))
         return aux
 
@@ -147,9 +166,10 @@ def main():
             n += k
         return tot / n
 
-    os.makedirs("checkpoints", exist_ok=True)
-    log = open(f"checkpoints/{args.name}.log.jsonl", "a")
-    rng = np.random.default_rng(0)
+    os.makedirs(args.out, exist_ok=True)
+    log = open(f"{args.out}/{args.name}.log.jsonl", "a")
+    log.write(json.dumps({"config": vars(args), "params": n_params}) + "\n")
+    rng = np.random.default_rng(args.seed)
     perm = rng.permutation(n_train)
     pos = 0
     t0 = time.time()
@@ -163,7 +183,7 @@ def main():
         idx = np.sort(perm[pos : pos + args.batch])
         pos += args.batch
         out = step(*batch(train, idx))
-        mx.eval(out, st.master)
+        mx.eval(out, st.master, st.ema)
         run += np.array([float(x) for x in out])
         if it % 200 == 0:
             el = time.time() - t0
@@ -176,18 +196,26 @@ def main():
             )
         if it % args.eval_every == 0 or it == steps:
             pl, vl, acc = evaluate()
-            rec = {"step": it, "seen": it * args.batch, "val_pol": pl, "val_value": vl, "val_acc": acc, "train": list(r)}
+            rec = {"step": it, "seen": it * args.batch, "val_pol": pl, "val_value": vl, "val_acc": acc, "train": list(r),
+                   "pos_per_s": it * args.batch / (time.time() - t0)}
             if pl < best_val:
                 best_val = pl
-                save(model, f"checkpoints/{args.name}_best")
+                save(model, f"{args.out}/{args.name}_best")
             if it % args.puzzles_every == 0 or it == steps:
-                save(model, f"checkpoints/{args.name}")
+                save(model, f"{args.out}/{args.name}")
                 limit = None if it == steps else 1000
-                rec["puzzles"], rec["puzzle_bands"] = puzzle_accuracy(Engine(model), limit=limit)
+                rec["puzzles"], rec["puzzle_bands"] = puzzle_accuracy(Engine(model), path=args.puzzles, limit=limit)
+            if it == steps:
+                model.update(compute_dtype(st.ema))
+                epl, evl, eacc = evaluate()
+                rec["ema"] = {"val_pol": epl, "val_value": evl, "val_acc": eacc}
+                rec["ema"]["puzzles"], rec["ema"]["puzzle_bands"] = puzzle_accuracy(Engine(model), path=args.puzzles)
+                save(model, f"{args.out}/{args.name}_ema")
+                model.update(compute_dtype(st.master))
             print("EVAL", json.dumps(rec), flush=True)
             log.write(json.dumps(rec) + "\n")
             log.flush()
-    save(model, f"checkpoints/{args.name}")
+    save(model, f"{args.out}/{args.name}")
 
 
 if __name__ == "__main__":

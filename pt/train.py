@@ -1,0 +1,373 @@
+"""Train Pawn (PyTorch) on preprocessed shards (prep.py / pt.prep_chessbench format).
+
+    python -m pt.train --name base --train 'data/evals/train_*.npz' --val data/evals/val.npz --positions 2000000
+
+Reproduces the MLX recipe (Muon for 2-D block weights, AdamW without bias correction for the
+rest, warmup / constant / linear decay, bf16 blocks with fp32 heads) and adds experiment flags.
+"""
+
+import argparse
+import glob
+import json
+import os
+import time
+from dataclasses import asdict
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from pt.engine import Engine, puzzle_accuracy
+from pt.model import Config, Pawn, count_params, save
+
+FIELDS = ("boards", "aux", "moves", "probs", "q", "value")
+OPTIONAL = ("lines",)  # prep.py shards with multi-PV continuations
+
+
+def shard_len(path):
+    with np.load(path) as z:
+        return len(z["value"])
+
+
+def load_shards(paths, device):
+    """Shard by shard onto the device (keeps host memory to about one shard), then concatenated there."""
+    parts = {k: [] for k in FIELDS}
+    for p in paths:
+        with np.load(p) as z:
+            for k in FIELDS + tuple(k for k in OPTIONAL if k in z.files):
+                parts.setdefault(k, [])
+                x = z[k]
+                if k == "moves":
+                    x = np.where(x == 65535, -1, x.astype(np.int32)).astype(np.int16)
+                parts[k].append(torch.from_numpy(x).to(device))
+    out = {k: torch.cat(v) if len(v) > 1 else v[0] for k, v in parts.items() if v}
+    for k in OPTIONAL:  # a field only some shards carry is dropped rather than misaligned
+        if k in out and len(out[k]) != len(out["value"]):
+            del out[k]
+    return out
+
+
+def batch(d, idx):
+    moves = d["moves"][idx].long()
+    valid = moves >= 0
+    lines = d["lines"][idx].long() if "lines" in d else None
+    return (d["boards"][idx].long(), d["aux"][idx].long(), moves.clamp_min(0), valid, d["probs"][idx].float(),
+            d["q"][idx].float(), d["value"][idx].float(), lines)
+
+
+class ShardStream:
+    """Yields resident groups of shards (as many as fit in `budget` positions), reshuffled every pass."""
+
+    def __init__(self, paths, budget, device, seed):
+        self.paths, self.budget, self.device = list(paths), budget, device
+        self.lens = {p: shard_len(p) for p in self.paths}
+        self.rng = np.random.default_rng(seed)
+        self.total = sum(self.lens.values())
+
+    def groups(self):
+        while True:
+            order = list(self.rng.permutation(self.paths))
+            while order:
+                g, n = [], 0
+                while order and (not g or n + self.lens[order[0]] <= self.budget):
+                    p = order.pop(0)
+                    g.append(p)
+                    n += self.lens[p]
+                yield load_shards(g, self.device), n
+
+
+def line_loss(lg, lines, mode, L, P):
+    """Cross-entropy over all 4096 from/to slots for each predicted continuation move, averaged per line
+    step and weighted 1, 1/2, 1/4... across steps (later moves of a line are less reliable).
+    Returns (loss, top-1 accuracy of the first predicted move, i.e. the opponent's reply)."""
+    if mode == "heads":
+        tgt = lines[:, 0, 1 : L + 1]  # (B, L)
+        ok = tgt >= 0
+    else:
+        tgt = lines[:, :P, 1 : L + 1]  # (B, P, L)
+        ok = (tgt >= 0) & (lines[:, :P, :L] >= 0)
+    ce = torch.logsumexp(lg, -1) - torch.gather(lg, -1, tgt.clamp_min(0)[..., None]).squeeze(-1)
+    hit = (lg.argmax(-1) == tgt).float()
+    okf = ok.float()
+    w = 0.5 ** torch.arange(L, device=lg.device, dtype=torch.float32)
+    w = w / w.sum()
+    dims = tuple(range(ce.dim() - 1))  # all but the step dim
+    per_step = (ce * okf).sum(dims) / okf.sum(dims).clamp_min(1)
+    acc0 = (hit * okf)[..., 0].sum() / okf[..., 0].sum().clamp_min(1)
+    return (per_step * w).sum(), acc0
+
+
+def losses(model, boards, aux, moves, valid, probs, q, value, lines=None, mask=True, q_weight=0.0, line_weight=0.0):
+    """Policy: soft cross-entropy against `probs` over the stored legal moves. mask=True normalises over
+    legal moves only (validation always does: play masks illegal moves); False over all 4096 slots."""
+    cfg = model.cfg
+    use_lines = cfg.line_mode != "none" and lines is not None
+    out = model(boards, aux, with_q=q_weight > 0, lines=lines if use_lines else None)
+    pol, v = out[0], out[1]
+    g = torch.gather(pol, 1, moves).masked_fill(~valid, -1e9)
+    lse = torch.logsumexp(g if mask else pol, dim=-1, keepdim=True)
+    # Action-value-only rows (ChessBench train pairs) carry no policy target (probs all 0) and value NaN.
+    has_p = (probs.sum(-1) > 0).float()
+    np_ = has_p.sum().clamp_min(1)
+    pl = (-(probs * (g - lse)).masked_fill(~valid, 0).sum(-1) * has_p).sum() / np_
+    has_v = ~torch.isnan(value)
+    vl = (F.binary_cross_entropy_with_logits(v, value.nan_to_num(0.5), reduction="none") * has_v).sum() / has_v.sum().clamp_min(1)
+    acc = ((g.argmax(-1) == probs.argmax(-1)).float() * has_p).sum() / np_
+    ql = torch.zeros((), device=pol.device)
+    if q_weight > 0:
+        known = valid & ~torch.isnan(q)
+        qg = torch.gather(out[2], 1, moves)
+        ql = F.binary_cross_entropy_with_logits(qg[known], q[known])
+    ll = la = torch.zeros((), device=pol.device)
+    if use_lines:
+        ll, la = line_loss(out[-1], lines, cfg.line_mode, cfg.line_len, cfg.line_pvs)
+        ll = ll * line_weight
+    return pl, vl, acc, ql, ll, la
+
+
+@torch.no_grad()
+def newton_schulz(G, steps=5):
+    """Batched (n, r, c) version of Muon's quintic Newton-Schulz orthogonalisation."""
+    a, b, c = 3.4445, -4.7750, 2.0315
+    X = G
+    tr = X.shape[-2] > X.shape[-1]
+    if tr:
+        X = X.mT
+    X = X / (torch.linalg.matrix_norm(X, keepdim=True) + 1e-7)
+    for _ in range(steps):
+        A = X @ X.mT
+        B = b * A + c * (A @ A)
+        X = a * X + B @ X
+    return X.mT if tr else X
+
+
+class MuonAdamW:
+    """MLX-equivalent Muon (momentum 0.95, Nesterov, no weight decay) + AdamW (no bias correction, no wd)."""
+
+    def __init__(self, muon_params, adam_params, momentum=0.95, betas=(0.9, 0.999), eps=1e-8):
+        self.muon, self.adam = list(muon_params), list(adam_params)
+        self.mom, self.b1, self.b2, self.eps = momentum, betas[0], betas[1], eps
+        self.mv = [torch.zeros_like(p) for p in self.muon]
+        self.m = [torch.zeros_like(p) for p in self.adam]
+        self.v = [torch.zeros_like(p) for p in self.adam]
+        groups = {}
+        for i, p in enumerate(self.muon):
+            groups.setdefault(tuple(p.shape), []).append(i)
+        self.groups = list(groups.items())
+
+    def state(self):
+        return {"mv": self.mv, "m": self.m, "v": self.v}
+
+    def load(self, st):
+        for k in ("mv", "m", "v"):
+            for dst, src in zip(getattr(self, k), st[k]):
+                dst.copy_(src)
+
+    @torch.no_grad()
+    def step(self, lr_muon, lr_adam):
+        g = [p.grad for p in self.muon]
+        torch._foreach_mul_(self.mv, self.mom)
+        torch._foreach_add_(self.mv, g, alpha=1 - self.mom)
+        upd = torch._foreach_add(torch._foreach_mul(g, 1 - self.mom), torch._foreach_mul(self.mv, self.mom))
+        for shape, ids in self.groups:
+            o = newton_schulz(torch.stack([upd[i] for i in ids]))
+            scale = max(1.0, shape[0] / shape[1]) ** 0.5
+            for k, i in enumerate(ids):
+                self.muon[i].add_(o[k], alpha=-lr_muon * scale)
+        g = [p.grad if p.grad is not None else torch.zeros_like(p) for p in self.adam]
+        torch._foreach_mul_(self.m, self.b1)
+        torch._foreach_add_(self.m, g, alpha=1 - self.b1)
+        torch._foreach_mul_(self.v, self.b2)
+        torch._foreach_addcmul_(self.v, g, g, value=1 - self.b2)
+        den = torch._foreach_add(torch._foreach_sqrt(self.v), self.eps)
+        torch._foreach_addcdiv_(self.adam, self.m, den, value=-lr_adam)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--name", default="pawn1m")
+    ap.add_argument("--train", nargs="+", default=["data/evals/train_*.npz"], help="shard globs (mixed uniformly)")
+    ap.add_argument("--val", nargs="+", default=["data/evals/val.npz"])
+    ap.add_argument("--positions", type=int, default=180_000_000, help="training samples seen")
+    ap.add_argument("--batch", type=int, default=1024)
+    ap.add_argument("--muon-lr", type=float, default=0.02)
+    ap.add_argument("--adam-lr", type=float, default=3e-3)
+    ap.add_argument("--value-weight", type=float, default=0.5)
+    ap.add_argument("--init", help="weights to start from (path without .safetensors)")
+    ap.add_argument("--pad-heads", action="store_true", help="pad head dim to a multiple of 8 (speed only)")
+    ap.add_argument("--q-weight", type=float, default=0.0, help=">0 adds the action-value head and its loss")
+    ap.add_argument("--line-mode", default="none", choices=["none", "heads", "ar"], help="training-only line prediction")
+    ap.add_argument("--line-len", type=int, default=2, help="continuation moves predicted after the first")
+    ap.add_argument("--line-pvs", type=int, default=1, help="multi-PV lines used as move tokens (ar)")
+    ap.add_argument("--line-weight", type=float, default=0.5, help="weight of the line loss")
+    ap.add_argument("--warmup", type=int, default=500)
+    ap.add_argument("--decay-frac", type=float, default=0.25)
+    ap.add_argument("--eval-every", type=int, default=2000)
+    ap.add_argument("--puzzles-every", type=int, default=10000)
+    ap.add_argument("--dim", type=int, default=96)
+    ap.add_argument("--layers", type=int, default=8)
+    ap.add_argument("--heads", type=int, default=4)
+    ap.add_argument("--no-gab", action="store_true")
+    ap.add_argument("--mlp-mult", type=float, default=2.0)
+    ap.add_argument("--gab-templates", type=int, default=16)
+    ap.add_argument("--rel-bias", action="store_true")
+    ap.add_argument("--legal-mask", action="store_true", help="normalise the training policy loss over legal moves only")
+    ap.add_argument("--ema", type=float, default=0.998, help="EMA decay; final metrics are reported for raw and EMA weights")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--out", default="checkpoints")
+    ap.add_argument("--puzzles", default="data/puzzles.csv")
+    ap.add_argument("--resident", type=int, default=24_000_000, help="max positions held on the GPU at once")
+    ap.add_argument("--ckpt-every", type=int, default=0, help="steps between resumable checkpoints (0 = off)")
+    ap.add_argument("--no-compile", action="store_true")
+    args = ap.parse_args()
+    import pt.model as _pm
+    _pm.PAD_HEADS = args.pad_heads
+
+    torch.manual_seed(args.seed)
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    torch.backends.cuda.matmul.allow_tf32 = True
+    cfg = Config(
+        dim=args.dim, layers=args.layers, heads=args.heads, gab=not args.no_gab, mlp_mult=args.mlp_mult,
+        gab_templates=args.gab_templates, rel_bias=args.rel_bias, q_head=args.q_weight > 0,
+        line_mode=args.line_mode, line_len=args.line_len if args.line_mode != "none" else 0,
+        line_pvs=args.line_pvs if args.line_mode == "ar" else 1,
+    )
+    model = Pawn(cfg).to(dev)
+    if args.init:  # fine-tuning: start from saved weights (architecture flags must match); fresh optimizer
+        from safetensors.torch import load_file
+
+        model.load_state_dict({k: v.float() for k, v in load_file(args.init + ".safetensors").items()})
+        print(f"initialised from {args.init}", flush=True)
+    n_params = count_params(model)
+    print(f"{args.name}: {n_params:,} params ({count_params(model, play_only=True):,} at play) {asdict(cfg)} on {dev}", flush=True)
+
+    paths = sorted(p for g in args.train for p in glob.glob(g))
+    if args.line_mode != "none":  # a shard without lines would silently train without the line loss
+        for p in paths + list(args.val):
+            with np.load(p) as z:
+                assert "lines" in z.files, f"{p} has no lines (re-run prep.py)"
+    stream = ShardStream(paths, args.resident, dev, args.seed)
+    vals = {os.path.basename(os.path.dirname(p)) + "/" + os.path.basename(p): load_shards([p], dev) for p in args.val}
+    print(f"train {stream.total:,} positions from {len(paths)} shards; val {[(k, len(v['value'])) for k, v in vals.items()]}", flush=True)
+
+    steps = args.positions // args.batch
+    decay_start = int(steps * (1 - args.decay_frac))
+
+    def lr_mult(it):  # it = optimizer steps already taken (MLX schedule indexing)
+        if it < args.warmup:
+            return it / args.warmup
+        if it < decay_start:
+            return 1.0
+        return 1.0 - (it - decay_start) / (steps - decay_start)
+
+    named = list(model.named_parameters())
+    params = [p for _, p in named]
+    is_muon = lambda n, p: n.startswith("blocks") and p.ndim == 2
+    opt = MuonAdamW([p for n, p in named if is_muon(n, p)], [p for n, p in named if not is_muon(n, p)])
+    ema = [p.detach().clone() for p in params]
+
+    os.makedirs(args.out, exist_ok=True)
+    ckpt_path = f"{args.out}/{args.name}.ckpt.pt"
+    start = 0
+    if os.path.exists(ckpt_path):
+        st = torch.load(ckpt_path, map_location=dev)
+        model.load_state_dict(st["model"])
+        opt.load(st["opt"])
+        for e, s in zip(ema, st["ema"]):
+            e.copy_(s)
+        start = st["it"]
+        stream.rng = np.random.default_rng(args.seed + start)  # fresh data order after a resume
+        print(f"resumed from step {start}", flush=True)
+
+    def checkpoint(it):
+        tmp = ckpt_path + ".tmp"
+        torch.save({"model": model.state_dict(), "opt": opt.state(), "ema": ema, "it": it}, tmp)
+        os.replace(tmp, ckpt_path)
+
+    fwd = model if args.no_compile or dev.type != "cuda" else torch.compile(model)
+
+    @torch.no_grad()
+    def evaluate():
+        model.eval()
+        res = {}
+        for name, d in vals.items():
+            n_val = len(d["value"])
+            tot, n = np.zeros(6), 0
+            for i in range(0, n_val, 2048):
+                idx = torch.arange(i, min(i + 2048, n_val), device=dev)
+                r = losses(model, *batch(d, idx), q_weight=args.q_weight, line_weight=1.0)
+                tot += np.array([float(x) for x in r]) * len(idx)
+                n += len(idx)
+            res[name] = dict(zip(("pol", "value", "acc", "q", "line", "line_acc"), (tot / n).tolist()))
+        model.train()
+        return res
+
+    def puzzles(rec):
+        rec["puzzles"], rec["puzzle_bands"] = puzzle_accuracy(Engine(model), args.puzzles)
+        if cfg.q_head:
+            rec["puzzles_q"], rec["puzzle_bands_q"] = puzzle_accuracy(Engine(model, use_q=True), args.puzzles)
+
+    def swap_ema():
+        with torch.no_grad():
+            for p, e in zip(params, ema):
+                tmp = p.detach().clone()
+                p.copy_(e)
+                e.copy_(tmp)
+
+    log = open(f"{args.out}/{args.name}.log.jsonl", "a")
+    log.write(json.dumps({"config": vars(args), "params": n_params, "train_positions": stream.total, "start": start}) + "\n")
+    groups = stream.groups()
+    data, n_res = next(groups)
+    gen = torch.Generator(device=dev).manual_seed(args.seed + start)
+    perm, pos = torch.randperm(n_res, device=dev, generator=gen), 0
+    run, r = torch.zeros(6, device=dev), [0.0] * 6
+    model.train()
+    t0, t_last = time.time(), start
+    for it in range(start + 1, steps + 1):
+        if pos + args.batch > n_res:
+            del data
+            data, n_res = next(groups)
+            perm, pos = torch.randperm(n_res, device=dev, generator=gen), 0
+        idx = perm[pos : pos + args.batch]
+        pos += args.batch
+        pl, vl, acc, ql, ll, la = losses(fwd, *batch(data, idx), mask=args.legal_mask, q_weight=args.q_weight,
+                                         line_weight=args.line_weight)
+        for p in params:
+            p.grad = None
+        (pl + args.value_weight * vl + args.q_weight * ql + ll).backward()
+        m = lr_mult(it - 1)
+        opt.step(args.muon_lr * m, args.adam_lr * m)
+        with torch.no_grad():
+            torch._foreach_lerp_(ema, [p.detach() for p in params], 1 - args.ema)
+        run += torch.stack([pl.detach(), vl.detach(), acc.detach(), ql.detach(), ll.detach(), la.detach()])
+        if it % 200 == 0:
+            el = time.time() - t0
+            r = (run / 200).tolist()
+            run.zero_()
+            rate = (it - t_last) * args.batch / el
+            print(f"step {it}/{steps} pol {r[0]:.3f} val {r[1]:.4f} acc {r[2]:.3f} q {r[3]:.4f} line {r[4]:.3f} reply-acc {r[5]:.3f} "
+                  f"{rate:.0f} pos/s eta {(steps - it) * args.batch / rate / 60:.0f}m", flush=True)
+        if args.ckpt_every and it % args.ckpt_every == 0 and it < steps:
+            checkpoint(it)
+        if it % args.eval_every == 0 or it == steps:
+            el = time.time() - t0
+            rec = {"step": it, "seen": it * args.batch, "val": evaluate(), "train": r,
+                   "pos_per_s": (it - t_last) * args.batch / el, "elapsed_s": el}
+            if it % args.puzzles_every == 0 or it == steps:
+                save(model, f"{args.out}/{args.name}")
+                puzzles(rec)
+            if it == steps:
+                swap_ema()
+                rec["ema"] = {"val": evaluate()}
+                puzzles(rec["ema"])
+                save(model, f"{args.out}/{args.name}_ema")
+                swap_ema()
+            print("EVAL", json.dumps(rec), flush=True)
+            log.write(json.dumps(rec) + "\n")
+            log.flush()
+    if os.path.exists(ckpt_path):
+        os.remove(ckpt_path)
+
+
+if __name__ == "__main__":
+    main()
