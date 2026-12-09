@@ -1,6 +1,7 @@
 # lines: predict the best line, not only the best move
 
-- **Status:** done (2026-12-09). Decision: adopt `heads2`; drop `ar2`/`ar3`.
+- **Status:** done (2026-12-09). Decision: adopt `heads2`; drop `ar2`/`ar3`. Confirmed in games:
+  heads2 +83 Elo, ar2 +80 over base (card `lines_games.md`).
 - **Card written:** after launch, before any result was seen (in-training reply accuracy only).
 
 ## Question

@@ -20,7 +20,10 @@ Stockfish 19 on our match setup (600 games, ±15–20).
 | Autoregressive lines, 2 move tokens (`ar2`) | +2.7 pts | −42% | Drop: too slow, not better than heads |
 | Autoregressive lines, 3 move tokens (`ar3`) | +2.1 pts | −46% | Drop |
 
-The play-time model is unchanged. To confirm at scale: the gain may shrink at 180M positions.
+The play-time model is unchanged. In games (600 per model vs Stockfish 19, card `lines_games.md`):
+base 1584, `heads2` 1667 (**+83 Elo**), `ar2` 1664 (+80), so the puzzle gain holds in play and `ar2`'s
+better reply prediction doesn't help. Next: a 20M-position check of base vs `heads2` (the gain may
+shrink with more data), then a 180M `heads2` run compared against Phase 4.
 
 ## Next: ray-visibility attention batch (ray1), see ray_attention_plan.md
 

@@ -1,7 +1,7 @@
 # lines_games: do the best-line gains show up in games?
 
-- **Status:** running (launched 2026-12-09)
-- **Cost:** one GPU box (for its CPUs), about 1-2 hours
+- **Status:** done (2026-12-09). Both line arms confirmed in play (+80 Elo); heads2 stays the choice.
+- **Cost:** one c7i.8xlarge spot box (32 vCPUs, no GPU: none was available), about 30 min of play
 - **Card written:** before launch, after the puzzle results (`lines.md`)
 
 ## Question
@@ -44,7 +44,31 @@ targets often help most when data is scarce, so the gain could shrink with more 
   (a CPU box, under an hour); 180M needs the whole Lichess eval file re-prepared with lines.
 
 ## Result
-(pending)
+Matches rows `lines_games` in `experiments/matches.jsonl` (EMA weights; W-D-L per level, Elo fit):
+
+| Arm | SF 1320 (s0 / s1) | SF 1600 | SF 1900 | Elo s0 / s1 | Mean Elo | vs base |
+|---|---|---|---|---|---|---|
+| lines_base | 0.760 / 0.792 | 0.385 / 0.412 | 0.273 / 0.253 | 1577 / 1591 | 1584 | |
+| **lines_heads2** | 0.810 / 0.880 | 0.485 / 0.525 | 0.333 / 0.335 | 1648 / 1686 | **1667** | **+83** |
+| lines_ar2 | 0.887 / 0.858 | 0.458 / 0.510 | 0.318 / 0.315 | 1660 / 1667 | 1664 | +80 |
+
+(Scores per level are wins plus half the draws, 200 games each.)
+
+- Both line arms beat base by about 80 Elo, more than 4 SD of the arm difference (about ±17), and
+  every line-arm seed (1648-1686) is above both base seeds (1577, 1591).
+- The gain shows at every level (heads2 scores +0.07 at 1320, +0.11 at 1600, +0.07 at 1900). Against
+  the weakest opponent the line models lose about half as many games (14-27 losses vs 31-40).
+- ar2 and heads2 are tied (1664 vs 1667). ar2's better reply prediction (39% vs 31%) does not show up
+  in games either.
+- Absolute numbers are on Stockfish's UCI_Elo scale at 50 ms/move. They are comparable with each
+  other and with the Phase 4/6 matches (same harness), but the 2M models' performance by level is
+  uneven (higher against 1900 than 1600 for every model), so read the arm differences, not the
+  absolute level.
 
 ## Decision
-(pending)
+- **The puzzle result holds in play:** heads2 (+3.4 puzzle points) is about +83 Elo at 2M positions.
+  heads2 stays adopted.
+- **ar2 stays dropped:** equal in games, 42% slower to train (rule: reinstate only at +35 Elo over heads2).
+- **Next: the 20M-position check** (base vs heads2, 1 seed each) from the section above, to see
+  whether the gain holds with 10x data before a 180M run against `phase4.p4_full`. Needs lines prep
+  for the first 20M positions first.
