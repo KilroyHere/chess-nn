@@ -1,6 +1,6 @@
 # recur20: more computation per move (recurrent depth, line refinement) and heads2 at 20M
 
-- **Status:** launching (with ray20, same boxes)
+- **Status:** running (with ray20, same boxes; launched 2026-12-09 20:35 UTC)
 - **Card written:** before launch. Design, prior work and requirements: docs/recurrence_plan.md.
 
 ## Question
@@ -14,7 +14,8 @@ First 20M positions of the Lichess evals with lines (`data/lichess_l` shards 000
 as Phase 2's 20M runs), best config + `--pad-heads`, seeds 0 and 1, batch 1024, the standard schedule
 for 20M. 24 GB GPUs, one run at a time (the training set sits on the GPU), checkpoints every 2,000
 steps. Four boxes share recur20 and ray20: per seed, one box runs base20, heads2_20, rec2, recvar and
-ray_nogab, the other the four ray arms and refine. Per-puzzle results saved.
+ray_nogab, the other the four ray arms and refine. The account's spot GPU quota fits two boxes, so
+the seed-0 boxes run first and the seed-1 boxes start when they finish. Per-puzzle results saved.
 Phase 2's `p2_best20` (71.2%, older code path) is a sanity check for base20, not the control.
 
 ## Arms

@@ -1,6 +1,6 @@
 # ray20: exact ray-visibility relations in attention, at 20M positions
 
-- **Status:** launching (with recur20, same boxes)
+- **Status:** running (with recur20, same boxes; launched 2026-12-09 20:35 UTC)
 - **Card written:** before launch. Design and literature review: docs/ray_attention_plan.md. Replaces
   the 2M plan in [ray1](ray1.md): the user chose 20M positions so results are comparable with recur20.
 
