@@ -84,13 +84,14 @@ def main():
     ap.add_argument("--temp", type=float, default=0.5)
     ap.add_argument("--avoid-repetition", action="store_true")
     ap.add_argument("--use-q", action="store_true", help="pick moves with the action-value head")
+    ap.add_argument("--iters", type=int, help="core repeats for a recurrent model (default: its own)")
     ap.add_argument("--stockfish", default="stockfish")
     ap.add_argument("--json", help="write results here")
     args = ap.parse_args()
 
     import torch
 
-    engine = Engine(load(args.checkpoint, "cuda" if torch.cuda.is_available() else "cpu"), use_q=args.use_q)
+    engine = Engine(load(args.checkpoint, "cuda" if torch.cuda.is_available() else "cpu"), use_q=args.use_q, iters=args.iters)
     rows = []
     results = []
     for k, level in enumerate(args.levels):
@@ -105,7 +106,7 @@ def main():
     print(f"estimated Elo (Stockfish UCI_Elo scale): {elo}")
     if args.json:
         with open(args.json, "w") as f:
-            json.dump({"checkpoint": args.checkpoint, "use_q": args.use_q, "levels": rows, "elo": elo}, f)
+            json.dump({"checkpoint": args.checkpoint, "use_q": args.use_q, "iters": args.iters, "levels": rows, "elo": elo}, f)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # ray1: exact ray-visibility relations in attention
 
-- **Status:** planned (launch after the lines batch is reported)
+- **Status:** superseded by [ray20](ray20.md): run at 20M positions alongside recur20 instead of at 2M
 - **Card written:** before launch. Full design and literature review: docs/ray_attention_plan.md.
 
 ## Question

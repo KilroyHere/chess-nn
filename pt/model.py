@@ -12,6 +12,10 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from pawn.board import N_CASTLE, N_EP, N_PIECE
+from pt.relations import GROUPS as REL_GROUPS
+from pt.relations import R as N_REL
+from pt.relations import geometry as rel_geometry
+from pt.relations import relations
 
 
 @dataclass
@@ -32,9 +36,25 @@ class Config:
     #   "heads": line_len extra from/to heads predict moves 2..line_len+1 of the top line from the root.
     #   "ar": line_len move tokens per line, each embedding a line move and predicting the next one,
     #         attending to the squares and to earlier moves of its own line (squares never see them).
+    #   "refine": used at play time too. line_pvs * line_len line tokens (moves 1..line_len of each PV)
+    #         start blank, are read out after every recurrent iteration and fed back as the expected
+    #         move embedding; squares and lines see each other. Needs core > 0.
     line_mode: str = "none"
     line_len: int = 0
-    line_pvs: int = 1  # "ar": how many multi-PV lines per position become move tokens
+    line_pvs: int = 1  # "ar"/"refine": how many multi-PV lines per position become move tokens
+    # Exact board relations (pt/relations.py) in the square-to-square attention:
+    #   "bias": learned (heads, R) bias per layer, zero at init; "keys": query-dependent q . e(head, relation);
+    #   "mask": hard masks in the first rel_mask_layers layers, e.g. "vis:2,xray:1" = heads 0-1 attend only to
+    #   visible squares, head 2 only to x-ray squares (the square itself is always allowed).
+    rel_graph: str = "none"
+    rel_mask: str = ""
+    rel_mask_layers: int = 4
+    # Recurrent depth: layers = prelude + core + coda. The core's blocks run `iters` times with shared
+    # weights; before each repeat the prelude output is added back through a per-channel gate (zero at
+    # init), so iters=1 is exactly the plain model. core=0: plain stack.
+    prelude: int = 0
+    core: int = 0
+    iters: int = 1
 
 
 _r, _c = torch.arange(64) // 8, torch.arange(64) % 8
@@ -68,10 +88,23 @@ class GAB(nn.Module):
 
 
 class Block(nn.Module):
-    def __init__(self, cfg: Config):
+    def __init__(self, cfg: Config, idx: int = 0):
         super().__init__()
         d, h = cfg.dim, cfg.heads
         self.h = h
+        self.cfg = cfg
+        self.rg = nn.Parameter(torch.zeros(h, N_REL)) if cfg.rel_graph == "bias" else None
+        self.rk = nn.Parameter(torch.zeros(h, N_REL, d // h)) if cfg.rel_graph == "keys" else None
+        # hard masks: list of (head, relation ids) for this layer
+        self.rmask = []
+        if cfg.rel_graph == "mask" and idx < cfg.rel_mask_layers:
+            k = 0
+            for part in filter(None, cfg.rel_mask.split(",")):
+                g, n = part.split(":")
+                for _ in range(int(n)):
+                    self.rmask.append((k, REL_GROUPS[g]))
+                    k += 1
+            assert k <= h, f"rel_mask asks for {k} heads, the model has {h}"
         self.n1 = nn.RMSNorm(d, eps=1e-5)
         self.qkv = nn.Linear(d, 3 * d, bias=False)
         self.qn = nn.RMSNorm(d // h, eps=1e-5)
@@ -86,16 +119,38 @@ class Block(nn.Module):
         nn.init.zeros_(self.proj.weight)
         nn.init.zeros_(self.down.weight)
 
-    def forward(self, x, templates, struct=None):
-        """struct: (T, T) additive mask (0 / -inf) when x carries move tokens after the 64 squares."""
+    def rel_graph_bias(self, q, rel):
+        """(B, h, 64, 64) bias from the exact relations rel: (B, R, 64, 64) in q's dtype."""
+        if self.rg is not None:
+            return torch.einsum("brij,hr->bhij", rel, self.rg.to(rel.dtype))
+        if self.rk is not None:
+            hd = q.shape[-1]
+            qe = q[:, :, :64] @ self.rk.to(q.dtype).transpose(-1, -2)  # (B, h, 64, R)
+            # sum_r qe[b,h,i,r] rel[b,r,i,j] as one batched matmul per query square
+            out = qe.permute(0, 2, 1, 3) @ rel.permute(0, 2, 1, 3)  # (B, 64, h, 64)
+            return out.permute(0, 2, 1, 3) * hd**-0.5
+        B = rel.shape[0]
+        m = rel.new_zeros(B, self.h, 64, 64)
+        eye = torch.eye(64, dtype=torch.bool, device=rel.device)
+        for head, ids in self.rmask:
+            allow = rel[:, list(ids)].bool().any(1) | eye
+            m[:, head] = (~allow).to(m.dtype) * -1e4
+        return m
+
+    def forward(self, x, templates, struct=None, rel=None):
+        """struct: (T, T) additive mask (0 / -inf) when x carries move tokens after the 64 squares.
+        rel: (B, R, 64, 64) exact relations when cfg.rel_graph is set."""
         B, T, D = x.shape
         y = self.n1(x)
         q, k, v = self.qkv(y).reshape(B, T, 3, self.h, D // self.h).permute(2, 0, 3, 1, 4)
         q, k = self.qn(q), self.kn(k)
         bias = self.gab(y[:, :64], templates) if self.gab is not None else None
         if self.rel is not None:
-            rel = self.rel.reshape(self.h, 225)[:, REL_IDX.to(x.device)].reshape(1, self.h, 64, 64)
-            bias = rel if bias is None else bias + rel
+            rel_b = self.rel.reshape(self.h, 225)[:, REL_IDX.to(x.device)].reshape(1, self.h, 64, 64)
+            bias = rel_b if bias is None else bias + rel_b
+        if rel is not None and (self.rg is not None or self.rk is not None or self.rmask):
+            gb = self.rel_graph_bias(q, rel)
+            bias = gb if bias is None else bias + gb
         if struct is not None:
             sq = F.pad(bias, (0, T - 64, 0, T - 64)) if bias is not None else 0
             bias = struct + sq
@@ -129,7 +184,13 @@ class Pawn(nn.Module):
             nn.init.zeros_(self.templates.bias)
         else:
             self.templates = None
-        self.blocks = nn.ModuleList(Block(cfg) for _ in range(cfg.layers))
+        self.blocks = nn.ModuleList(Block(cfg, i) for i in range(cfg.layers))
+        if cfg.core:
+            assert cfg.prelude + cfg.core <= cfg.layers, "prelude + core must fit in layers"
+            self.inject = nn.Parameter(torch.zeros(d))  # gate on the prelude output re-added before each repeat
+        if cfg.rel_graph != "none":
+            for n, t in zip(("g_orth", "g_diag", "g_knight", "g_king", "g_pup", "g_pdown", "g_between"), rel_geometry()):
+                self.register_buffer(n, t, persistent=False)
         self.norm = nn.RMSNorm(d, eps=1e-5)
         self.pq = nn.Linear(d, cfg.policy_dim)
         self.pk = nn.Linear(d, cfg.policy_dim)
@@ -152,6 +213,70 @@ class Pawn(nn.Module):
             nn.init.zeros_(self.line_g.weight)
             nn.init.ones_(self.line_g.bias)
             self.register_buffer("struct", self.struct_mask(), persistent=False)
+        elif cfg.line_mode == "refine":
+            assert cfg.core > 0, "line refinement needs a recurrent core (--core)"
+            m = cfg.line_pvs * cfg.line_len
+            self.ref_slot = _embedding(m, d)  # which line and which move of it
+            self.ref_from = _embedding(64, d)  # predicted moves are fed back as from + to embeddings
+            self.ref_to = _embedding(64, d)
+            self.ref_norm = nn.RMSNorm(d, eps=1e-5)
+            self.ref_q = nn.Linear(d, cfg.policy_dim)
+            self.ref_k = nn.Linear(d, cfg.policy_dim)
+            self.ref_g = nn.Linear(d, cfg.policy_dim)
+            nn.init.zeros_(self.ref_g.weight)
+            nn.init.ones_(self.ref_g.bias)
+            T = 64 + m + (-(64 + m)) % 8
+            allow = torch.zeros(T, T, dtype=torch.bool)
+            allow[:, : 64 + m] = True  # squares and line tokens see each other; padding is seen by nobody
+            self.register_buffer("struct", torch.zeros(T, T).masked_fill(~allow, float("-inf")), persistent=False)
+
+    def refine_logits(self, x):
+        """(B, m, 4096) move logits of the line tokens from the current state (float32)."""
+        c = self.cfg
+        m = c.line_pvs * c.line_len
+        with torch.autocast(x.device.type, enabled=False):
+            y = self.ref_norm(x.float())
+            sq, tok = y[:, :64], y[:, 64 : 64 + m]
+            lq = self.ref_q(sq)[:, None] * self.ref_g(tok)[:, :, None]  # (B, m, 64, pd)
+            lk = self.ref_k(sq)[:, None]
+            return (lq @ lk.transpose(-1, -2)).reshape(x.shape[0], m, -1) * c.policy_dim**-0.5
+
+    def refine_feedback(self, lg):
+        """Expected from + to embedding of each token's predicted move: (B, m, d)."""
+        p = torch.softmax(lg, -1).reshape(lg.shape[0], lg.shape[1], 64, 64)
+        return p.sum(-1) @ self.ref_from.weight + p.sum(-2) @ self.ref_to.weight
+
+    def run_blocks(self, x, struct, rel, iters=None, bptt=0):
+        """The block stack; with a recurrent core, the core runs `iters` times (default cfg.iters). bptt > 0:
+        backprop through only the last bptt repeats (earlier ones run without gradients).
+        Returns (x, [line-token logits after each repeat] for line refinement)."""
+        c = self.cfg
+        blk = lambda b, x: b(x, self.templates, struct, rel)
+        if not c.core:
+            for b in self.blocks:
+                x = blk(b, x)
+            return x, []
+        P, C = c.prelude, c.core
+        for b in self.blocks[:P]:
+            x = blk(b, x)
+        e, r = x, iters or c.iters
+        m = c.line_pvs * c.line_len if c.line_mode == "refine" else 0
+        n_grad = min(bptt, r) if bptt else r
+        out = []
+        for t in range(r):
+            if t:
+                x = x + self.inject * e
+            with torch.set_grad_enabled(torch.is_grad_enabled() and t >= r - n_grad):
+                for b in self.blocks[P : P + C]:
+                    x = blk(b, x)
+                if m:
+                    lg = self.refine_logits(x)
+                    out.append(lg)
+                    fb = self.refine_feedback(lg)
+                    x = torch.cat([x[:, :64], x[:, 64 : 64 + m] + fb.to(x.dtype), x[:, 64 + m :]], 1)
+        for b in self.blocks[P + C :]:
+            x = blk(b, x)
+        return x, out
 
     def struct_mask(self):
         """(T, T) additive mask for 64 squares + line_pvs * line_len move tokens, padded to a multiple of 8
@@ -168,13 +293,23 @@ class Pawn(nn.Module):
                 allow[r, 64 + p * c.line_len : r + 1] = True
         return torch.zeros(T, T).masked_fill(~allow, float("-inf"))
 
-    def forward(self, boards, aux, with_q: bool = False, lines=None):
+    def forward(self, boards, aux, with_q: bool = False, lines=None, iters=None, bptt=0):
         """boards: (B,64) long, aux: (B,2) long -> policy logits (B,4096) fp32, value logit (B,) fp32
-        [, per-move win-probability logits (B,4096) fp32 when with_q]"""
+        [, per-move win-probability logits (B,4096) fp32 when with_q] [, line logits when lines is given].
+        iters: core repeats (recurrent models; default cfg.iters). bptt: see run_blocks."""
         x = self.piece(boards) + self.square
         x = x + (self.castle(aux[:, 0]) + self.ep(aux[:, 1]))[:, None]
         c = self.cfg
         struct = None
+        rel = None
+        if c.rel_graph != "none":
+            geom = (self.g_orth, self.g_diag, self.g_knight, self.g_king, self.g_pup, self.g_pdown, self.g_between)
+            rel = relations(boards, geom).to(torch.bfloat16 if x.device.type == "cuda" else x.dtype)
+        if c.line_mode == "refine":  # line tokens exist at play time too: they start blank
+            struct = self.struct
+            T, m = struct.shape[0], c.line_pvs * c.line_len
+            tok = self.ref_slot.weight[None].expand(x.shape[0], -1, -1)
+            x = torch.cat([x, tok, x.new_zeros(x.shape[0], T - 64 - m, x.shape[-1])], 1)
         if lines is not None and c.line_mode == "ar":
             # lines: (B, P, >=line_len) root-frame from/to indices, -1 = none. Token i of a line embeds move i+1.
             mv = lines[:, : c.line_pvs, : c.line_len].clamp_min(0)
@@ -184,8 +319,7 @@ class Pawn(nn.Module):
             tok = tok.reshape(x.shape[0], -1, x.shape[-1])
             x = torch.cat([x, tok, x.new_zeros(x.shape[0], T - 64 - tok.shape[1], x.shape[-1])], 1)
         with torch.autocast(x.device.type, dtype=torch.bfloat16, enabled=x.device.type == "cuda"):
-            for b in self.blocks:
-                x = b(x, self.templates, struct)
+            x, ref = self.run_blocks(x, struct, rel, iters, bptt)
         # Policy logits grow past 100, where bfloat16 can't resolve them: heads run in float32.
         with torch.autocast(x.device.type, enabled=False):
             x = self.norm(x.float())
@@ -200,6 +334,9 @@ class Pawn(nn.Module):
                 out = out + (qa.reshape(B, -1),)
             if lines is not None and c.line_mode != "none":
                 pd = c.policy_dim
+                if c.line_mode == "refine":  # (B, iters, P, L, 4096): moves 1..L of each PV, after every repeat
+                    out = out + (torch.stack(ref, 1).reshape(B, len(ref), c.line_pvs, c.line_len, -1),)
+                    return out
                 if c.line_mode == "heads":  # (B, L, 4096): moves 2..L+1 of the top line
                     lq = self.line_q(x).reshape(B, 64, c.line_len, pd).transpose(1, 2)
                     lk = self.line_k(x).reshape(B, 64, c.line_len, pd).transpose(1, 2)

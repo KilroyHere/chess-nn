@@ -15,10 +15,12 @@ def legal_moves(board: chess.Board, flip: bool):
 
 
 class Engine:
-    """use_q: pick moves by the action-value head instead of the policy head."""
+    """use_q: pick moves by the action-value head instead of the policy head. iters: core repeats of a
+    recurrent model (default: the model's own)."""
 
-    def __init__(self, model, batch: int = 1024, use_q: bool = False):
+    def __init__(self, model, batch: int = 1024, use_q: bool = False, iters: int | None = None):
         self.model, self.batch, self.use_q = model, batch, use_q
+        self.kw = {"iters": iters} if iters and getattr(model.cfg, "core", 0) else {}
         self.device = next(model.parameters()).device
 
     @torch.no_grad()
@@ -29,7 +31,8 @@ class Engine:
         aux = torch.tensor(np.array([(e[1], e[2]) for e in enc], dtype=np.int64))
         pol, val = [], []
         for i in range(0, len(boards), self.batch):
-            out = self.model(pieces[i : i + self.batch].to(self.device), aux[i : i + self.batch].to(self.device), with_q=self.use_q)
+            out = self.model(pieces[i : i + self.batch].to(self.device), aux[i : i + self.batch].to(self.device), with_q=self.use_q,
+                             **self.kw)
             pol.append((out[2] if self.use_q else out[0]).float().cpu().numpy())
             val.append(torch.sigmoid(out[1].float()).cpu().numpy())
         return np.concatenate(pol), np.concatenate(val), [e[3] for e in enc]

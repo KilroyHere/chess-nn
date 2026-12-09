@@ -1,6 +1,6 @@
 # recur20: more computation per move (recurrent depth, line refinement) and heads2 at 20M
 
-- **Status:** planned (not launched)
+- **Status:** launching (with ray20, same boxes)
 - **Card written:** before launch. Design, prior work and requirements: docs/recurrence_plan.md.
 
 ## Question
@@ -12,17 +12,22 @@
 ## Setup
 First 20M positions of the Lichess evals with lines (`data/lichess_l` shards 000-009, same positions
 as Phase 2's 20M runs), best config + `--pad-heads`, seeds 0 and 1, batch 1024, the standard schedule
-for 20M. 24 GB GPUs, one box per seed, checkpoints every 2,000 steps. Per-puzzle results saved.
+for 20M. 24 GB GPUs, one run at a time (the training set sits on the GPU), checkpoints every 2,000
+steps. Four boxes share recur20 and ray20: per seed, one box runs base20, heads2_20, rec2, recvar and
+ray_nogab, the other the four ray arms and refine. Per-puzzle results saved.
 Phase 2's `p2_best20` (71.2%, older code path) is a sanity check for base20, not the control.
 
 ## Arms
-| Arm | Flags (planned) | Params | Compute vs base | Question |
+R1, R2 and R3 are named rec2, recvar and refine in the run names. All three have 2 prelude layers, a
+4-layer shared core and 2 coda layers (8 layers' worth of weights, as base20).
+
+| Arm | Flags | Params | Compute vs base | Question |
 |---|---|---|---|---|
-| base20 | best config | 973K | 1× | Control |
-| heads2_20 | `--line-mode heads --line-len 2` | 986K (973K at play) | 1.05× | Does heads2 hold at 20M? |
-| R1 | `--prelude 2 --core 4 --coda 2 --iters 2` | 973K | 1.5× | Does extra computation help? |
-| R2 | as R1, `--iters-train 1-4 --bptt 2`; tested at 1, 2, 4, 8 | 973K | about 1.75× | Does thinking longer at play time help? |
-| R3 | as R1, `--iters 3 --line-mode refine --line-len 3 --line-pvs 5` | about 990K | about 2.8× | Does refining lines, then deciding, beat heads2? |
+| base20 | best config | 973,161 | 1× | Control |
+| heads2_20 | `--line-mode heads --line-len 2` | 985,577 (973K at play) | 1.05× | Does heads2 hold at 20M? |
+| rec2 (R1) | `--prelude 2 --core 4 --iters 2` | 973,257 | 1.5× | Does extra computation help? |
+| recvar (R2) | `--prelude 2 --core 4 --iters 4 --iters-train 1-4 --bptt 2`; tested at 1, 2, 4, 8 | 973,257 | about 1.75× in training | Does thinking longer at play time help? |
+| refine (R3) | `--prelude 2 --core 4 --iters 3 --line-mode refine --line-len 3 --line-pvs 5`; tested at 2, 3, 6 | 996,393 | about 2.8× | Does refining lines, then deciding, beat heads2? |
 
 ## Decision rule
 - **heads2_20:** adopt for the 180M run if it gains at least 0.7 points over base20 with both seeds

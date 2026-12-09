@@ -80,6 +80,17 @@ def line_loss(lg, lines, mode, L, P):
     """Cross-entropy over all 4096 from/to slots for each predicted continuation move, averaged per line
     step and weighted 1, 1/2, 1/4... across steps (later moves of a line are less reliable).
     Returns (loss, top-1 accuracy of the first predicted move, i.e. the opponent's reply)."""
+    if mode == "refine":  # lg: (B, iters, P, L, 4096) -> moves 1..L of each PV, every repeat weighted equally
+        tgt = lines[:, :P, :L][:, None].expand(-1, lg.shape[1], -1, -1)  # (B, iters, P, L)
+        ok = tgt >= 0
+        ce = torch.logsumexp(lg, -1) - torch.gather(lg, -1, tgt.clamp_min(0)[..., None]).squeeze(-1)
+        okf = ok.float()
+        w = 0.5 ** torch.arange(L, device=lg.device, dtype=torch.float32)
+        w = w / w.sum()
+        per_step = (ce * okf).sum((0, 1, 2)) / okf.sum((0, 1, 2)).clamp_min(1)
+        last, tl = lg[:, -1, 0, 1], tgt[:, -1, 0, 1]  # top line's move 2 (the reply) after the last repeat
+        acc0 = ((last.argmax(-1) == tl).float() * (tl >= 0)).sum() / (tl >= 0).sum().clamp_min(1)
+        return (per_step * w).sum(), acc0
     if mode == "heads":
         tgt = lines[:, 0, 1 : L + 1]  # (B, L)
         ok = tgt >= 0
@@ -97,12 +108,15 @@ def line_loss(lg, lines, mode, L, P):
     return (per_step * w).sum(), acc0
 
 
-def losses(model, boards, aux, moves, valid, probs, q, value, lines=None, mask=True, q_weight=0.0, line_weight=0.0):
+def losses(model, boards, aux, moves, valid, probs, q, value, lines=None, mask=True, q_weight=0.0, line_weight=0.0,
+           iters=None, bptt=0):
     """Policy: soft cross-entropy against `probs` over the stored legal moves. mask=True normalises over
-    legal moves only (validation always does: play masks illegal moves); False over all 4096 slots."""
+    legal moves only (validation always does: play masks illegal moves); False over all 4096 slots.
+    iters, bptt: recurrent models (see Pawn.run_blocks)."""
     cfg = model.cfg
     use_lines = cfg.line_mode != "none" and lines is not None
-    out = model(boards, aux, with_q=q_weight > 0, lines=lines if use_lines else None)
+    kw = {"iters": iters, "bptt": bptt} if cfg.core else {}
+    out = model(boards, aux, with_q=q_weight > 0, lines=lines if use_lines else None, **kw)
     pol, v = out[0], out[1]
     g = torch.gather(pol, 1, moves).masked_fill(~valid, -1e9)
     lse = torch.logsumexp(g if mask else pol, dim=-1, keepdim=True)
@@ -196,9 +210,19 @@ def main():
     ap.add_argument("--init", help="weights to start from (path without .safetensors)")
     ap.add_argument("--pad-heads", action="store_true", help="pad head dim to a multiple of 8 (speed only)")
     ap.add_argument("--q-weight", type=float, default=0.0, help=">0 adds the action-value head and its loss")
-    ap.add_argument("--line-mode", default="none", choices=["none", "heads", "ar"], help="training-only line prediction")
+    ap.add_argument("--line-mode", default="none", choices=["none", "heads", "ar", "refine"],
+                    help="line prediction: heads/ar training-only, refine also used at play time (needs --core)")
     ap.add_argument("--line-len", type=int, default=2, help="continuation moves predicted after the first")
-    ap.add_argument("--line-pvs", type=int, default=1, help="multi-PV lines used as move tokens (ar)")
+    ap.add_argument("--line-pvs", type=int, default=1, help="multi-PV lines used as move tokens (ar, refine)")
+    ap.add_argument("--rel-graph", default="none", choices=["none", "bias", "keys", "mask"], help="exact board relations in attention")
+    ap.add_argument("--rel-mask", default="", help='hard-mask heads, e.g. "vis:2,xray:1" (with --rel-graph mask)')
+    ap.add_argument("--rel-mask-layers", type=int, default=4, help="masks apply in the first N layers")
+    ap.add_argument("--prelude", type=int, default=0, help="recurrent depth: layers before the core")
+    ap.add_argument("--core", type=int, default=0, help="recurrent depth: shared layers repeated --iters times (0 = off)")
+    ap.add_argument("--iters", type=int, default=1, help="core repeats at play time and in validation")
+    ap.add_argument("--iters-train", default="", help='core repeats in training: "2" or a range "1-4" drawn per step')
+    ap.add_argument("--bptt", type=int, default=0, help="backprop through only the last N repeats (0 = all)")
+    ap.add_argument("--eval-iters", default="", help='final puzzles also at these repeat counts, e.g. "1,2,4,8"')
     ap.add_argument("--line-weight", type=float, default=0.5, help="weight of the line loss")
     ap.add_argument("--warmup", type=int, default=500)
     ap.add_argument("--decay-frac", type=float, default=0.25)
@@ -239,8 +263,13 @@ def main():
         dim=args.dim, layers=args.layers, heads=args.heads, gab=not args.no_gab, mlp_mult=args.mlp_mult,
         gab_templates=args.gab_templates, rel_bias=args.rel_bias, q_head=args.q_weight > 0,
         line_mode=args.line_mode, line_len=args.line_len if args.line_mode != "none" else 0,
-        line_pvs=args.line_pvs if args.line_mode == "ar" else 1,
+        line_pvs=args.line_pvs if args.line_mode in ("ar", "refine") else 1,
+        rel_graph=args.rel_graph, rel_mask=args.rel_mask, rel_mask_layers=args.rel_mask_layers,
+        prelude=args.prelude, core=args.core, iters=args.iters,
     )
+    lo, _, hi = (args.iters_train or str(args.iters)).partition("-")
+    iters_lo, iters_hi = int(lo), int(hi or lo)
+    iters_rng = np.random.default_rng(args.seed + 7)
     model = Pawn(cfg).to(dev)
     if args.init:  # fine-tuning: start from saved weights (architecture flags must match); fresh optimizer
         from safetensors.torch import load_file
@@ -273,7 +302,9 @@ def main():
 
     named = list(model.named_parameters())
     params = [p for _, p in named]
-    is_muon = lambda n, p: n.startswith("blocks") and p.ndim == 2
+    # Muon for the blocks' Linear weights (the same set as "2-D block params" before relation tables existed).
+    lin = {f"{mn}.weight" for mn, mod in model.named_modules() if isinstance(mod, torch.nn.Linear) and mn.startswith("blocks")}
+    is_muon = lambda n, p: n in lin
     opt = MuonAdamW([p for n, p in named if is_muon(n, p)], [p for n, p in named if not is_muon(n, p)])
     ema = [p.detach().clone() for p in params]
 
@@ -288,6 +319,7 @@ def main():
             e.copy_(s)
         start = st["it"]
         stream.rng = np.random.default_rng(args.seed + start)  # fresh data order after a resume
+        iters_rng = np.random.default_rng(args.seed + 7 + start)
         print(f"resumed from step {start}", flush=True)
 
     def checkpoint(it):
@@ -320,6 +352,11 @@ def main():
         rec["puzzles"], rec["puzzle_bands"] = puzzle_accuracy(Engine(model), args.puzzles, per_puzzle=pp)
         if keep is not None:
             per_puzzle["ids"], per_puzzle["ratings"], per_puzzle[keep] = pp["ids"], pp["ratings"], pp["solved"]
+            for r in filter(None, args.eval_iters.split(",")):  # test-time repeats (recurrent models)
+                pr = {}
+                acc, bands = puzzle_accuracy(Engine(model, iters=int(r)), args.puzzles, per_puzzle=pr)
+                rec.setdefault("puzzles_iters", {})[r] = {"puzzles": acc, "puzzle_bands": bands}
+                per_puzzle[f"{keep}_iters{r}"] = pr["solved"]
         if cfg.q_head:
             rec["puzzles_q"], rec["puzzle_bands_q"] = puzzle_accuracy(Engine(model, use_q=True), args.puzzles)
 
@@ -346,8 +383,9 @@ def main():
             perm, pos = torch.randperm(n_res, device=dev, generator=gen), 0
         idx = perm[pos : pos + args.batch]
         pos += args.batch
+        r_it = int(iters_rng.integers(iters_lo, iters_hi + 1)) if cfg.core else None
         pl, vl, acc, ql, ll, la = losses(fwd, *batch(data, idx), mask=args.legal_mask, q_weight=args.q_weight,
-                                         line_weight=args.line_weight)
+                                         line_weight=args.line_weight, iters=r_it, bptt=args.bptt)
         for p in params:
             p.grad = None
         (pl + args.value_weight * vl + args.q_weight * ql + ll).backward()

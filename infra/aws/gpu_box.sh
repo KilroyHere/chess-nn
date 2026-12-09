@@ -1,5 +1,5 @@
 #!/bin/bash
-# Generic GPU runner. Env: CODE_URL CMDS_URL MAP_URL LOG_URL RES_URL RES_GET_URL HOURS PAWN_BATCH PAWN_COMMIT
+# Generic GPU runner. Env: CODE_URL CMDS_URL MAP_URL LOG_URL RES_URL RES_GET_URL HOURS PAWN_BATCH PAWN_PART PAWN_COMMIT
 #   MAP_URL: file of "<relative path> <presigned GET URL>" lines, downloaded into $W/<path>
 #   RES_GET_URL: previous results.tgz (restored so interrupted runs resume from their checkpoints)
 exec > /var/log/pawn.log 2>&1
@@ -19,7 +19,7 @@ nvidia-smi
 # Recorded in each run's <name>.run.json (see pt/runrecord.py).
 TOK=$(curl -s -m 2 -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60")
 export PAWN_INSTANCE_TYPE=$(curl -s -m 2 -H "X-aws-ec2-metadata-token: $TOK" http://169.254.169.254/latest/meta-data/instance-type)
-export PAWN_BATCH PAWN_COMMIT
+export PAWN_BATCH PAWN_PART PAWN_COMMIT
 curl -sf "$CODE_URL" | tar xz -C $W || exit 1
 curl -sf "$RES_GET_URL" -o /tmp/prev.tgz && tar xzf /tmp/prev.tgz -C $W && echo "restored previous results"
 PY=/opt/pytorch/bin/python
