@@ -1,3 +1,18 @@
+# chess-nn
+
+A fork of [d3xvn/pawn](https://github.com/d3xvn/pawn) (MIT): the 1M-parameter searchless chess
+transformer, ported to PyTorch and retrained from scratch on AWS. The improved model solves 76.4% of
+the 10K Lichess puzzle set (released: 74.6%) and the DAgger fine-tune rates about 2159 Elo (± 15–20) against Stockfish 19.
+
+- `pt/`: PyTorch model, training, evaluation, DAgger data generation, MLX export
+- `infra/aws/`: spot-instance runners and each batch's command file
+- `experiments/`: run registry, Elo matches, experiment cards, dashboard. **How tracking works: [EXPERIMENTS.md](EXPERIMENTS.md)**
+- `docs/report.md`: write-up of Phases 1-6; `docs/improvements.md`: backlog; `docs/ray_attention_plan.md`: next batch
+
+The original Pawn README follows.
+
+---
+
 # Pawn
 
 A **0.94M-parameter** chess transformer that plays without search: one forward pass per move,

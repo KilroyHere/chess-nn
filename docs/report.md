@@ -129,7 +129,7 @@ Stockfish self-play, labelled the same way.
 Policy loss (cross-entropy against the labels) on each validation set; lower is better. "Own
 games" sets are positions from the named model's games, relabelled by Stockfish.
 
-| Model | Lichess (human moves) | ChessBench (Stockfish) | Round-1 games | Round-2 games | SF self-play |
+| Model | Lichess (cloud evals) | ChessBench (Stockfish) | Round-1 games | Round-2 games | SF self-play |
 |---|---|---|---|---|---|
 | Phase 4 | **1.476** | 2.421 | 2.023 | 2.007 | 2.050 |
 | Control, round 2 | 1.481 | 2.441 | 2.026 | 2.011 | 2.054 |
@@ -141,7 +141,7 @@ What this shows:
 - **Stockfish relabelling moves the policy a lot; Lichess data doesn't.** Both relabelled arms cut
   policy loss against Stockfish by 0.1–0.2 nats on every Stockfish-labelled set, including
   ChessBench's, which none of them trained on. The Lichess control barely moves. The price is a
-  slightly worse fit to human moves (1.476 → 1.488).
+  slightly worse fit to the Lichess cloud-eval labels (1.476 → 1.488).
 - **The model's own positions beat Stockfish's.** DAgger fits Stockfish better than the self-play
   arm everywhere except on the self-play arm's own positions. That is the distribution-shift
   argument for DAgger.

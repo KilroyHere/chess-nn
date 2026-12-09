@@ -219,7 +219,16 @@ def main():
     ap.add_argument("--resident", type=int, default=24_000_000, help="max positions held on the GPU at once")
     ap.add_argument("--ckpt-every", type=int, default=0, help="steps between resumable checkpoints (0 = off)")
     ap.add_argument("--no-compile", action="store_true")
+    ap.add_argument("--parent", help="run_id this run starts from (recorded in the registry; set with --init)")
+    ap.add_argument("--no-save-puzzles", action="store_true", help="skip <name>.puzzles.npz (per-puzzle results)")
     args = ap.parse_args()
+    from pt import runrecord
+
+    manifest = {  # what the registry needs that the log doesn't carry; written to <name>.run.json at the end
+        "batch": os.environ.get("PAWN_BATCH"), "commit": os.environ.get("PAWN_COMMIT"), "code_hash": runrecord.code_hash(),
+        "instance_type": os.environ.get("PAWN_INSTANCE_TYPE"), "parent": args.parent,
+        "started_utc": time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()),
+    }
     import pt.model as _pm
     _pm.PAD_HEADS = args.pad_heads
 
@@ -239,6 +248,8 @@ def main():
         model.load_state_dict({k: v.float() for k, v in load_file(args.init + ".safetensors").items()})
         print(f"initialised from {args.init}", flush=True)
     n_params = count_params(model)
+    manifest.update(params_play=count_params(model, play_only=True),
+                    device=torch.cuda.get_device_name() if dev.type == "cuda" else "cpu")
     print(f"{args.name}: {n_params:,} params ({count_params(model, play_only=True):,} at play) {asdict(cfg)} on {dev}", flush=True)
 
     paths = sorted(p for g in args.train for p in glob.glob(g))
@@ -302,8 +313,13 @@ def main():
         model.train()
         return res
 
-    def puzzles(rec):
-        rec["puzzles"], rec["puzzle_bands"] = puzzle_accuracy(Engine(model), args.puzzles)
+    per_puzzle = {}
+
+    def puzzles(rec, keep=None):
+        pp = {} if keep is not None else None
+        rec["puzzles"], rec["puzzle_bands"] = puzzle_accuracy(Engine(model), args.puzzles, per_puzzle=pp)
+        if keep is not None:
+            per_puzzle["ids"], per_puzzle["ratings"], per_puzzle[keep] = pp["ids"], pp["ratings"], pp["solved"]
         if cfg.q_head:
             rec["puzzles_q"], rec["puzzle_bands_q"] = puzzle_accuracy(Engine(model, use_q=True), args.puzzles)
 
@@ -353,18 +369,27 @@ def main():
             el = time.time() - t0
             rec = {"step": it, "seen": it * args.batch, "val": evaluate(), "train": r,
                    "pos_per_s": (it - t_last) * args.batch / el, "elapsed_s": el}
+            final = it == steps and not args.no_save_puzzles
             if it % args.puzzles_every == 0 or it == steps:
                 save(model, f"{args.out}/{args.name}")
-                puzzles(rec)
+                puzzles(rec, "solved" if final else None)
             if it == steps:
                 swap_ema()
                 rec["ema"] = {"val": evaluate()}
-                puzzles(rec["ema"])
+                puzzles(rec["ema"], "solved_ema" if final else None)
                 save(model, f"{args.out}/{args.name}_ema")
                 swap_ema()
             print("EVAL", json.dumps(rec), flush=True)
             log.write(json.dumps(rec) + "\n")
             log.flush()
+    log.close()
+    if per_puzzle:
+        np.savez_compressed(f"{args.out}/{args.name}.puzzles.npz", **per_puzzle)
+    try:  # never let bookkeeping fail a finished run
+        manifest["data_fingerprints"] = runrecord.local_fingerprints(vars(args))
+        runrecord.write_on_box(args.out, args.name, manifest)
+    except Exception as e:
+        print("run record failed:", e, flush=True)
     if os.path.exists(ckpt_path):
         os.remove(ckpt_path)
 

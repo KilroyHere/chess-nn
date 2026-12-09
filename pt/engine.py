@@ -61,9 +61,10 @@ class Engine:
         return out
 
 
-def puzzle_accuracy(engine: Engine, path: str = "data/puzzles.csv", limit: int | None = None):
+def puzzle_accuracy(engine: Engine, path: str = "data/puzzles.csv", limit: int | None = None, per_puzzle: dict | None = None):
     """Moves[0] is the opponent's move; the model plays every odd ply and must match the solution
-    exactly, except that any mating move also counts as solved."""
+    exactly, except that any mating move also counts as solved. per_puzzle, if given, receives the
+    puzzle ids, ratings and solved flags (for per-theme and per-puzzle comparisons later)."""
     was_training = engine.model.training
     engine.model.eval()
     with open(path) as f:
@@ -92,6 +93,8 @@ def puzzle_accuracy(engine: Engine, path: str = "data/puzzles.csv", limit: int |
     engine.model.train(was_training)
     ratings = np.array([int(r["Rating"]) for r in rows])
     solved = np.array(solved, dtype=bool)
+    if per_puzzle is not None:
+        per_puzzle.update(ids=np.array([r.get("PuzzleId", str(i)) for i, r in enumerate(rows)]), ratings=ratings, solved=solved)
     bands = {}
     for lo in range(0, 3200, 400):
         m = (ratings >= lo) & (ratings < lo + 400)
