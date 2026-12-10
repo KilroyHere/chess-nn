@@ -1,6 +1,6 @@
 # raystack20: gated relation keys without GAB, at 20M positions
 
-- **Status:** running (launched 2026-12-10)
+- **Status:** done (2026-12-10). Ties ray_keys on puzzles with fewer parameters; not better in games.
 - **Card written:** before launch. Follows [ray20](ray20.md), where both ray_keys and ray_nogab were
   confirmed in play (+42 and +43 Elo over base20).
 
@@ -25,7 +25,26 @@ Controls (already run, same data and flags): recur20's `base20`, ray20's `ray_no
   (2046) and ray_keys (2045) too.
 
 ## Result
-(pending)
+Puzzles (EMA), Elo vs Stockfish 19 (600 games per model, same CPU-box harness as ray20), training speed
+from the runs themselves (all on L40S; base20's runs 33.1K pos/s):
+
+| Arm | Params | Puzzles s0 / s1 | Gain vs base20 | vs ray_nogab | vs ray_keys | 2000+ bands | Val acc / pol | Train speed | Elo s0 / s1 (mean) |
+|---|---|---|---|---|---|---|---|---|---|
+| base20 | 973K | 71.1 / 70.4 | | | | 26.4 | 52.8 / 1.538 | 1× | 2013 / 1992 (2003) |
+| ray_nogab | 933K | 73.2 / 73.0 | +2.1 / +2.6 | | | 28.0 | 53.4 / 1.520 | 0.91× | 2015 / 2076 (2046) |
+| ray_keys | 981K | 73.6 / 73.5 | +2.5 / +3.0 | | | 29.3 | 53.6 / 1.511 | 0.79× | 2032 / 2058 (2045) |
+| **ray_stack** | 941K | 73.4 / 73.4 | +2.3 / +3.0 | +0.2 / +0.4 | −0.2 / −0.1 | **29.6** | 53.5 / 1.513 | 0.85× | 2018 / 2047 (2033, +30) |
+
+- **Puzzles:** passes over base20 (+2.6 mean, both seeds positive). It sits between its parents: ahead
+  of ray_nogab by 0.3 (rule to replace it: 0.5) and level with ray_keys (−0.15, rule: within 0.3 and
+  faster: met, 0.85× vs 0.79×, with 4% fewer parameters). Best of any 20M model in the 2000+ bands.
+- **Games:** +30 Elo over base20 with both seeds above its mean, just under the +35 bar, and about 13
+  Elo behind both parents. Within noise of them (about ±17 for a difference of two arm means), so the
+  games show no gain from stacking.
 
 ## Decision
-(pending)
+- **Not adopted over ray_nogab**, which stays the preferred 20M arm: the stack's puzzle edge (+0.3) is
+  under the bar and it is not better in games, and ray_nogab trains faster (0.91× vs 0.85×).
+- ray_stack is an acceptable cheaper substitute for ray_keys (same puzzles, fewer parameters,
+  slightly faster), but nothing here argues for it over ray_nogab.
+- The 180M question is answered by [ray180](ray180.md) (ray_keys at full data).
