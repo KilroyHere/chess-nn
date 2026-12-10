@@ -22,16 +22,32 @@ Stockfish 19 on our match setup (600 games, ±15–20).
 
 The play-time model is unchanged. In games (600 per model vs Stockfish 19, card `lines_games.md`):
 base 1584, `heads2` 1667 (**+83 Elo**), `ar2` 1664 (+80), so the puzzle gain holds in play and `ar2`'s
-better reply prediction doesn't help. Next: a 20M-position check of base vs `heads2` (the gain may
-shrink with more data), then a 180M `heads2` run compared against Phase 4.
+better reply prediction doesn't help. At 20M positions the gain did not hold (+0.3, recur20 below).
+
+## Done: recur20 + ray20 at 20M positions (2026-12-10, cards: experiments/cards/recur20.md, ray20.md)
+
+20M positions, 2 seeds per arm, control base20 (70.7% puzzles, 2003 Elo). Elo from 600 games per model
+vs Stockfish 19 at 1600/1900/2200:
+
+| Arm | Puzzles gain | 2000+ bands | Train speed | Elo (vs base20) | Verdict |
+|---|---|---|---|---|---|
+| Ray relations as gated keys (`ray_keys`) | **+2.8** | +2.8 | −24% | 2045 (**+42**) | Adopt (or ray_nogab) |
+| Ray relations replacing GAB (`ray_nogab`, 4% fewer params) | **+2.4** | +1.5 | −13% | 2046 (**+43**) | **Adopt: best trade-off** |
+| Ray relations as a bias (`ray_bias`) | +1.7 | +1.8 | −20% | 2022 (+20) | Not confirmed in play |
+| Hard ray masks (`ray_mask_vis`, `ray_mask_xray`) | +0.8, +0.5 | +1.3, +1.4 | ~0% | — | Drop |
+| Line refinement (`refine`, 3 repeats) | +1.5 | +1.5 | −77% | 2060 (**+57**) | Works, too costly to scale now |
+| Top-line heads (`heads2`) | +0.3 | −0.5 | −4% | — | Drop: the 2M gain doesn't hold |
+| Shared core run twice (`rec2`) | +0.3 (seeds disagree) | 0.0 | −31% | — | Drop |
+| Shared core, 1-4 repeats (`recvar`) | −2.3 | −1.4 | about −37% | — | Drop: doesn't use extra repeats |
+
+Exact board relations are the clear win: they help most on hard tactics and hold up in games.
+Recurrent depth gives a 1M model nothing; refining lines helps but costs 4.3× training time.
 
 ## Next
 
-- **recur20** (planned, docs/recurrence_plan.md): at 20M positions, heads2 vs base, plus more
-  computation per move: a shared recurrent core (fixed 2 iterations; random 1-4 with a test-time
-  sweep) and line refinement (5 candidate lines refined together, read by the move choice).
-  About $7-9 with 2 seeds.
-- **ray1** (planned, ray_attention_plan.md): exact ray-visibility relations in attention, at 2M.
+- **ray stack** (20M, 2 seeds): `--rel-graph keys --no-gab --dim 104` against base20 and ray_nogab.
+  Then a 180M run of the winner compared against `phase4.p4_full` (2132 Elo).
+- Later: refine stacked on the chosen ray arm, made cheaper (fewer line tokens, 2 repeats).
 
 ## Priority shortlist
 

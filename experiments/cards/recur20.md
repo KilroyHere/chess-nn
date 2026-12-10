@@ -1,6 +1,7 @@
 # recur20: more computation per move (recurrent depth, line refinement) and heads2 at 20M
 
-- **Status:** running (with ray20, same boxes; launched 2026-12-09 20:35 UTC)
+- **Status:** done (2026-12-10). heads2 does not hold at 20M; recurrent depth does not help; line
+  refinement is confirmed in play (+57 Elo) but trains 4× slower.
 - **Card written:** before launch. Design, prior work and requirements: docs/recurrence_plan.md.
 
 ## Question
@@ -47,7 +48,43 @@ R1, R2 and R3 are named rec2, recvar and refine in the run names. All three have
   models are near 2000). Confirmed at +35 Elo with both seeds above the control's mean.
 
 ## Result
-(pending)
+Puzzles (10,000 Lichess puzzles, EMA weights), Lichess validation set, training speed from the same-GPU
+speed check (L40S, base 38.1K pos/s), Elo vs Stockfish 19 (600 games per model, 1600/1900/2200):
+
+| Arm | Puzzles s0 / s1 | Gain vs base20 s0 / s1 | 2000+ bands | Val acc | Val pol | Train speed | Elo s0 / s1 (mean) |
+|---|---|---|---|---|---|---|---|
+| base20 | 71.1 / 70.4 | | 26.4 | 52.8 | 1.538 | 1× | 2013 / 1992 (2003) |
+| heads2_20 | 71.2 / 71.0 | +0.1 / +0.5 | 26.0 | 52.9 | 1.539 | 0.96× | not played |
+| rec2 | 70.9 / 71.3 | −0.1 / +0.8 | 26.4 | 53.2 | 1.526 | 0.69× | not played |
+| recvar (4 repeats) | 68.5 / 68.4 | −2.6 / −2.0 | 25.0 | 51.8 | 1.567 | about 0.63× | not played |
+| **refine** (3 repeats) | 72.2 / 72.3 | +1.1 / +1.9 (vs heads2_20 +1.0 / +1.4) | 27.9 | 53.8 | 1.507 | 0.23× | 2039 / 2080 (**2060, +57**) |
+
+recvar at each test-time repeat count (puzzles; 2000+ bands), s0 / s1:
+
+| Repeats | 1 | 2 | 4 (trained max) | 8 |
+|---|---|---|---|---|
+| s0 | 68.1; 23.2 | 69.1; 25.0 | 68.5; 25.7 | 66.6; 23.6 |
+| s1 | 67.9; 22.9 | 68.7; 23.3 | 68.4; 24.3 | 66.5; 22.6 |
+
+refine at 2 / 3 (trained) / 6 repeats: s0 70.4 / 72.2 / 70.1, s1 70.3 / 72.3 / 71.8.
+
+- base20 reproduces Phase 2's `p2_best20` (71.2%): the new code path and the rebuilt data agree.
+- **heads2 does not hold at 20M:** +0.3 mean (rule 0.7) against +3.4 at 2M. The line targets helped a
+  data-starved model and add little once it sees 10× the positions.
+- **Recurrent depth does not help.** rec2 is noise (seeds disagree). recvar is 2.3 points worse and
+  its curve falls past the trained repeat count in both seeds: the model does not learn to use extra
+  repeats (rule: +1 point in the 2000+ bands from 2 to 8; observed −1.4 and −0.7).
+- **refine passes** (+1.0 and +1.4 over heads2_20, rule 1.0) and is confirmed in play: +57 Elo over
+  base20, both seeds above base20's mean (rule +35). Its fair control heads2_20 did not play, but
+  heads2_20 is level with base20 on puzzles (+0.3) and validation, so it is unlikely to explain +57.
+- Costs: refine plays at about 2.5× base compute (16 layer passes instead of 8, 80 tokens instead of
+  64), inside the 4× limit, but trains at 23% of base speed. recvar's first attempt crashed on the GPU
+  (autocast weight cache left the core without gradients, fixed in ba95095) and was rerun.
 
 ## Decision
-(pending)
+- **Drop heads2** from the next long run: it no longer earns its place at 20M.
+- **Drop rec2 and recvar.** Plain recurrent depth gives this 1M model nothing, and the variable-depth
+  version does not learn to think longer.
+- **refine is the only recurrence result worth keeping**, but at 4.3× the training cost it is not
+  the next thing to scale. The ray arms (ray20 card) gain as much Elo for 13-24% cost. If refine is
+  revisited, stack it on the chosen ray arm and make it cheaper first (fewer line tokens, 2 repeats).
