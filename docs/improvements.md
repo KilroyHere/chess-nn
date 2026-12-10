@@ -43,10 +43,18 @@ vs Stockfish 19 at 1600/1900/2200:
 Exact board relations are the clear win: they help most on hard tactics and hold up in games.
 Recurrent depth gives a 1M model nothing; refining lines helps but costs 4.3× training time.
 
+## Done: ray stack at 20M and ray_keys at 180M (2026-12-10, cards: raystack20.md, ray180.md)
+
+- **ray180 (180M positions, one seed): new best model.** Gated ray relations (`--rel-graph keys`) on
+  Phase 4's exact recipe: **77.9% puzzles** (p4_full 76.4) and **2211 Elo** against p4_full's 2118
+  on the same harness, **+93 Elo**. Ahead at every checkpoint of training.
+- **raystack20** (gated relations with GAB removed, 2 seeds at 20M): ties ray_keys on puzzles (73.4%)
+  with fewer parameters, +30 Elo over base20 (bar 35). It doesn't beat ray_nogab or ray_keys in games.
+
 ## Next
 
-- **ray stack** (20M, 2 seeds): `--rel-graph keys --no-gab --dim 104` against base20 and ray_nogab.
-  Then a 180M run of the winner compared against `phase4.p4_full` (2132 Elo).
+- Browser export of keys180 (the engine needs the relation computation), then DAgger on top of it.
+- A 180M ray_nogab run: it matched ray_keys in games at 20M with fewer parameters and 13% less cost.
 - Later: refine stacked on the chosen ray arm, made cheaper (fewer line tokens, 2 repeats).
 
 ## Priority shortlist
