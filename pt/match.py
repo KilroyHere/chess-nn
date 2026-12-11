@@ -3,7 +3,8 @@
     python -m pt.match data/models/keys180_final dm9m --book pt/openings_v2.epd --json out/m.json --pgn out/m.pgn
 
 An engine is a checkpoint path (pt.model, policy argmax with the repetition filter, as in pt.play) or
-`dm9m` (DeepMind's 9M action-value model, pt.dm9m). Reports A's score and the Elo difference A - B with
+`dm9m` (DeepMind's 9M action-value model, pt.dm9m). A path may end in `@la<k>` for the one-ply value
+lookahead over the top k policy moves (pt.engine, hybrid weight 2), e.g. `data/models/keys180_final@la5`. Reports A's score and the Elo difference A - B with
 a 95% interval from the per-game score variance (draws included).
 """
 
@@ -26,8 +27,9 @@ def make_engine(name: str):
     from pt.engine import Engine
     from pt.model import load
 
-    m = load(name, "cuda" if torch.cuda.is_available() else "cpu")
-    return Engine(m), sum(p.numel() for p in m.parameters())
+    path, _, la = name.partition("@la")
+    m = load(path, "cuda" if torch.cuda.is_available() else "cpu")
+    return Engine(m, lookahead=int(la or 0)), sum(p.numel() for p in m.parameters())
 
 
 def elo(s: float) -> float:
