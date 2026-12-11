@@ -153,3 +153,18 @@ but not mixed with v2.
 
 - **Result:** a second pass is as good as fresh data at this scale (no measurable loss; game test folded
   into the P4 games box). With soft KD targets, the 254M positions can be used for 2+ epochs.
+
+### P4. KD weight 1.0, depth 14 under KD (2026-12-11, g6e.xlarge spot, interrupted once and resumed)
+
+- **Questions:** (a) does the KD-weight trend continue past 0.8 (`d10k10`: deep10, teacher target only)?
+  (b) does deep14 keep its edge once KD is on (`d14k8`: deep14 + KD 0.8)? Reference dk8 (2226).
+  **Success:** +25 Elo over dk8 on the seed mean; the long run takes the winner's settings.
+- The spot box was reclaimed at step 14,000 of the third run; relaunched with the same user data, it
+  resumed from the checkpoint in results.tgz (the T4 teacher box was reclaimed at the same moment and
+  resumed from step 154,000 of 248,046).
+
+| Arm | Params | Policy loss s0/s1 | Val acc | Puzzles s0/s1 | v2 Elo s0 / s1 |
+|---|---|---|---|---|---|
+| dk8 (ref) | 972,329 | 1.4732 / 1.4736 | 55.0 | 76.45 / 76.62 | 2218 / 2233 |
+| d14k8 | 981,889 | 1.4679 / 1.4691 | 55.1 | 76.57 / 76.82 | pending |
+| d10k10 | 972,329 | 1.4850 / 1.4861 | 54.6 | 76.01 / 76.36 | pending |
