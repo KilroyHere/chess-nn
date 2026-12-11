@@ -336,5 +336,26 @@ but not mixed with v2.
 - **Result:** +6.8 puzzle points for the hybrid, near the 9M model's 87.7% on the first 300 (85.5% on all
   10K). Most of the gain comes from the top 5 moves alone. For scale: +1.5 puzzle points was worth +93 Elo
   at 180M positions (keys180 vs p4).
-- **Next (pending the user's decision):** v2 games for keys180 with the hybrid (~$0.5), then the same for
-  the final model, reported beside its one-pass Elo.
+- **Next:** v2 games for keys180 with the hybrid (LA1), then the same for the final model, reported beside
+  its one-pass Elo.
+
+### LA1. One-ply value lookahead, games (2026-12-11, ~$0.4: c7i.8xlarge spot, reclaimed once and relaunched)
+
+- **Hypothesis:** LA0's +6.8 puzzle points carry into games. **Success:** ≥ +40 Elo over keys180's one-pass
+  2279 under protocol v2. **Stop:** if under +20, drop lookahead.
+- **Config:** `pt.play data/models/keys180_final --lookahead {5,999} --la-weight 2 --avoid-repetition`,
+  protocol v2 (900 games each). The first box was reclaimed after the 1900 level (0.815); the relaunch
+  re-ran everything.
+
+| Engine | Passes / move | 1900 | 2200 | 2500 | Elo v2 (95% CI) | vs one-pass |
+|---|---|---|---|---|---|---|
+| keys180, policy (one pass) | 1 | 0.732 | 0.560 | 0.438 | 2279 (2252–2307) | — |
+| keys180 + lookahead, top 5 | 6 | 0.803 | 0.675 | 0.517 | **2374 (2346–2402)** | **+95** |
+| keys180 + lookahead, all moves | ~35 | 0.785 | 0.653 | 0.532 | 2364 (2337–2392) | +85 |
+| DeepMind 9M (B1, for scale) | ~35 | 0.865 | 0.760 | 0.630 | 2474 (2444–2503) | — |
+
+- **Conclusion:** success. Lookahead over the top 5 policy moves adds +95 Elo at 6 forward passes per move;
+  scoring every legal move adds nothing more (+85, within noise). It closes about half of the 195-Elo
+  gap to the 9M model, which uses ~35 passes per move and 9× the parameters. Reported as a separate
+  line ("policy + 1-ply value, top 5"); the one-pass Elo stays the headline protocol.
+- **Next:** run the final student (L1, then L1-long) both ways: one-pass and top-5 lookahead.
