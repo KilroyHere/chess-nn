@@ -6,6 +6,15 @@
 # policy (data/lichess_t, pt/teacher_label.py), so the student trains at full speed.
 BEST="--heads 8 --rel-bias --legal-mask --pad-heads"
 export PAWN_BATCH=student
+# Teacher labels may still be uploading when the box starts: fetch any missing ones until all are here
+# (a shard without its label file would silently train without KD).
+nt=$(ls data/lichess/train_*.npz | wc -l)
+for k in $(seq 1 90); do
+  grep -E "^data/lichess_t/" /root/map.txt | while read f u; do [ -s "$f" ] || { curl -sf -o "$f.part" "$u" && mv "$f.part" "$f"; }; done
+  [ $(ls data/lichess_t/train_*.npz 2>/dev/null | wc -l) -ge $nt ] && break
+  echo "waiting for teacher labels: $(ls data/lichess_t/train_*.npz 2>/dev/null | wc -l)/$nt"; sleep 60
+done
+[ $(ls data/lichess_t/train_*.npz | wc -l) -ge $nt ] || { echo "teacher labels incomplete"; exit 1; }
 run __NAME__ --seed 0 --train data/lichess/train_*.npz --val data/lichess/val.npz data/cb/test_test.npz --positions __POS__ \
   --eval-every 20000 --puzzles-every 100000 --resident 16000000 --ckpt-every 2000 $BEST __ARCH__ \
   --teacher-dir data/lichess_t --kd-weight __KDW__
