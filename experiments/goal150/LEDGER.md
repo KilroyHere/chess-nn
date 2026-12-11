@@ -286,3 +286,28 @@ but not mixed with v2.
   the run is stopped early.
 - **Progress (17:24 UTC):** L1 step 236,400, policy loss 1.439 (stable LR, before decay); L1-long step
   217,000, 1.429. No interruptions so far.
+
+### B1. External baseline: DeepMind's 9M model under protocol v2 (2026-12-11, c7i.8xlarge spot)
+
+- **Why:** our Elo scale is our own. The released 9M action-value model of "Grandmaster-level chess
+  without search" (Ruoss et al. 2024; 8,954,240 params) anchors it. **Setup:** `pt/dm9m.py` runs the
+  released checkpoint (raw params, step 6.4M) exactly as the repo's ActionValueEngine plays: one forward
+  pass per legal move (about 35 per position), argmax of the expected win probability, repetition-claim
+  moves scored 0.5. Check: 87.7% on the first 300 puzzles (paper: 85.5% on all 10K). Batch
+  `infra/aws/batches/dm9m_cmds.sh`.
+
+| Model | Params | Forward passes per move | SF 1900 | SF 2200 | SF 2500 | v2 Elo (95% CI) |
+|---|---|---|---|---|---|---|
+| DeepMind 9M (action value) | 8,954,240 | ~35 | 0.865 | 0.760 | 0.630 | **2474** (2444–2503) |
+| T4 teacher (ours) | 3,989,561 | 1 | 0.845 | 0.722 | 0.558 | 2422 (2394–2451) |
+| keys180 (ours, best < 1M) | 980,841 | 1 | 0.732 | 0.560 | 0.438 | 2279 (2252–2307) |
+
+- **Result:** the 9M model is 195 Elo above keys180 and 52 above our 4M teacher. It loses only 47 of 900
+  games; 337 of its draws are threefold repetitions.
+- **Reading:** per move it spends about 35 × 9M ≈ 300M parameter-passes against our 1M. It is
+  "searchless" but scores every legal move separately, a one-ply evaluation. Our policy head scores all
+  moves in one pass. Beating it under the no-search rule with < 1M params is not a realistic target;
+  matching it with a one-ply value lookahead (our value head on each child position) is a separate,
+  clearly labelled question.
+- The head-to-head match keys180 vs 9M crashed on the first box (a finished game was handed to the second
+  engine; fixed in `pt/match.py`) and is being re-run.
