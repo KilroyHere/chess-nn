@@ -7,3 +7,4 @@ __pycache__/
 infra/aws/out/
 *.ckpt.pt
 experiments/*.tmp
+/out/

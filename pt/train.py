@@ -243,6 +243,9 @@ def main():
     ap.add_argument("--resident", type=int, default=24_000_000, help="max positions held on the GPU at once")
     ap.add_argument("--ckpt-every", type=int, default=0, help="steps between resumable checkpoints (0 = off)")
     ap.add_argument("--no-compile", action="store_true")
+    ap.add_argument("--teacher", help="distillation teacher weights (path without .safetensors); its policy over the legal moves is mixed into the target")
+    ap.add_argument("--kd-weight", type=float, default=0.5, help="share of the policy target taken from the teacher")
+    ap.add_argument("--kd-temp", type=float, default=1.0, help="softmax temperature of the teacher's policy")
     ap.add_argument("--parent", help="run_id this run starts from (recorded in the registry; set with --init)")
     ap.add_argument("--no-save-puzzles", action="store_true", help="skip <name>.puzzles.npz (per-puzzle results)")
     args = ap.parse_args()
@@ -327,6 +330,25 @@ def main():
         torch.save({"model": model.state_dict(), "opt": opt.state(), "ema": ema, "it": it}, tmp)
         os.replace(tmp, ckpt_path)
 
+    teacher = None
+    if args.teacher:
+        from pt.model import load as load_model
+
+        teacher = load_model(args.teacher, dev)
+        for p_ in teacher.parameters():
+            p_.requires_grad_(False)
+        print(f"distilling from {args.teacher} ({count_params(teacher):,} params), weight {args.kd_weight}, temp {args.kd_temp}", flush=True)
+        tfwd = teacher if args.no_compile or dev.type != "cuda" else torch.compile(teacher)
+
+    def kd_mix(b):  # (boards, aux, moves, valid, probs, q, value, lines) -> probs mixed with the teacher's
+        boards_, aux_, moves_, valid_, probs_ = b[:5]
+        with torch.no_grad():
+            tg = torch.gather(tfwd(boards_, aux_)[0].float(), 1, moves_).masked_fill(~valid_, -1e9) / args.kd_temp
+            tp = torch.softmax(tg, -1).masked_fill(~valid_, 0)
+        has_p = (probs_.sum(-1, keepdim=True) > 0).float()
+        mixed = probs_ * (1 - args.kd_weight * has_p) + tp * args.kd_weight * has_p
+        return (*b[:4], mixed, *b[5:])
+
     if args.iters_train:  # one graph per repeat count (a symbolic count breaks the core loop)
         torch._dynamo.config.cache_size_limit = max(torch._dynamo.config.cache_size_limit, 32)
     fwd = model if args.no_compile or dev.type != "cuda" else torch.compile(model, dynamic=False if args.iters_train else None)
@@ -386,7 +408,10 @@ def main():
         idx = perm[pos : pos + args.batch]
         pos += args.batch
         r_it = int(iters_rng.integers(iters_lo, iters_hi + 1)) if cfg.core else None
-        pl, vl, acc, ql, ll, la = losses(fwd, *batch(data, idx), mask=args.legal_mask, q_weight=args.q_weight,
+        bt = batch(data, idx)
+        if teacher is not None:
+            bt = kd_mix(bt)
+        pl, vl, acc, ql, ll, la = losses(fwd, *bt, mask=args.legal_mask, q_weight=args.q_weight,
                                          line_weight=args.line_weight, iters=r_it, bptt=args.bptt)
         for p in params:
             p.grad = None
