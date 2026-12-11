@@ -309,5 +309,9 @@ but not mixed with v2.
   moves in one pass. Beating it under the no-search rule with < 1M params is not a realistic target;
   matching it with a one-ply value lookahead (our value head on each child position) is a separate,
   clearly labelled question.
-- The head-to-head match keys180 vs 9M crashed on the first box (a finished game was handed to the second
-  engine; fixed in `pt/match.py`) and is being re-run.
+- **Head-to-head** (`pt/match.py`, 150 v2 openings × both colours, 300 games): keys180 +11 =175 -114 against
+  the 9M model, score 0.328, **-124 Elo (95% CI -149 to -100)**. The direct gap is smaller than the 195
+  implied by the Stockfish scale (head-to-head gaps between similar engines are usually compressed), and
+  58% of games are draws. The first attempt crashed (a finished game was handed to the second engine);
+  fixed in `pt/match.py` and re-run.
+- **Use:** the final model plays the same match. Closing this 124-Elo gap is the headline comparison.
