@@ -192,3 +192,22 @@ but not mixed with v2.
 - **Result:** a tie on the proxies (-0.001 loss, -0.2 puzzle points) at ~10% lower speed. Not game-tested
   (equal proxies have never produced a +25 Elo gap here, and P4 shows the teacher, not depth, is the cap).
   Depth 14 stays.
+
+### T4. Distillation teacher (2026-12-11, ~$10: g6e.xlarge spot, 5.4 h incl. one spot interruption)
+
+- **Rationale:** P1 showed KD from keys180 is the largest 20M gain (+77); a teacher 4× the student's size,
+  trained on all 254M positions, should give better targets. Not subject to the 1M limit (only the final
+  model is). **Config:** keys relations + GAB, 10 layers × 192, 8 heads, 3,989,561 params, Muon/AdamW +
+  WSD as keys180, 254M positions (one pass), 13.6K pos/s on an L40S. Spot-reclaimed at step ~155K,
+  resumed from its checkpoint (step 154,000).
+- **Result:**
+
+| Model | Params | Lichess val loss / acc | Puzzles | v2 Elo (95% CI) |
+|---|---|---|---|---|
+| keys180 | 980,841 | 1.452 / 55.8 | 77.9 | 2279 (2252-2307) |
+| **T4** | 3,989,561 | **1.355 / 59.2** | **83.1** | **2422 (2394-2451)** |
+
+  SF1900 / 2200 / 2500 scores .845 / .722 / .558. The loss was still falling 0.005 per 10K steps in the
+  decay phase.
+- **Next:** label every shard with T4's policy (running on the same box), then the long student run L1.
+  P6 tests whether the 20M student follows the stronger teacher.
