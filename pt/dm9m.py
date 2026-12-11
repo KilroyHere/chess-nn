@@ -76,7 +76,8 @@ class DMEngine:
         out = []
         for i in range(0, len(seqs), self.batch):
             chunk = seqs[i : i + self.batch]
-            pad = self.batch - len(chunk)  # fixed shape: one compile
+            size = max(64, 1 << (len(chunk) - 1).bit_length())  # power-of-two shapes: a few compiles, little padding
+            pad = size - len(chunk)
             x = np.pad(chunk, ((0, pad), (0, 0)))
             lp = np.asarray(self.predict(params=self.params, targets=x, rng=None)[:, -1])
             out.append(lp[: len(chunk)])
