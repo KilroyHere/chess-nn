@@ -106,7 +106,13 @@ def main():
 
     import torch
 
-    engine = Engine(load(args.checkpoint, "cuda" if torch.cuda.is_available() else "cpu"), use_q=args.use_q, iters=args.iters)
+    if args.checkpoint == "dm9m":  # DeepMind's 9M action-value model (pt/dm9m.py)
+        from pt.dm9m import DMEngine
+
+        engine = DMEngine()
+    else:
+        engine = Engine(load(args.checkpoint, "cuda" if torch.cuda.is_available() else "cpu"), use_q=args.use_q,
+                        iters=args.iters)
     rows = []
     results = []
     for k, level in enumerate(args.levels):
