@@ -315,3 +315,26 @@ but not mixed with v2.
   58% of games are draws. The first attempt crashed (a finished game was handed to the second engine);
   fixed in `pt/match.py` and re-run.
 - **Use:** the final model plays the same match. Closing this 124-Elo gap is the headline comparison.
+
+### LA0. One-ply value lookahead, puzzle pilot (2026-12-11, $0: session container CPU)
+
+- **Question (from B1):** the 9M model scores every legal move with a separate forward pass. Does our own
+  value head, applied to each child position, add strength at < 1M params? This changes the claim from
+  "one forward pass per move" to "one forward pass per legal move" (DeepMind's own rule), so it is reported
+  separately and needs the user's decision before it counts as the final protocol.
+- **Setup:** `tools/lookahead_puzzles.py`, keys180_final, first 2,000 puzzles. Child score = 1 − child value
+  (mate 1.0, stalemate / repetition / dead draw 0.5). Hybrid = log policy + a × logit(child score).
+
+| Move choice | Puzzles | Forward passes per move |
+|---|---|---|
+| Policy argmax (current protocol) | 77.9% | 1 |
+| Value, top 3 policy moves | 83.0% | 4 |
+| Value, top 5 policy moves | 83.7% | 6 |
+| Value, all legal moves | 83.6% | ~35 |
+| Hybrid a = 0.5 / 1 / 2, all moves | 82.2% / 83.4% / **84.7%** | ~35 |
+
+- **Result:** +6.8 puzzle points for the hybrid, near the 9M model's 87.7% on the first 300 (85.5% on all
+  10K). Most of the gain comes from the top 5 moves alone. For scale: +1.5 puzzle points was worth +93 Elo
+  at 180M positions (keys180 vs p4).
+- **Next (pending the user's decision):** v2 games for keys180 with the hybrid (~$0.5), then the same for
+  the final model, reported beside its one-pass Elo.
