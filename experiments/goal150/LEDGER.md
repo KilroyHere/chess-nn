@@ -177,3 +177,18 @@ but not mixed with v2.
   teacher keys180 (2279); architecture and weight changes move them by under 10. The lever is a stronger
   teacher (T4, in training) and more student training. Long-run settings: deep14, KD weight 0.8,
   2 passes over the 254M positions.
+
+### P5. Depth 18 (2026-12-11, ~$1.9: 1 g6e.xlarge spot)
+
+- **Hypothesis:** depth keeps paying past 14 layers (deep10 -> deep14 was +28 Elo in P1). **Arm:** `d18k8` =
+  18 layers x 72, MLP x1.9, no GAB, keys relations (995,861 params) + KD 0.8 from keys180, 20M positions,
+  2 seeds; reference d14k8. **Success:** +25 Elo; **stop:** no game test unless the proxies clearly improve.
+
+| Arm | Params | Policy loss s0/s1 | Puzzles s0/s1 | Train speed (with online KD) |
+|---|---|---|---|---|
+| d14k8 | 981,889 | 1.4679 / 1.4691 | 76.57 / 76.82 | ~14.2K pos/s |
+| d18k8 | 995,861 | 1.4664 / 1.4681 | 76.48 / 76.55 | ~13.0K pos/s |
+
+- **Result:** a tie on the proxies (-0.001 loss, -0.2 puzzle points) at ~10% lower speed. Not game-tested
+  (equal proxies have never produced a +25 Elo gap here, and P4 shows the teacher, not depth, is the cap).
+  Depth 14 stays.
