@@ -12,9 +12,23 @@ Starting point: **keys180** (980,841 parameters, 77.9% puzzles, 2211 Elo on prot
 Tracked by `infra/aws/cost.py` (every box: runtime x mean spot price in its zone, plus EBS; files in
 `experiments/budget/`). Spend before this goal (about $35–43) is not counted here.
 
-| Date | Item | Cost | Cumulative |
+Spend by experiment (2026-12-11 14:00 UTC; `python infra/aws/cost.py report` gives the live numbers):
+
+| Experiment | What | Cost | Cumulative |
 |---|---|---|---|
-| (filled as boxes finish) | | | |
+| G0b | v2 baselines (4 models × 900 games) | $0.38 | $0.38 |
+| P1 | 20M pilot: deep10 / deep14 / kd20, 2 seeds, + games | $4.08 | $4.46 |
+| D1 | DAgger data: 3.05M Stockfish-labelled positions from keys180's games | $2.29 | $6.75 |
+| T4 | 4M-param teacher, 254M positions, games, 126-shard labelling | $15.50 | $22.25 |
+| P2 | deep10 + KD 0.5 / 0.8, + games | $2.86 | $25.11 |
+| P3 | data reuse (10M × 2) | $1.35 | $26.46 |
+| P4 | deep14 + KD 0.8, KD 1.0 (incl. one spot interruption), + games | $3.55 | $30.01 |
+| P5 | deep18 (no games) | $1.75 | $31.76 |
+| P6 | T4 as the 20M teacher, + games | $2.28 | $34.04 |
+| P7 | on-policy distillation fine-tune, + games | $2.55 | $36.59 |
+| L1, L1-long | long student runs (running) | ~$55 projected | ~$92 |
+
+Reserved: final validation games (~$2), S3 storage (~$3/month for ~140 GB), spot-interruption slack.
 
 ## Evaluation protocol v2
 
