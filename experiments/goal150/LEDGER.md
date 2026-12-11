@@ -166,5 +166,14 @@ but not mixed with v2.
 | Arm | Params | Policy loss s0/s1 | Val acc | Puzzles s0/s1 | v2 Elo s0 / s1 |
 |---|---|---|---|---|---|
 | dk8 (ref) | 972,329 | 1.4732 / 1.4736 | 55.0 | 76.45 / 76.62 | 2218 / 2233 |
-| d14k8 | 981,889 | 1.4679 / 1.4691 | 55.1 | 76.57 / 76.82 | pending |
-| d10k10 | 972,329 | 1.4850 / 1.4861 | 54.6 | 76.01 / 76.36 | pending |
+| d14k8 | 981,889 | 1.4679 / 1.4691 | 55.1 | 76.57 / 76.82 | 2229 / 2236 (mean 2233) |
+| d10k10 | 972,329 | 1.4850 / 1.4861 | 54.6 | 76.01 / 76.36 | 2228 / 2225 (mean 2227) |
+| ep2 (P3) | 972,329 | 1.4724 / 1.4685 | 55.05 | 76.58 / 76.64 | 2239 / 2230 (mean 2235) |
+
+- **Result.** Every KD arm lands at 2226-2235: weight 1.0 = 0.8 in play (+1, though its loss on the Lichess
+  labels is worse), deep14 +7 over deep10 (with P1's +28, a small but consistent edge), data reuse +9
+  (confirms P3). None clears +25.
+- **Conclusion: the teacher is now the cap.** At 20M, KD students reach ~2230, about 45-50 Elo below their
+  teacher keys180 (2279); architecture and weight changes move them by under 10. The lever is a stronger
+  teacher (T4, in training) and more student training. Long-run settings: deep14, KD weight 0.8,
+  2 passes over the 254M positions.
