@@ -18,6 +18,10 @@ import sys
 
 import boto3
 
+for k in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):  # this project's keys live under GETKITE_*
+    if os.environ.get("GETKITE_" + k):
+        os.environ[k] = os.environ["GETKITE_" + k]
+
 D = "experiments/budget"
 INST, EXTRA = f"{D}/instances.jsonl", f"{D}/extra.jsonl"
 BUDGET = 150.0
@@ -64,7 +68,9 @@ def update():
             continue
         try:
             i = ec2.describe_instances(InstanceIds=[r["id"]])["Reservations"][0]["Instances"][0]
-        except Exception:
+        except Exception as e:  # only a missing instance counts as gone; any other error leaves the record alone
+            if "InvalidInstanceID" not in str(e):
+                raise
             i = None
         st = i["State"]["Name"] if i else "gone"
         r["state"] = st
