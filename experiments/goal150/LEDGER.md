@@ -94,9 +94,12 @@ but not mixed with v2.
 |---|---|---|---|---|---|---|---|
 | control ray_keys | 980,841 | 73.57 / 73.46 | 53.6 | 1.512 | .580/.402/.322; .582/.412/.298 | 2132 / 2128 | — |
 | deep10 | 972,329 | 74.36 / 73.83 | 53.85 | 1.504 | .650/.452/.332; .587/.513/.307 | 2177 / 2168 | **+42** |
-| deep14 | 981,889 | 73.92 / 73.90 | 54.0 | 1.500 | pending | pending | — |
+| deep14 | 981,889 | 73.92 / 73.90 | 54.0 | 1.500 | .615/.512/.357; .640/.482/.392 | 2194 / 2205 | **+70** |
 | kd20 | 980,841 | 75.32 / 75.28 | 54.67 | 1.483 | .668/.492/.372; .622/.513/.377 | 2211 / 2204 | **+77** |
 
+- All three arms clear the bar on both seeds. deep14 beats deep10 by 28 Elo (at the edge of the noise)
+  but trains 25% slower; for a long run where GPU time is cheap next to the budget, depth 14 is the
+  better use of the parameters.
 - Both changes clear the bar on both seeds. Distillation gives the largest gain seen in any 20M pilot
   (+77 Elo, +1.8 puzzle points); trading GAB for depth gives +42 at equal parameters and equal speed
   (deep10 24.4K pos/s vs 24.4K; deep14 18.3K).
