@@ -173,7 +173,7 @@ but not mixed with v2.
 - **Result.** Every KD arm lands at 2226-2235: weight 1.0 = 0.8 in play (+1, though its loss on the Lichess
   labels is worse), deep14 +7 over deep10 (with P1's +28, a small but consistent edge), data reuse +9
   (confirms P3). None clears +25.
-- **Conclusion: the teacher is now the cap.** At 20M, KD students reach ~2230, about 45-50 Elo below their
+- **Conclusion (revised by P6, below): the teacher looked like the cap.** At 20M, KD students reach ~2230, about 45-50 Elo below their
   teacher keys180 (2279); architecture and weight changes move them by under 10. The lever is a stronger
   teacher (T4, in training) and more student training. Long-run settings: deep14, KD weight 0.8,
   2 passes over the 254M positions.
@@ -211,3 +211,23 @@ but not mixed with v2.
   decay phase.
 - **Next:** label every shard with T4's policy (running on the same box), then the long student run L1.
   P6 tests whether the 20M student follows the stronger teacher.
+
+### P6. A stronger teacher at 20M (2026-12-11, ~$2.3: g6e.xlarge spot + c7i.8xlarge games)
+
+- **Hypothesis (from P4):** the 20M KD students are capped by their teacher. **Arm:** `d14t4` = d14k8 with
+  T4 (2422) in place of keys180 (2279) as the online teacher, 2 seeds. **Success:** +25 Elo over d14k8;
+  if it holds, a bigger teacher (T5, 8.2M params, batch written) is next.
+
+| Arm | Teacher | Policy loss s0/s1 | Val acc | Puzzles s0/s1 | v2 Elo s0 / s1 (mean) |
+|---|---|---|---|---|---|
+| d14k8 | keys180 | 1.4679 / 1.4691 | 55.1 | 76.57 / 76.82 | 2229 / 2236 (2233) |
+| d14t4 | T4 | **1.4491 / 1.4493** | **55.8** | **77.08 / 77.65** | 2239 / 2240 (2240) |
+
+- **Result: the hypothesis fails.** The better teacher moves every proxy (policy loss -0.019, the size of
+  the whole deep10 -> kd20 step; accuracy and loss now equal keys180's after 180M positions) but play
+  only +7 Elo. The 20M student with keys180-level policy metrics plays 40 Elo below keys180.
+  Value loss is not the difference (0.524 vs 0.526).
+- **Decision:** T5 is not built (stop rule). Policy metrics on Lichess positions no longer predict play
+  at this level. Leading hypothesis: the remaining error is in positions the model reaches itself
+  (G0: most lost win-chance is in its own middlegames), which neither Lichess data nor KD on Lichess
+  positions covers. **Next (P7):** distil T4 on positions from model games.
