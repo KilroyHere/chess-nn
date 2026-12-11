@@ -49,6 +49,11 @@ if names:
     open(f"{O}/{batch}{part}_map.txt", "w").write("\n".join(lines) + "\n")
     s3.upload_file(f"{O}/{batch}{part}_map.txt", B, P + "map.txt")
     env["MAP_URL"] = get(P + "map.txt")
+puts = os.environ.get("PAWN_PUTS", "").split()  # data files the box uploads itself (too big for results.tgz)
+if puts:
+    open(f"{O}/{batch}{part}_puts.txt", "w").write("".join(f"{n} {put(R + 'data/' + n)}\n" for n in puts))
+    s3.upload_file(f"{O}/{batch}{part}_puts.txt", B, P + "puts.txt")
+    env["PUTS_URL"] = get(P + "puts.txt")
 ud = "#!/bin/bash\n" + "".join(f"export {k}='{v}'\n" for k, v in env.items()) + 'curl -sf "$RUN_URL" -o /root/run.sh && bash /root/run.sh\n'
 open(f"{O}/userdata_{batch}{part}.sh", "w").write(ud)
 print(f"{O}/userdata_{batch}{part}.sh ({len(ud)} bytes), {len(names)} data files, commit {commit[:12]}")

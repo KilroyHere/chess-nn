@@ -43,6 +43,9 @@ run() {  # name args...  (finished runs are skipped, so a restarted box resumes 
   grep -q '"ema": {' out/$n.log.jsonl 2>/dev/null && touch out/$n.done
   upload
 }
+# putf <local file> <name under data/>: upload a data file through its presigned PUT (PAWN_PUTS in mkphase.py)
+[ -n "$PUTS_URL" ] && curl -sf "$PUTS_URL" -o /root/puts.txt
+putf() { local u=$(awk -v k="$2" '$1 == k {print $2}' /root/puts.txt); [ -n "$u" ] && curl -sf --retry 4 -X PUT -T "$1" "$u" && echo "put $2"; }
 curl -sf "$CMDS_URL" -o /root/cmds.sh || exit 1
 source /root/cmds.sh
 upload

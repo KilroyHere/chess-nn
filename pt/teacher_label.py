@@ -53,7 +53,7 @@ def main():
                 lg = torch.gather(fwd(b, a)[0].float(), 1, m.masked_fill(~valid, 0)).masked_fill(~valid, -1e9) / args.temp
                 out[i : i + args.batch] = torch.softmax(lg, -1).masked_fill(~valid, 0).half().cpu().numpy()
         tmp = dst + ".tmp.npz"
-        np.savez(tmp, tprobs=out)
+        np.savez_compressed(tmp, tprobs=out)
         os.replace(tmp, dst)
         print(f"{dst}: {n:,} positions, {n / (time.time() - t0):.0f} pos/s", flush=True)
 
