@@ -110,3 +110,20 @@ but not mixed with v2.
   (`pt/teacher_label.py`); the student long run uses deep10 (or deep14 if its games are better) with
   the precomputed labels. In parallel, 4M DAgger positions from keys180's own games labelled by
   Stockfish (75K nodes) for a fine-tune stage.
+
+### P2. Depth + distillation, KD weight (2026-12-11, ~$3.2: 1 g6e.xlarge spot + 1 c7i.4xlarge games)
+
+- **Hypotheses.** Depth (deep10) and KD add up; with a teacher stronger than the student, more weight on
+  the teacher's target helps. **Arms:** deep10 + KD from keys180 at weight 0.5 (`dk5`) and 0.8 (`dk8`),
+  two seeds, 20M positions, otherwise as P1. **Success:** dk5 ≥ kd20 + 25 (additivity); dk8 vs dk5 decides
+  the weight.
+
+| Arm | Puzzles s0/s1 | Policy loss | SF1900 / 2200 / 2500 (s0; s1) | v2 Elo s0 / s1 | Mean vs control |
+|---|---|---|---|---|---|
+| dk5 | 75.81 / 76.14 | 1.478 | .695/.493/.335; .667/.488/.348 | 2208 / 2201 | +75 |
+| dk8 | 76.45 / 76.62 | 1.473 | .667/.510/.377; .668/.555/.373 | 2218 / 2233 | **+96** |
+
+- **Partly additive.** KD is worth +77 on the control architecture but only +33 on deep10 at weight 0.5;
+  dk5 (2205) does not beat kd20 (2208). Weight 0.8 is better on both seeds (+21 over 0.5, best 20M result
+  so far: 2226). The extra teacher weight matters more than the architecture once KD is on.
+- **Next (P4):** KD weight 1.0, and deep14 under KD, before fixing the long run's configuration.
