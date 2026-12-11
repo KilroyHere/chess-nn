@@ -231,3 +231,25 @@ but not mixed with v2.
   at this level. Leading hypothesis: the remaining error is in positions the model reaches itself
   (G0: most lost win-chance is in its own middlegames), which neither Lichess data nor KD on Lichess
   positions covers. **Next (P7):** distil T4 on positions from model games.
+
+### P7. On-policy distillation (2026-12-11, ~$2.0: g6e.xlarge spot + c7i.8xlarge games)
+
+- **Hypothesis (from P6):** the remaining error is in positions the model reaches itself. **Arms:**
+  fine-tune the P6 students (d14t4, 2240) for 8M positions with T4 KD 0.8 and Phase 6's fine-tune schedule
+  (LR ×0.25, warmup 200, half decay). `ftdag`: 4M positions from model games (k1 from keys180's games,
+  r2 from Phase 6's; Stockfish 75K-node labels) + 4M unseen Lichess. `ftctl`: 8M unseen Lichess.
+  **Success:** ftdag ≥ ftctl + 25 Elo.
+
+| Arm | Lichess val loss | Model-game val loss (k1 / r2) | Puzzles s0/s1 | v2 Elo s0 / s1 (mean) |
+|---|---|---|---|---|
+| base d14t4 | 1.449 | — | 77.08 / 77.65 | 2239 / 2240 (2240) |
+| ftctl | 1.4536 / 1.4543 | 2.014 / 1.990 | 77.07 / 77.60 | 2250 / 2265 (**2258**) |
+| ftdag | 1.4491 / 1.4492 | 1.954 / 1.931 | 76.84 / 77.51 | 2252 / 2258 (**2255**) |
+
+- **Result: rejected.** On model-game positions the policy improves (-0.06 loss) but play does not
+  (-3 Elo). Both fine-tunes gain ~+16 over their base from 8M more positions and a second decay.
+- **Conclusion across P4-P7.** At 20M, nothing that changes *what* the student learns (teacher strength,
+  KD weight, depth 14-18, position distribution) moves play by more than ~10 Elo, while *how much* it
+  trains does (+16 for 8M more; 20M -> 180M was +149 without KD). The long run is the lever.
+  DAgger stage dropped. **L1:** deep14 (981,889 params), KD 0.8 from T4's precomputed labels, 762M
+  positions (3 passes over 254M, safe per P3/P4), single run.
