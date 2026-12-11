@@ -62,3 +62,18 @@ but not mixed with v2.
   move, and multi-PV targets are already soft (median top-move mass 0.5).
 - **Parameter budget:** GAB costs 170K of keys180's 981K parameters; the ray relations already supply
   exact board geometry, so the GAB parameters may be better spent on depth.
+
+### G0b. Protocol v2 baselines (2026-12-11, $0.38: one c7i.8xlarge spot box)
+
+| Model | Params | SF 1900 | SF 2200 | SF 2500 | v2 Elo (95% CI) | v1 Elo |
+|---|---|---|---|---|---|---|
+| ray180.keys180 | 980,841 | 0.732 | 0.560 | 0.438 | **2279** (2252–2307) | 2211 |
+| phase4.p4_full | 973,161 | 0.643 | 0.522 | 0.388 | 2218 (2191–2245) | 2118 |
+| ray20.ray_keys_s0 (20M) | 980,841 | 0.580 | 0.402 | 0.322 | 2132 (2105–2160) | 2032 |
+| ray20.ray_keys_s1 (20M) | 980,841 | 0.582 | 0.412 | 0.298 | 2128 (2101–2156) | 2058 |
+
+- v2 keeps the ordering of v1; keys180 leads Phase 4 by 61 Elo (v1: 93). The two 20M seeds agree within
+  4 Elo, so seed noise at 20M is small next to the game noise.
+- Scores against Stockfish 1900 drop from v1 (keys180 0.803 → 0.732): book openings don't follow the
+  model's own preferred lines. v2 numbers are therefore not comparable with v1 ones.
+- 20M pilot arms are judged against the ray_keys pair (mean 2130).
