@@ -67,7 +67,8 @@ def update():
         if r.get("end"):
             continue
         try:
-            i = ec2.describe_instances(InstanceIds=[r["id"]])["Reservations"][0]["Instances"][0]
+            res = ec2.describe_instances(InstanceIds=[r["id"]])["Reservations"]
+            i = res[0]["Instances"][0] if res else None  # an instance terminated long ago drops out of the list
         except Exception as e:  # only a missing instance counts as gone; any other error leaves the record alone
             if "InvalidInstanceID" not in str(e):
                 raise
