@@ -267,3 +267,22 @@ but not mixed with v2.
   trains does (+16 for 8M more; 20M -> 180M was +149 without KD). The long run is the lever.
   DAgger stage dropped. **L1:** deep14 (981,889 params), KD 0.8 from T4's precomputed labels, 762M
   positions (3 passes over 254M, safe per P3/P4), single run.
+
+### L1 / L1-long. Long distilled students (2026-12-11 ->, 2 g6e.xlarge spot, running)
+
+- **Hypothesis (from P3-P7):** training length is the lever left. 20M -> 180M was +149 Elo without KD;
+  KD 0.8 + depth 14 was +103 at 20M (2130 -> 2233); data reuse up to 2 passes costs nothing (P3).
+  A 762M-position deep14 KD student should beat keys180 (2279) by a clear margin.
+- **Config (both):** deep14 (`--rel-graph keys --no-gab --layers 14 --dim 80`, 981,889 params), Muon 0.02 +
+  AdamW 0.003, WSD (warmup 500, last 25% decayed), EMA 0.998, batch 1024, all 126 Lichess shards
+  (254M positions) with T4's precomputed soft labels, KD 0.8, seed 0. `tools/launch_student.sh`.
+  - `l1_d14`: 762M positions (744,140 steps, 3.0 passes).
+  - `l1long_d14`: 1.27B positions (1,240,234 steps, 5.0 passes). Run alongside L1 because both GPU
+    spot slots were free and the decay phases are independent.
+- **Success:** L1 >= keys180 + 40 (2319) in v2 games. L1-long >= L1 + 25; below that, the extra 2 passes
+  were not worth their ~$22 and no further length runs are made.
+- **Stopping conditions:** a spot interruption resumes from the 2000-step checkpoint (up to 4 relaunches);
+  if the Lichess val policy loss at the start of decay is not below the P6 20M students' (1.449),
+  the run is stopped early.
+- **Progress (17:24 UTC):** L1 step 236,400, policy loss 1.439 (stable LR, before decay); L1-long step
+  217,000, 1.429. No interruptions so far.
