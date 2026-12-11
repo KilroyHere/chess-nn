@@ -1,14 +1,33 @@
 # Pawn: improvement backlog
 
 Everything we could try to make the model stronger, beyond the plan already agreed. The state as of
-9 December 2026:
+11 December 2026:
 
-- **Phase 4 model:** 973K parameters, 76.4% on DeepMind's 10K puzzles, about 2132 Elo against
-  Stockfish 19.
-- **DAgger round 2:** 76.2% puzzles, about 2159 Elo.
+- **Best model, keys180:** 981K parameters, 77.9% on DeepMind's 10K puzzles, about 2211 Elo against
+  Stockfish 19 (p4_full replayed on the same harness: 2118).
+- **Phase 4 model (p4_full):** 973K parameters, 76.4% puzzles, about 2132 Elo. DAgger round 2 on top of
+  it: 76.2% puzzles, about 2159 Elo.
 
 Gains below are educated guesses unless a source is given. "Elo" means against Elo-limited
 Stockfish 19 on our match setup (600 games, ±15–20).
+
+## Current method (keys180)
+
+The recipe that produced the best model, so each new idea is tested against it:
+
+- **Model:** 8 layers × 96 wide, 8 heads, GAB (board-shaped attention bias, 16 templates), MLP ×2,
+  policy over legal moves only (`--legal-mask`), value head. One forward pass, no search.
+- **Board relations:** `--rel-graph keys`. 10 exact relations computed from the board (visible
+  rank/file and diagonal lines, x-rays split by own or opponent blocker and direction, knight, king,
+  attacks, attacked-by) enter attention as learned keys, gated by the query. Flags:
+  `--heads 8 --rel-bias --legal-mask --pad-heads --rel-graph keys`.
+- **Data:** Lichess cloud evaluations, shards `train_000–089` (about 182M positions), 180M samples
+  seen, batch 1024.
+- **Training:** Muon (lr 0.02) plus AdamW (lr 0.003), 500 warmup steps, last 25% decayed, value
+  weight 0.5, EMA 0.998. 2.0 h on one L40S.
+- **Weights for play:** raw or EMA, whichever scores higher on the puzzles.
+- **Measured by:** the 10K-puzzle DeepMind protocol and 600 games against Stockfish 19 at
+  1600/1900/2200 (50 ms per move, repetition avoidance on).
 
 ## Done: best-line test (2026-12-09, card: experiments/cards/lines.md)
 
@@ -61,12 +80,11 @@ Recurrent depth gives a 1M model nothing; refining lines helps but costs 4.3× t
 
 | # | Idea | Cost | Expected gain | Why first |
 |---|---|---|---|---|
-| 1 | Train longer: 500M–1B positions | $5–12 | +30–60 Elo | Puzzles still rising at 180M; lowest risk |
+| 1 | ray_nogab at 180M, then train longer: 500M–1B positions | $3, then $5–12 | Same Elo at lower cost; then +30–60 Elo | Puzzles still rising at 180M; lowest risk |
 | 2 | Distil from a 10–20M teacher | $30–50 | +50–150 Elo | How Leela gained 100+ Elo with Chessformer |
-| 3 | Looped (shared-weight) layers | $3 to test | 0 to +2 puzzle pts | More compute per move at the same size; targets hard tactics |
-| 4 | Extra training targets: win/draw/loss, moves left | $1 to test | +0.5–1 pt | KataGo/Lc0 evidence; free at play time |
-| 5 | Attack-map, pin and check input features | $1 to test | 0 to +1.5 pts | Saves a tiny model layers of work |
-| 6 | Deeper DAgger labels (≥1M nodes), bigger rounds | $13 per 2M positions | Unclear | Round 2 showed +27 Elo on shallow labels |
+| 3 | Extra training targets: win/draw/loss, moves left | $1 to test | +0.5–1 pt | KataGo/Lc0 evidence; free at play time |
+| 4 | Pin and check input features | $1 to test | 0 to +1 pt | Attacks are already in the ray relations; pins and checks are not |
+| 5 | Deeper DAgger labels (≥1M nodes), bigger rounds | $13 per 2M positions | Unclear | Round 2 showed +27 Elo on shallow labels |
 
 ## A. Scale and training
 
@@ -108,8 +126,9 @@ Recurrent depth gives a 1M model nothing; refining lines helps but costs 4.3× t
 
 | Idea | What | Why / evidence | Cost | Expected gain |
 |---|---|---|---|---|
-| Looped layers | Shared-weight middle block run 2–4×; optionally a random loop count in training, so more loops can be used on hard positions | TRM (7M beats 27M on reasoning puzzles); Deep Thinking nets on chess puzzles; looped transformers (Saunshi, ICLR 2025) | $3 to test | 0 to +2 pts, concentrated in hard bands |
-| Ray-visibility attention (planned next) | Exact occupancy-based relations (visible lines, x-rays split by blocker colour, knight, king, attacks) as learned per-relation attention biases or masks; one arm replaces GAB | Diagnostic: Phase 4 already learns line of sight but only from layer 3, using about 15% of heads; x-rays weakly. See ray_attention_plan.md | About $1–1.5 to test | 0 to +1 pt overall, more on 2000+ tactics |
+| Looped layers (tested, dropped) | Shared-weight middle block run 2–4×, with a random loop count in training | 20M, 2 seeds: run twice (`rec2`) +0.3 pts at −31% speed; 1–4 repeats (`recvar`) −2.3 pts and didn't use extra repeats. A 1M model gains nothing from recurrent depth (recur20 card) | Done | None at this size |
+| Ray-visibility attention (done, adopted) | Exact occupancy-based relations (visible lines, x-rays split by blocker colour, knight, king, attacks) in attention | Gated keys: +2.8 pts and +42 Elo at 20M; +1.5 pts and +93 Elo at 180M (keys180, now the best model). Replacing GAB (`ray_nogab`): +2.4 pts, +43 Elo at 20M, 13% cheaper. Bias +1.7 pts but not confirmed in play; hard masks under +1 pt | Done | +1.5 pts, +93 Elo |
+| Line refinement | The model refines its own top line over repeated passes (`refine`) | +1.5 pts and +57 Elo at 20M, but 4.3× training time | High | Worth retrying with 2 repeats and fewer line tokens |
 | Move-geometry bias | Learned bias per move shape (from-to offset × piece type) in the policy head | The from-to head learns knight and diagonal shapes from scratch | A few thousand parameters | Small |
 | Underpromotion handling | Explicit logits for promoting to knight, bishop or rook | Currently folded into queen promotions | Low | Tiny; correctness in rare positions |
 | GAB tuning | Size of the board-shaped attention bias (templates, hidden size) | GAB was Chessformer's biggest single gain (+83 Elo); our sizes are inherited | $1–2 | Small |
