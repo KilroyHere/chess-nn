@@ -18,8 +18,13 @@ class Engine:
     """use_q: pick moves by the action-value head instead of the policy head. iters: core repeats of a
     recurrent model (default: the model's own)."""
 
-    def __init__(self, model, batch: int = 1024, use_q: bool = False, iters: int | None = None):
+    def __init__(self, model, batch: int = 1024, use_q: bool = False, iters: int | None = None,
+                 lookahead: int = 0, la_weight: float = 2.0):
+        """lookahead: 0 = policy argmax (one forward pass per move). k > 0 = one-ply lookahead over the top k
+        policy moves (k >= 218 means every legal move): each child position goes through the value head, and
+        the move with the highest log policy + la_weight * logit(our win probability after it) is played."""
         self.model, self.batch, self.use_q = model, batch, use_q
+        self.lookahead, self.la_weight = lookahead, la_weight
         self.kw = {"iters": iters} if iters and getattr(model.cfg, "core", 0) else {}
         self.device = next(model.parameters()).device
 
@@ -55,12 +60,46 @@ class Engine:
                     b.pop()
                 legal = fresh or legal
             scores = lg[[i for i, _ in legal]]
+            if self.lookahead and temperature == 0:
+                out.append((b, legal, scores))
+                continue
             if temperature > 0:
                 p = np.exp((scores - scores.max()) / temperature)
                 k = (rng or np.random).choice(len(legal), p=p / p.sum())
             else:
                 k = int(scores.argmax())
             out.append(legal[k][1])
+        return self._lookahead(out) if self.lookahead else out
+
+    def _lookahead(self, items):
+        """items: moves already chosen, or (board, legal, policy scores) to resolve with the value head."""
+        kids, owner, cands = [], [], {}
+        for n, it in enumerate(items):
+            if isinstance(it, chess.Move):
+                continue
+            b, legal, sc = it
+            top = np.argsort(-sc)[: self.lookahead]
+            lp = sc[top] - np.logaddexp.reduce(sc)
+            win = np.full(len(top), np.nan)
+            for j, t in enumerate(top):
+                b.push(legal[t][1])
+                if b.is_checkmate():
+                    win[j] = 1.0
+                elif b.is_stalemate() or b.is_insufficient_material() or b.can_claim_threefold_repetition():
+                    win[j] = 0.5
+                else:
+                    kids.append(b.copy(stack=False))
+                    owner.append((n, j))
+                b.pop()
+            cands[n] = (legal, top, lp, win)
+        if kids:
+            _, v, _ = self.logits(kids)
+            for (n, j), vk in zip(owner, v):
+                cands[n][3][j] = 1.0 - vk  # the child's value is the opponent's win probability
+        out = list(items)
+        for n, (legal, top, lp, win) in cands.items():
+            w = np.clip(win, 1e-4, 1 - 1e-4)
+            out[n] = legal[top[int(np.argmax(lp + self.la_weight * np.log(w / (1 - w))))]][1]
         return out
 
 

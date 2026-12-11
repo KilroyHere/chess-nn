@@ -100,6 +100,9 @@ def main():
     ap.add_argument("--json", help="write results here")
     ap.add_argument("--book", help="EPD/FEN file of start positions, each played with both colours (protocol v2)")
     ap.add_argument("--pgn", help="write all games here")
+    ap.add_argument("--lookahead", type=int, default=0,
+                    help="one-ply value lookahead over the top k policy moves (0 = off, 999 = all legal moves)")
+    ap.add_argument("--la-weight", type=float, default=2.0)
     args = ap.parse_args()
     book = [l.split(" ")[0:6] for l in open(args.book).read().split("\n") if l.strip()] if args.book else None
     book = [" ".join(f) for f in book] if book else None
@@ -112,7 +115,7 @@ def main():
         engine = DMEngine()
     else:
         engine = Engine(load(args.checkpoint, "cuda" if torch.cuda.is_available() else "cpu"), use_q=args.use_q,
-                        iters=args.iters)
+                        iters=args.iters, lookahead=args.lookahead, la_weight=args.la_weight)
     rows = []
     results = []
     for k, level in enumerate(args.levels):
@@ -136,7 +139,7 @@ def main():
     print(f"estimated Elo (Stockfish UCI_Elo scale): {elo} (95% CI {lo}-{hi})")
     if args.json:
         with open(args.json, "w") as f:
-            json.dump({"checkpoint": args.checkpoint, "use_q": args.use_q, "iters": args.iters, "levels": rows, "elo": elo,
+            json.dump({"checkpoint": args.checkpoint, "use_q": args.use_q, "lookahead": args.lookahead, "la_weight": args.la_weight, "iters": args.iters, "levels": rows, "elo": elo,
                        "elo_ci": [lo, hi], "book": args.book, "movetime": args.movetime}, f)
 
 
