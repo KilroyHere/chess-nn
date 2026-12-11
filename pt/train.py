@@ -22,6 +22,7 @@ from pt.model import Config, Pawn, count_params, save
 
 FIELDS = ("boards", "aux", "moves", "probs", "q", "value")
 OPTIONAL = ("lines",)  # prep.py shards with multi-PV continuations
+TEACHER_DIR = None  # --teacher-dir: precomputed teacher policies (pt/teacher_label.py), one file per shard
 
 
 def shard_len(path):
@@ -40,6 +41,15 @@ def load_shards(paths, device):
                 if k == "moves":
                     x = np.where(x == 65535, -1, x.astype(np.int32)).astype(np.int16)
                 parts[k].append(torch.from_numpy(x).to(device))
+            if TEACHER_DIR:  # a shard without a teacher file keeps its own target (no distillation on those rows)
+                tp = os.path.join(TEACHER_DIR, os.path.basename(p))
+                if os.path.exists(tp):
+                    with np.load(tp) as t:
+                        x = t["tprobs"]
+                    assert len(x) == len(z["value"]), f"teacher file {tp} does not match {p}"
+                else:
+                    x = z["probs"]
+                parts.setdefault("tprobs", []).append(torch.from_numpy(np.asarray(x, np.float16)).to(device))
     out = {k: torch.cat(v) if len(v) > 1 else v[0] for k, v in parts.items() if v}
     for k in OPTIONAL:  # a field only some shards carry is dropped rather than misaligned
         if k in out and len(out[k]) != len(out["value"]):
@@ -244,6 +254,7 @@ def main():
     ap.add_argument("--ckpt-every", type=int, default=0, help="steps between resumable checkpoints (0 = off)")
     ap.add_argument("--no-compile", action="store_true")
     ap.add_argument("--teacher", help="distillation teacher weights (path without .safetensors); its policy over the legal moves is mixed into the target")
+    ap.add_argument("--teacher-dir", help="precomputed teacher policies for the train shards (pt/teacher_label.py)")
     ap.add_argument("--kd-weight", type=float, default=0.5, help="share of the policy target taken from the teacher")
     ap.add_argument("--kd-temp", type=float, default=1.0, help="softmax temperature of the teacher's policy")
     ap.add_argument("--parent", help="run_id this run starts from (recorded in the registry; set with --init)")
@@ -258,6 +269,8 @@ def main():
     }
     import pt.model as _pm
     _pm.PAD_HEADS = args.pad_heads
+    global TEACHER_DIR
+    TEACHER_DIR = args.teacher_dir
 
     torch.manual_seed(args.seed)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -411,6 +424,10 @@ def main():
         bt = batch(data, idx)
         if teacher is not None:
             bt = kd_mix(bt)
+        elif "tprobs" in data:
+            probs_, tp = bt[4], data["tprobs"][idx].float()
+            has_p = (probs_.sum(-1, keepdim=True) > 0).float()
+            bt = (*bt[:4], probs_ * (1 - args.kd_weight * has_p) + tp * args.kd_weight * has_p, *bt[5:])
         pl, vl, acc, ql, ll, la = losses(fwd, *bt, mask=args.legal_mask, q_weight=args.q_weight,
                                          line_weight=args.line_weight, iters=r_it, bptt=args.bptt)
         for p in params:
