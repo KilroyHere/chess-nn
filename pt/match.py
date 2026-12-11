@@ -54,7 +54,9 @@ def main():
         if not live:
             break
         for eng, is_a in ((ea, True), (eb, False)):
-            turn = [i for i in live if ((boards[i].turn == chess.WHITE) == a_white[i]) == is_a]
+            # re-check: a game the first engine just finished must not be handed to the second
+            turn = [i for i in live if not boards[i].is_game_over(claim_draw=True)
+                    and ((boards[i].turn == chess.WHITE) == a_white[i]) == is_a]
             for i, mv in zip(turn, eng.best_moves([boards[i] for i in turn], 0.0, None, True)):
                 boards[i].push(mv)
     pts, w, d, l = [], 0, 0, 0
