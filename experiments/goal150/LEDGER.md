@@ -137,3 +137,19 @@ but not mixed with v2.
   (`k1_000`-`005`, 500K each) plus a 50K validation set. Not relaunched: 3M is enough for one fine-tune
   stage; with r1/r2/sf the Stockfish-labelled pool is 9M positions.
 - **Use:** fine-tune stage after the long student run (mixed with Lichess data), judged by v2 games.
+
+### P3. Data reuse (2026-12-11, ~$1.1: 1 g6e.xlarge spot)
+
+- **Question:** the long student run would see each of the 254M positions 2-3 times. Does a repeat cost
+  much against fresh data? **Arm:** `ep2` = dk8's setup (deep10 + KD 0.8 from keys180, 20M positions seen)
+  on 10M unique positions (lichess_l shards 0-4) seen twice; reference dk8 (20M unique, seen once).
+  **Stop rule:** if ep2 is clearly worse (>0.01 policy loss or >0.5 puzzle points), the long run stays
+  at one pass and adds DAgger data instead.
+
+| Arm | Unique positions | Policy loss s0/s1 | Val acc | Puzzles s0/s1 |
+|---|---|---|---|---|
+| dk8 | 20M | 1.4732 / 1.4736 | 54.9-55.0 | 76.45 / 76.62 |
+| ep2 | 10M ×2 | 1.4724 / 1.4685 | 55.0-55.1 | 76.58 / 76.64 |
+
+- **Result:** a second pass is as good as fresh data at this scale (no measurable loss; game test folded
+  into the P4 games box). With soft KD targets, the 254M positions can be used for 2+ epochs.
