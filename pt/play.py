@@ -21,23 +21,26 @@ from pt.engine import Engine
 from pt.model import load
 
 
-def play_level(engine, level, games, movetime, open_plies, temp, seed, avoid_repetition, sf_path="stockfish"):
+def play_level(engine, level, games, movetime, open_plies, temp, seed, avoid_repetition, sf_path="stockfish", book=None):
+    """book: list of start FENs; each is played twice, once with each colour (games = 2 * len(book))."""
     rng = np.random.default_rng(seed)
+    if book:
+        games = 2 * len(book)
     sfs = [chess.engine.SimpleEngine.popen_uci(sf_path) for _ in range(games)]
     for sf in sfs:
         sf.configure({"UCI_LimitStrength": True, "UCI_Elo": level, "Threads": 1, "Hash": 16})
-    boards = [chess.Board() for _ in range(games)]
+    boards = [chess.Board(book[i // 2]) if book else chess.Board() for i in range(games)]
     model_white = [i % 2 == 0 for i in range(games)]
     limit = chess.engine.Limit(time=movetime)
     with ThreadPoolExecutor(os.cpu_count()) as pool:
         while True:
-            live = [i for i, b in enumerate(boards) if not b.is_game_over(claim_draw=True) and b.ply() < 400]
+            live = [i for i, b in enumerate(boards) if not b.is_game_over(claim_draw=True) and len(b.move_stack) < 400]
             if not live:
                 break
             mine = [i for i in live if (boards[i].turn == chess.WHITE) == model_white[i]]
             theirs = [i for i in live if i not in set(mine)]
-            opening = [i for i in mine if boards[i].ply() < open_plies]
-            rest = [i for i in mine if boards[i].ply() >= open_plies]
+            opening = [i for i in mine if len(boards[i].move_stack) < open_plies]
+            rest = [i for i in mine if len(boards[i].move_stack) >= open_plies]
             for group, t in ((opening, temp), (rest, 0.0)):
                 picks = engine.best_moves([boards[i] for i in group], t, rng, avoid_repetition)
                 for i, mv in zip(group, picks):
@@ -61,17 +64,25 @@ def play_level(engine, level, games, movetime, open_plies, temp, seed, avoid_rep
     return w, d, l, score, draws, list(zip(boards, model_white))
 
 
-def mle_elo(results):
-    """Maximum-likelihood rating given (opponent_elo, score, games) triples."""
-    best, best_ll = None, -1e18
-    for r in range(600, 3400):
-        ll = 0.0
-        for opp, s, n in results:
-            p = 1 / (1 + 10 ** ((opp - r) / 400))
-            ll += n * (s * math.log(p) + (1 - s) * math.log(1 - p))
-        if ll > best_ll:
-            best, best_ll = r, ll
-    return best
+def _ll(results, r):
+    ll = 0.0
+    for opp, s, n in results:
+        p = 1 / (1 + 10 ** ((opp - r) / 400))
+        ll += n * (s * math.log(p) + (1 - s) * math.log(1 - p))
+    return ll
+
+
+def mle_elo(results, ci=False):
+    """Maximum-likelihood rating given (opponent_elo, score, games) triples. ci=True also returns a 95%
+    interval from the likelihood profile (log-likelihood within 1.92 of the maximum). Treating each game
+    as a Bernoulli trial on its score overstates the variance when there are draws, so the interval is
+    slightly conservative."""
+    lls = {r: _ll(results, r) for r in range(600, 3400)}
+    best = max(lls, key=lls.get)
+    if not ci:
+        return best
+    inside = [r for r, v in lls.items() if v >= lls[best] - 1.92]
+    return best, min(inside), max(inside)
 
 
 def main():
@@ -87,7 +98,11 @@ def main():
     ap.add_argument("--iters", type=int, help="core repeats for a recurrent model (default: its own)")
     ap.add_argument("--stockfish", default="stockfish")
     ap.add_argument("--json", help="write results here")
+    ap.add_argument("--book", help="EPD/FEN file of start positions, each played with both colours (protocol v2)")
+    ap.add_argument("--pgn", help="write all games here")
     args = ap.parse_args()
+    book = [l.split(" ")[0:6] for l in open(args.book).read().split("\n") if l.strip()] if args.book else None
+    book = [" ".join(f) for f in book] if book else None
 
     import torch
 
@@ -95,18 +110,28 @@ def main():
     rows = []
     results = []
     for k, level in enumerate(args.levels):
-        w, d, l, s, draws, _ = play_level(
-            engine, level, args.games, args.movetime, args.open_plies, args.temp, k, args.avoid_repetition, args.stockfish
+        w, d, l, s, draws, played = play_level(
+            engine, level, args.games, args.movetime, 0 if book else args.open_plies, args.temp, k, args.avoid_repetition,
+            args.stockfish, book
         )
+        if args.pgn:
+            import chess.pgn
+
+            with open(args.pgn, "a") as f:
+                for b, white in played:
+                    g = chess.pgn.Game.from_board(b)
+                    g.headers["White"], g.headers["Black"] = ("model", f"sf{level}") if white else (f"sf{level}", "model")
+                    print(g, file=f, end="\n\n")
         rows.append({"level": level, "w": w, "d": d, "l": l, "score": s, "draws": dict(draws)})
         perf = level + 400 * math.log10(max(s, 1e-3) / max(1 - s, 1e-3))
         print(f"vs SF {level}: +{w} ={d} -{l}  score {s:.3f}  perf {perf:.0f}  draws {dict(draws)}", flush=True)
-        results.append((level, s, args.games))
-    elo = mle_elo(results)
-    print(f"estimated Elo (Stockfish UCI_Elo scale): {elo}")
+        results.append((level, s, w + d + l))
+    elo, lo, hi = mle_elo(results, ci=True)
+    print(f"estimated Elo (Stockfish UCI_Elo scale): {elo} (95% CI {lo}-{hi})")
     if args.json:
         with open(args.json, "w") as f:
-            json.dump({"checkpoint": args.checkpoint, "use_q": args.use_q, "iters": args.iters, "levels": rows, "elo": elo}, f)
+            json.dump({"checkpoint": args.checkpoint, "use_q": args.use_q, "iters": args.iters, "levels": rows, "elo": elo,
+                       "elo_ci": [lo, hi], "book": args.book, "movetime": args.movetime}, f)
 
 
 if __name__ == "__main__":
