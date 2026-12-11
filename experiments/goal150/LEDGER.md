@@ -127,3 +127,13 @@ but not mixed with v2.
   dk5 (2205) does not beat kd20 (2208). Weight 0.8 is better on both seeds (+21 over 0.5, best 20M result
   so far: 2226). The extra teacher weight matters more than the architecture once KD is on.
 - **Next (P4):** KD weight 1.0, and deep14 under KD, before fixing the long run's configuration.
+
+### D1. DAgger data from keys180's games (2026-12-11, m7a.8xlarge spot, 3 h)
+
+- **Rationale:** the diagnosis shows middlegame errors in positions the model itself reaches; Phase 6
+  DAgger round 2 gave +27 Elo from 4M such positions. Labels: Stockfish 75K nodes, MultiPV as earlier
+  rounds (`data/dagger/k1_*`).
+- **Result:** 4M FENs from 61,440 games generated; the box hit its 3-hour cap after labelling 3.05M
+  (`k1_000`-`005`, 500K each) plus a 50K validation set. Not relaunched: 3M is enough for one fine-tune
+  stage; with r1/r2/sf the Stockfish-labelled pool is 9M positions.
+- **Use:** fine-tune stage after the long student run (mixed with Lichess data), judged by v2 games.
