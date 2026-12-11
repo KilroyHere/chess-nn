@@ -77,3 +77,33 @@ but not mixed with v2.
 - Scores against Stockfish 1900 drop from v1 (keys180 0.803 → 0.732): book openings don't follow the
   model's own preferred lines. v2 numbers are therefore not comparable with v1 ones.
 - 20M pilot arms are judged against the ray_keys pair (mean 2130).
+
+### P1. 20M pilot: depth vs GAB, and distillation (2026-12-11, $3.84: 2 g6e.xlarge spot + 1 c7i.4xlarge)
+
+- **Hypotheses.** (a) The 170K GAB parameters buy more as extra layers: `deep10` = keys relations, no
+  GAB, 10 layers × 96, MLP ×1.9 (972,329 params); `deep14` = 14 × 80 (981,889). (b) Soft targets from a
+  stronger network help a capacity-bound student: `kd20` = the control architecture trained with half
+  the policy target taken from keys180's softmax (online, `--teacher --kd-weight 0.5`).
+- **Control:** ray_keys (keys180's architecture) at 20M, seeds s0/s1, v2 mean 2130.
+- **Success criterion:** +25 Elo on the seed mean (above the paired noise), agreeing in sign on both
+  seeds. **Stop:** an arm that is below control on validation loss and puzzles is not game-tested.
+- **Config:** all arms identical to the control (Muon 0.02 + AdamW 0.003, WSD, EMA 0.998, `lichess_l`
+  shards 0–9, 20M positions), two seeds each.
+
+| Arm | Params | Puzzles s0/s1 | Val acc | Policy loss | SF1900 / 2200 / 2500 (s0; s1) | v2 Elo s0 / s1 | Mean vs control |
+|---|---|---|---|---|---|---|---|
+| control ray_keys | 980,841 | 73.57 / 73.46 | 53.6 | 1.512 | .580/.402/.322; .582/.412/.298 | 2132 / 2128 | — |
+| deep10 | 972,329 | 74.36 / 73.83 | 53.85 | 1.504 | .650/.452/.332; .587/.513/.307 | 2177 / 2168 | **+42** |
+| deep14 | 981,889 | 73.92 / 73.90 | 54.0 | 1.500 | pending | pending | — |
+| kd20 | 980,841 | 75.32 / 75.28 | 54.67 | 1.483 | .668/.492/.372; .622/.513/.377 | 2211 / 2204 | **+77** |
+
+- Both changes clear the bar on both seeds. Distillation gives the largest gain seen in any 20M pilot
+  (+77 Elo, +1.8 puzzle points); trading GAB for depth gives +42 at equal parameters and equal speed
+  (deep10 24.4K pos/s vs 24.4K; deep14 18.3K).
+- The KD gain comes from a teacher only ~70 Elo stronger than the final control at 180M, so a
+  bigger teacher should give more. Online KD costs ~25% throughput (18.1K pos/s); precomputing the
+  teacher's labels removes that cost for long runs.
+- **Next:** T4 teacher (192×10, 4.0M params, keys + GAB) on all 254M positions, then label every shard
+  (`pt/teacher_label.py`); the student long run uses deep10 (or deep14 if its games are better) with
+  the precomputed labels. In parallel, 4M DAgger positions from keys180's own games labelled by
+  Stockfish (75K nodes) for a fine-tune stage.
