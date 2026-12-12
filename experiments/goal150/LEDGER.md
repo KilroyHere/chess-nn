@@ -359,3 +359,24 @@ but not mixed with v2.
   gap to the 9M model, which uses ~35 passes per move and 9× the parameters. Reported as a separate
   line ("policy + 1-ply value, top 5"); the one-pass Elo stays the headline protocol.
 - **Next:** run the final student (L1, then L1-long) both ways: one-pass and top-5 lookahead.
+
+### LA2. Two-ply lookahead, puzzle pilot (2026-12-12, $0: session container CPU)
+
+- **Hypothesis:** looking one reply deeper (our top k1 moves × the opponent's top k2 replies by policy, value
+  head on each grandchild) adds to LA1's gain. **Success:** ≥ +2 puzzle points over one-ply top 5 on the
+  same puzzles, before any game test. **Stop:** otherwise, no games.
+- **Setup:** `tools/lookahead2_puzzles.py`, keys180_final, first 300 puzzles (one-ply numbers from
+  `pt.engine.puzzle_accuracy` on the same 300).
+
+| Move choice | Passes / move | Puzzles (300) |
+|---|---|---|
+| Policy (one pass) | 1 | 82.0% |
+| One-ply, top 5, hybrid a = 2 | 6 | **86.7%** |
+| Two-ply 5×3, opponent's reply = lowest value for us | ~21 | 83.7% |
+| Two-ply 5×3, opponent replies by the hybrid rule | ~21 | 84.0% |
+| Two-ply 5×3, mean of one-ply and two-ply scores | ~21 | 86.7% |
+| Two-ply 5×5 / 8×3, opponent by hybrid | ~31 / ~33 | 84.0% / 84.0% |
+
+- **Conclusion:** failure. Deeper search on this value head scores below one-ply; the grandchild values
+  are too noisy, and the opponent's top-3 policy replies miss refutations. No game test. One-ply top 5
+  stays the lookahead setting.
