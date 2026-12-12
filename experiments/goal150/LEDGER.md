@@ -499,6 +499,9 @@ vCPU quota (32): the MCTS box (below) holds all of it. Checkpoint: `data/models/
   Control: T4's policy on the same 2M positions.
 - **Arms.** Fine-tune L1 for 6M positions (3 passes), KD 0.8, LR ×0.25, warmup 200, half decay;
   `xi` (MCTS target) vs `xictl` (T4 target), seeds 0 and 1. Games: protocol v2 one-pass, all four.
+- **Revision (09:22, before any result):** the first box labelled at 213 pos/s (Python-bound on 4 vCPUs),
+  so 2M positions would have run into its 3 h cap. Terminated after 45 min (~$1.3); relaunched with 1M
+  positions (250K per shard), 3M-position fine-tunes (still 3 passes), one search worker per vCPU.
 - **Success:** xi ≥ xictl + 25 Elo (seed means). **Stop:** otherwise, and no scale-up.
   If it succeeds: label 20–40M positions with the better of L1 / L1-long and fine-tune at length.
 
