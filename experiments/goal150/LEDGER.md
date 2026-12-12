@@ -426,3 +426,32 @@ that a 900-game test can resolve (±25 Elo) at a cost below waiting for L1-long'
    only if a pilot shows it beats repeated Lichess data and the estimate leaves ≥ $15 for evaluation
    and storage; otherwise stop.
 4. **Otherwise** stop: write the final analysis with the best of L1 / L1-long / soup.
+
+### L1-long finished (2026-12-12 08:23 UTC, 18.3 h, 1.27B positions = 5 passes)
+
+| EMA checkpoint | Lichess val pol / acc | ChessBench test pol | Puzzles (10K) |
+|---|---|---|---|
+| L1 (3 passes) | 1.401 / 57.5% | 2.413 | 80.35% |
+| L1-long (5 passes) | 1.3955 / 57.7% | 2.415 | 80.79% |
+
+Proxies move by about a third of what keys180 → L1 moved, so the pre-registered +25 bar looks unlikely;
+games decide. Its `l1longeval` box (one-pass, top-5 lookahead, matches vs DeepMind 9M) waits for spot
+vCPU quota (32): the MCTS box (below) holds all of it. Checkpoint: `data/models/l1long_d14_ema`.
+
+### M1. PUCT tree search on L1 (2026-12-12, reported separately from the one-pass headline)
+
+- **Rationale.** LA1 showed the value head adds +91 at 6 evaluations per move; DeepMind's Table 1
+  (arXiv 2402.04494v2) shows 400 MCTS simulations adding +566 to Leela's T82 policy and +693 to
+  AlphaZero's. L1's network is unchanged (0.98M params); only inference changes. Asked for by the user.
+- **Code.** `pt/mcts.py` (~140 lines): PUCT (c_puct 2, FPU reduction 0.3, priors = policy softmax), value
+  head at leaves, twofold repetition / stalemate / 50-move as draws inside the tree; all games of a level
+  searched in lockstep so each round's leaves go through the network as one batch. Hooks: `pt.play --mcts N`,
+  `pt.match` name `@mcts<N>`, batch `infra/aws/batches/mcts_games_cmds.tmpl.sh` (4 levels in parallel,
+  each pinned to a quarter of the CPUs, Stockfish pool sized to that quarter).
+- **Protocol.** v2 openings (150 × both colours) at 1900/2200/2500/**2800** (2800 added: the search
+  version would otherwise saturate the ladder), Stockfish 19 at 50 ms; our side runs a fixed number of
+  simulations, untimed, as in every earlier line. Reported as Elo at N simulations per move.
+- **Puzzle sweep** (first 1,000 puzzles, $0): policy 80.8%; 128 sims 95.6–96.5% across c_puct 1/2/3.5,
+  FPU 0/0.3, prior temperature 1/1.5. Differences are within noise (±1.2%), so the defaults are kept.
+- **Success criterion:** ≥ one-pass + 150 at 128 sims. Stop: no larger sims run unless 128 → 32 shows
+  the curve still rising steeply.
