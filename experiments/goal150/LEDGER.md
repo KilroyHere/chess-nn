@@ -455,3 +455,22 @@ vCPU quota (32): the MCTS box (below) holds all of it. Checkpoint: `data/models/
   FPU 0/0.3, prior temperature 1/1.5. Differences are within noise (±1.2%), so the defaults are kept.
 - **Success criterion:** ≥ one-pass + 150 at 128 sims. Stop: no larger sims run unless 128 → 32 shows
   the curve still rising steeply.
+- **Games** (c7i.8xlarge spot, 07:24–08:25, i-033811b2b684e4d1a). Two of the eight level processes were
+  killed silently (no traceback; ~1,200 Stockfish processes on a 64 GB box: OOM): s128 @ 1900 and
+  s32 @ 2200. Elo is the MLE over the six levels that finished (900 games per setting); the template now
+  runs levels one at a time and skips finished ones, so a later box can fill the gaps.
+
+  | L1 per move | 1900 | 2200 | 2500 | 2800 | Elo (95% CI) |
+  |---|---|---|---|---|---|
+  | 1 eval (one pass, headline) | 0.792 | 0.623 | 0.497 | – | 2343 (2316–2371) |
+  | 6 evals (top-5 lookahead) | 0.850 | 0.713 | 0.593 | – | 2434 (2406–2463) |
+  | MCTS 32 sims | 0.942 | – | 0.712 | 0.402 | **2678 (2648–2707)** |
+  | MCTS 128 sims | – | 0.960 | 0.878 | 0.548 | **2830 (2799–2861)** |
+
+- **Conclusion: success** (+487 at 128 sims against the +150 bar; +335 at 32). Each 4× in simulations
+  is worth ~+150 here, and the curve has not flattened by 128. Draws vs Stockfish 2800 are mostly
+  threefold repetitions (182 / 209 at 128 sims): the search scores a repeat as a draw, so it takes one
+  when it judges itself worse. Above 2500 the Stockfish `UCI_Elo` scale is less tested, so the
+  absolute numbers there are less certain than the gaps between settings, which share opponents.
+- Same network, same parameter count (981,889). This is an inference-time result and stays a separate
+  line from the one-pass headline.
