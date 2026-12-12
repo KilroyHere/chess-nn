@@ -298,6 +298,9 @@ but not mixed with v2.
   Every proxy moves well past keys180 (+2.45 puzzle points; at 180M, +1.5 points was worth +93 Elo), but
   P6 showed proxies stop predicting play at this level, so the verdict waits for games (batch `l1eval`:
   v2 one-pass, v2 top-5 lookahead, 300-game matches vs DeepMind 9M with and without lookahead).
+- **L1 games (protocol v2, one pass):** 1900 0.792 (+200 =75 −25), 2200 0.623 (+136 =102 −62),
+  2500 0.497 (+81 =136 −83). **Elo 2343 (2316–2371), +64 over keys180 (2279): success** (bar 2319).
+  L1 is the new best model under 1M parameters. Training length was the lever, as P3–P7 predicted.
 
 ### B1. External baseline: DeepMind's 9M model under protocol v2 (2026-12-11, c7i.8xlarge spot)
 
