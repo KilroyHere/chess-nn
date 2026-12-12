@@ -12,4 +12,4 @@ colours; see `experiments/goal150/LEDGER.md`).
 | `keys180_final` | 980,841 | Starting point of the $150 goal (180M positions, no KD) | 2279 (2252–2307) |
 | `pawn-1m` | ~0.94M | Original Pawn release (MLX-converted) | not on protocol v2 |
 
-Play: `python -m pt.play --checkpoint weights/l1long_d14_ema ...` (add `--mcts 128` for tree search).
+Play: `python -m pt.play weights/l1long_d14_ema --levels 1900 --games 10` (add `--mcts 128` for tree search).
