@@ -304,6 +304,16 @@ but not mixed with v2.
 - **L1 + one-ply lookahead (top 5, a = 2; separate line, 6 passes per move):** 1900 0.850, 2200 0.713,
   2500 0.593. **Elo 2434 (2406–2463), +91 over L1 one-pass**, the same gain as on keys180 (+95). Above
   the 4M teacher T4 one-pass (2422) and 40 below DeepMind's 9M model (2474, ~35 passes per move).
+- **L1 vs DeepMind 9M, head-to-head** (`pt/match.py`, 150 v2 openings × both colours, 300 games each):
+
+| Our engine | Passes / move | W / D / L | Score | Elo vs 9M (95% CI) |
+|---|---|---|---|---|
+| keys180 (B1) | 1 | +11 =175 −114 | 0.328 | −124 (−149 to −100) |
+| L1 | 1 | +23 =170 −107 | 0.360 | −100 (−126 to −75) |
+| L1 + lookahead top 5 | 6 | +43 =190 −67 | 0.460 | **−28 (−52 to −4)** |
+
+  Consistent with the Stockfish ladder (L1 −131, L1+LA −40 vs 9M's 2474). The 9M model uses 9.1× the
+  parameters and ~6× the forward passes of L1+LA.
 
 ### B1. External baseline: DeepMind's 9M model under protocol v2 (2026-12-11, c7i.8xlarge spot)
 
