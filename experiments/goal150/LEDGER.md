@@ -564,3 +564,144 @@ tie carries over to search. This is the search line reported for the final check
   The xi arms' higher Lichess loss is expected: their target is sharper than and differs from the
   Stockfish/T4 mix the loss is measured against. Accuracy and puzzles are unchanged in every arm. Games
   (`xi1games`, c7i.8xlarge) decide; records in `results/xi1/`.
+
+### XI1 result (2026-12-12 12:52 UTC, `xi1games`, c7i.8xlarge spot, protocol v2 one-pass, 900 games each)
+
+| Arm | 1900 | 2200 | 2500 | Elo (95% CI) |
+|---|---|---|---|---|
+| xi_s0 (own 32-sim search as target) | 0.783 | 0.613 | 0.498 | 2337 (2310–2365) |
+| xi_s1 | 0.792 | 0.653 | 0.495 | 2354 (2326–2381) |
+| xictl_s0 (T4 target) | 0.760 | 0.695 | 0.480 | 2352 (2324–2380) |
+| xictl_s1 | 0.778 | 0.643 | 0.535 | 2360 (2332–2388) |
+
+- **Decision (pre-registered: xi ≥ xictl + 25): failure.** Seed means: xi 2346, xictl 2356, so
+  xi − xictl = −10. Stopped, no scale-up. All four fine-tunes sit inside L1's band (2343, CI 2316–2371).
+  Training on targets 300+ Elo stronger than the network (its own search) moved play no more than
+  P6's stronger teacher did. The one-pass network cannot absorb what search knows at this size.
+- **No checkpoint switch.** xictl_s1's 2360 is the best point estimate of the four, but it is the maximum
+  of four draws from the same distribution, +13 over L1-long with overlapping intervals. Picking it would
+  be selection on noise, so L1-long stays the final checkpoint (chosen before these games on four
+  measures).
+- **Cost:** $4.46 (first labelling box $1.30, labelling + fine-tunes $2.46, games $0.70).
+
+## Final report (2026-12-12)
+
+**Stopped at $101.10 of $150, leaving $48.90 unspent, on diminishing returns.** Every lever tested after L1 (3
+passes) landed inside the ±25 Elo noise: passes 4–5 gave +4, the weight soup broke the model and XI1
+gave −10. Each followed a pre-registered stop rule. The one lever not yet exhausted is a new
+full-length run with a different parameter allocation. L1 alone cost $52.79, so that run does not fit
+the remaining budget with room left for evaluation, and the 20M pilots (P1, P5) found no allocation
+better than deep14 to justify it.
+
+### 1–2. Final checkpoint and its Elo
+
+**`l1long_d14_ema`**: **981,889 parameters** (the same count at play). Architecture: 64 square tokens,
+14 pre-norm transformer layers at width 80, 8 heads, SwiGLU MLPs, learned relation biases on the attention
+keys (`--rel-bias --rel-graph keys`, no GAB), bilinear policy head over 64×64 from-to logits,
+sigmoid value head. Trained on 1.27B positions (5 passes over 254M Lichess cloud-eval positions). Each
+policy target is 0.2 × Stockfish + 0.8 × the 4M teacher T4. Weights: `data/models/l1long_d14_ema.{safetensors,json}`,
+mirrored to S3 `pawn-experiments/data/models/`.
+
+| Play mode (protocol v2: Stockfish 19 UCI_LimitStrength, 50 ms/move, 150 book openings × 2 colours) | Games | Elo (95% CI) |
+|---|---|---|
+| **One forward pass per move (the goal's definition)** | 900 | **2347 (2319–2375)** |
+| One-ply value lookahead over the top 5 policy moves | 900 | 2454 (2425–2484) |
+| PUCT tree search, 128 simulations per move (`pt/mcts.py`) | 1,200 | 2819 (2788–2850) |
+
+- **Against the starting point:** keys180, also < 1M, scored 2279 (2252–2307) on the same protocol:
+  **+68 Elo one-pass**.
+- **Against DeepMind's 9M searchless model:** that model scores 2474 on v2 and uses ~35 forward passes
+  per move. Head to head, ours scores −67 (−90 to −44) one-pass and −13 (−36 to +11) with lookahead.
+  That makes it level with a model nine times larger.
+
+### 3. History: what each dollar bought
+
+| Experiment | Cost | Finding (v2 Elo unless noted) | Kept? |
+|---|---|---|---|
+| G0/G0b audit + v2 baselines | $0.38 | keys180 2279; protocol fixed | protocol |
+| P1 20M pilot | $4.08 | GAB → depth: +42 at equal params; deep14 +28 over deep10; KD +77 | depth 14, no GAB, KD |
+| D1 DAgger data | $2.29 | 3.05M labelled positions from model games; used by P7 | no |
+| T4 teacher (4M) | $15.50 | teacher 2422; soft labels for all 254M positions | yes (KD source) |
+| P2 KD weight | $2.86 | KD 0.8 beats 0.5 by +21 | KD 0.8 |
+| P3 data reuse | $1.35 | a second pass = fresh data | multi-pass |
+| P4 KD 1.0, deep14 under KD | $3.55 | KD 1.0 = 0.8 (+1) | KD 0.8 |
+| P5 depth 18 | $1.75 | proxies tie, 10% slower; no games | no |
+| P6 stronger teacher at 20M | $2.28 | +7 for a 143-Elo stronger teacher | no |
+| P7 on-policy distillation | $2.55 | −3 | no |
+| **L1** (762M positions, 3 passes) | ~$31 | **2343: +64 over keys180** | yes |
+| **L1-long** (1.27B, 5 passes) | ~$22 | 2347: +4 over L1; better on 3 side measures | **final** |
+| B1 DeepMind 9M baseline | $0.77 | 2474; external anchor | — |
+| LA0–LA2 lookahead | $0.57 | top-5 one-ply +91 (L1) / +107 (L1-long); two-ply worse | search line |
+| M1/M2 MCTS | $2.59 | 32 sims 2678, 128 sims 2830 (L1) / 2819 (L1-long) | search line |
+| S1 weight soup | $0 | broken model (runs in different basins) | no |
+| XI1 expert iteration | $4.46 | −10 vs control | no |
+| S3 storage (145 GB, one month) | $3.34 | — | — |
+| **Total** | **$101.10** | **one-pass 2279 → 2347** | |
+
+L1 and L1-long were recorded as one experiment (`l1_student`, $52.79 including their game boxes). The
+split above is by GPU hours. Per-box detail: `python infra/aws/cost.py report`.
+
+**Elo per dollar.** The +68 one-pass gain came almost entirely from three choices:
+- depth for GAB (P1, ~$4);
+- distillation (T4 + KD, ~$19);
+- training to about 3 passes (L1, ~$31).
+
+Everything after L1 (~$45) bought certainty that the one-pass model had saturated, not Elo. Search added
++107 to +472 Elo for under $4, but it changes the play mode, so it is reported apart from the headline.
+
+### 4. Reproducing the pipeline
+
+All boxes are spot instances launched by the scripts below. Each records its cost with
+`infra/aws/cost.py add`. Data: 126 Lichess cloud-eval shards (`data/lichess/train_000–125.npz`, built by
+the earlier phases' `pt/` data tools), val `data/lichess/val.npz`.
+1. **Teacher:** `infra/aws/batches/teacher_cmds.sh` trains T4 (4M params, one pass), then writes its
+   policy for every shard with `pt/teacher_label.py` into `data/lichess_t/`.
+2. **Student:**
+   `tools/launch_student.sh l1long_d14 0.8 1270000000 --rel-graph keys --no-gab --layers 14 --dim 80`
+   runs on one L40S for ~18 h. The 762M setting reproduces L1 in ~11 h. The template is
+   `infra/aws/batches/student_cmds.tmpl.sh`.
+3. **Evaluation:**
+   - `TYPES=c7i.8xlarge tools/v2_games.sh <batch> <exp> <model>` plays the 900 one-pass games.
+   - `TMPL=final_eval_cmds.tmpl.sh` adds lookahead and DeepMind 9M matches.
+   - `TMPL=mcts_games_cmds.tmpl.sh` with `<model>:128` runs the MCTS games.
+   - Locally: `python -m pt.play` / `pt.match` with `@la5` or `@mcts128` suffixes.
+4. **Expert iteration (negative result, kept for reuse):** `pt/mcts_label.py`,
+   `infra/aws/batches/xi1_cmds.sh`.
+
+### 5. What worked, what failed, what limits the model
+
+**Worked:**
+1. **Depth at fixed parameters, paid for by dropping GAB.** +42 at equal parameters and speed, and
+   deep14 a further +28 over deep10 (P1). It carried to the long runs.
+2. **Distillation from a 4M teacher**, with each target 0.8 teacher + 0.2 Stockfish. The +77 at 20M
+   was the largest single gain.
+3. **Training length up to ~3 passes.** This made most of L1's +64; passes 4–5 added only +4.
+4. **Search on top of the network** (separate line): +107 with a top-5 lookahead and +472 with
+   128-simulation MCTS. Both need about 150 lines of code and no training. Puzzle accuracy was still
+   rising at 512 simulations (98.3%).
+
+**Did not pay:**
+- Passes 4–5: +4.
+- A stronger teacher: +7 at 20M (P6).
+- XI1, training on the network's own search: −10.
+- On-policy distillation (P7): −3.
+- Depth 18: proxies tie.
+- Weight averaging L1 + L1-long: broken model.
+- Two-ply lookahead: worse than one ply on puzzles, because value errors compound two plies deep.
+
+**Bottlenecks:**
+- **Capacity of the one-pass network.** Three different kinds of extra signal now leave play
+  unchanged: more passes, a stronger teacher, and the model's own search (+300 Elo above it). Only
+  parameters, which the goal forbids, or test-time compute still move it. The ~982K parameters sit
+  mostly in 14 blocks at width 80. Every allocation tried at 20M (depth 10/14/18, GAB vs relation
+  biases) is at or below deep14.
+- **The value head, for the search line.** MCTS uses only the network's value at the leaves, and that
+  head was trained as an auxiliary loss. Training that puts more weight on the value is the next lever
+  for search strength. It would not move the one-pass headline.
+- **Evaluation resolution.** 900 games resolve about ±25–28 Elo. Late ideas had expected gains below
+  that, so detecting them would need about 4× the games per comparison: $3–6 per arm in games
+  alone.
+
+**Ongoing cost.** The S3 data (145 GB) costs about $3.34 a month after this month. Deleting
+`data/lichess_t/` and the XI1 shards keeps everything needed to reproduce the result except the teacher
+labels, which T4 regenerates in about 1 GPU-hour.
