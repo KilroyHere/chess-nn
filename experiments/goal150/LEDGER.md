@@ -409,7 +409,10 @@ that a 900-game test can resolve (±25 Elo) at a cost below waiting for L1-long'
 2. **Weight averaging (S1, ~$0 + $1 games).** L1 and L1-long share seed, data order and the first
    ~558K steps, so their EMA weights sit in one basin. Average them; run games only if the soup beats
    the better parent on Lichess val policy loss and puzzles locally. Success: ≥ best parent + 15.
-3. **If passes 4–5 did not pay** (L1-long < L1 + 25): data repetition is saturated; the remaining lever is
-   fresh positions (another Lichess cloud-eval set labelled by T4), estimated at $25–35 for a run of
-   L1's length. Run it only if the estimate leaves ≥ $15 for evaluation and storage.
+3. **If passes 4–5 did not pay** (L1-long < L1 + 25): data repetition is saturated. Fresh positions are
+   the remaining lever, but the 254M positions already are (nearly) the whole Lichess cloud-eval
+   database; the next source would be ChessBench's state-value set (~530M Stockfish-scored positions,
+   tens of GB to fetch and convert, plus T4 labelling and a run of L1's length: > $35 all in). Run it
+   only if a pilot shows it beats repeated Lichess data and the estimate leaves ≥ $15 for evaluation
+   and storage; otherwise stop.
 4. **Otherwise** stop: write the final analysis with the best of L1 / L1-long / soup.
