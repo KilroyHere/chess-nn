@@ -32,7 +32,7 @@ def play_level(engine, level, games, movetime, open_plies, temp, seed, avoid_rep
     boards = [chess.Board(book[i // 2]) if book else chess.Board() for i in range(games)]
     model_white = [i % 2 == 0 for i in range(games)]
     limit = chess.engine.Limit(time=movetime)
-    with ThreadPoolExecutor(os.cpu_count()) as pool:
+    with ThreadPoolExecutor(len(os.sched_getaffinity(0))) as pool:  # the CPUs this process may use (taskset)
         while True:
             live = [i for i, b in enumerate(boards) if not b.is_game_over(claim_draw=True) and len(b.move_stack) < 400]
             if not live:
@@ -103,6 +103,10 @@ def main():
     ap.add_argument("--lookahead", type=int, default=0,
                     help="one-ply value lookahead over the top k policy moves (0 = off, 999 = all legal moves)")
     ap.add_argument("--la-weight", type=float, default=2.0)
+    ap.add_argument("--mcts", type=int, default=0, help="PUCT search with this many network evaluations per move (pt/mcts.py)")
+    ap.add_argument("--cpuct", type=float, default=2.0)
+    ap.add_argument("--fpu", type=float, default=0.3)
+    ap.add_argument("--policy-temp", type=float, default=1.0)
     args = ap.parse_args()
     book = [l.split(" ")[0:6] for l in open(args.book).read().split("\n") if l.strip()] if args.book else None
     book = [" ".join(f) for f in book] if book else None
@@ -113,6 +117,11 @@ def main():
         from pt.dm9m import DMEngine
 
         engine = DMEngine()
+    elif args.mcts:
+        from pt.mcts import MCTSEngine
+
+        engine = MCTSEngine(load(args.checkpoint, "cuda" if torch.cuda.is_available() else "cpu"), sims=args.mcts,
+                            c_puct=args.cpuct, fpu=args.fpu, policy_temp=args.policy_temp)
     else:
         engine = Engine(load(args.checkpoint, "cuda" if torch.cuda.is_available() else "cpu"), use_q=args.use_q,
                         iters=args.iters, lookahead=args.lookahead, la_weight=args.la_weight)
@@ -139,7 +148,8 @@ def main():
     print(f"estimated Elo (Stockfish UCI_Elo scale): {elo} (95% CI {lo}-{hi})")
     if args.json:
         with open(args.json, "w") as f:
-            json.dump({"checkpoint": args.checkpoint, "use_q": args.use_q, "lookahead": args.lookahead, "la_weight": args.la_weight, "iters": args.iters, "levels": rows, "elo": elo,
+            json.dump({"checkpoint": args.checkpoint, "use_q": args.use_q, "lookahead": args.lookahead, "la_weight": args.la_weight,
+                       "mcts": args.mcts and {"sims": args.mcts, "cpuct": args.cpuct, "fpu": args.fpu, "policy_temp": args.policy_temp}, "iters": args.iters, "levels": rows, "elo": elo,
                        "elo_ci": [lo, hi], "book": args.book, "movetime": args.movetime}, f)
 
 

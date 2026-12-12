@@ -4,7 +4,7 @@
 
 An engine is a checkpoint path (pt.model, policy argmax with the repetition filter, as in pt.play) or
 `dm9m` (DeepMind's 9M action-value model, pt.dm9m). A path may end in `@la<k>` for the one-ply value
-lookahead over the top k policy moves (pt.engine, hybrid weight 2), e.g. `data/models/keys180_final@la5`. Reports A's score and the Elo difference A - B with
+lookahead over the top k policy moves (pt.engine, hybrid weight 2), e.g. `data/models/keys180_final@la5`, or `@mcts<N>` for PUCT search with N evaluations per move (pt/mcts.py). Reports A's score and the Elo difference A - B with
 a 95% interval from the per-game score variance (draws included).
 """
 
@@ -27,9 +27,15 @@ def make_engine(name: str):
     from pt.engine import Engine
     from pt.model import load
 
-    path, _, la = name.partition("@la")
+    path, _, sims = name.partition("@mcts")
+    path, _, la = path.partition("@la")
     m = load(path, "cuda" if torch.cuda.is_available() else "cpu")
-    return Engine(m, lookahead=int(la or 0)), sum(p.numel() for p in m.parameters())
+    n = sum(p.numel() for p in m.parameters())
+    if sims:
+        from pt.mcts import MCTSEngine
+
+        return MCTSEngine(m, sims=int(sims)), n
+    return Engine(m, lookahead=int(la or 0)), n
 
 
 def elo(s: float) -> float:
