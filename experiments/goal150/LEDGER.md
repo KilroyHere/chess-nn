@@ -514,3 +514,14 @@ vCPU quota (32): the MCTS box (below) holds all of it. Checkpoint: `data/models/
   now limited by capacity, not by training length or teacher. Plan item 3 (fresh ChessBench data, > $35)
   is not taken: more data of the same kind is what passes 4–5 already tested. XI1 tests the one
   remaining kind of change, a target the network cannot produce itself (its own search).
+
+### M1 addendum: puzzle ladder (first 1,000 puzzles, $0; `results/mcts_puzzle_*.jsonl`)
+
+| L1 + MCTS sims | 1 (policy) | 8 | 32 | 128 | 512 |
+|---|---|---|---|---|---|
+| Solved | 80.8% | 87.0% | 92.7% | 96.0% | 98.3% |
+| 2400–2799 band (45 puzzles) | 11% | 27% | 40% | 62% | 84% |
+
+Still rising at 512 sims, so the game curve (2678 → 2830 for 32 → 128) is unlikely to have flattened
+either. Higher counts are not game-tested: at ~6 ms per simulation in Python a 512-sim match costs
+~4× the 128-sim one, and the absolute scale above Stockfish 2800 is not trustworthy enough to resolve it.
