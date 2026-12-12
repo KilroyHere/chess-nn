@@ -528,3 +528,14 @@ vCPU quota (32): the MCTS box (below) holds all of it. Checkpoint: `data/models/
 Still rising at 512 sims, so the game curve (2678 → 2830 for 32 → 128) is unlikely to have flattened
 either. Higher counts are not game-tested: at ~6 ms per simulation in Python a 512-sim match costs
 ~4× the 128-sim one, and the absolute scale above Stockfish 2800 is not trustworthy enough to resolve it.
+- **Full `l1longeval` (lookahead and DeepMind 9M matches, same box):**
+
+  | | L1 | L1-long |
+  |---|---|---|
+  | v2 one-pass | 2343 (2316–2371) | 2347 (2319–2375) |
+  | v2 top-5 lookahead | 2434 (2406–2463) | **2454 (2425–2484)** |
+  | vs DM 9M, one-pass (300 games) | −100 (−126 to −75) | **−67 (−90 to −44)** |
+  | vs DM 9M, lookahead | −28 (−52 to −4) | **−13 (−36 to +11)** |
+
+  Each gap is inside its own noise, but all four favour L1-long (+4, +20, +33, +15). **L1-long is the
+  final one-pass candidate.** With top-5 lookahead it is level with DeepMind's 9M model (CI spans 0).
