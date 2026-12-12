@@ -485,3 +485,19 @@ vCPU quota (32): the MCTS box (below) holds all of it. Checkpoint: `data/models/
   was wrong: GPU nondeterminism grows over hundreds of thousands of Muon steps until the runs sit in
   different basins. Averaging needs runs forked from one checkpoint (e.g. a late-training branch).
 - Stopping rule applied (games only if the soup beats both parents): dropped.
+
+### XI1. Expert iteration pilot: distil L1's own MCTS into L1 (2026-12-12, pre-registered; est. ~$4)
+
+- **Hypothesis.** P6/P7 found the student's play insensitive to teacher strength between keys180 (2279)
+  and T4 (2422). L1's own 32-sim search (2678, M1) is a far larger step up (+256 over T4) and differs in
+  kind: its targets correct the network's tactical misses rather than smoothing its judgement. AlphaZero
+  and Leela train their policies on exactly this target.
+- **Labels.** `pt/mcts_label.py`: 2M positions (500K from each of Lichess shards 100–103), L1 + 32-sim
+  PUCT, target = root visit fractions over the stored move slots (checked locally: decode re-encodes
+  2,997/3,000 positions exactly, the other 3 are boards python-chess rejects and keep the Stockfish
+  target; at 16 sims the search's top move matches Stockfish's on 63% vs 57.5% for the policy).
+  Control: T4's policy on the same 2M positions.
+- **Arms.** Fine-tune L1 for 6M positions (3 passes), KD 0.8, LR ×0.25, warmup 200, half decay;
+  `xi` (MCTS target) vs `xictl` (T4 target), seeds 0 and 1. Games: protocol v2 one-pass, all four.
+- **Success:** xi ≥ xictl + 25 Elo (seed means). **Stop:** otherwise, and no scale-up.
+  If it succeeds: label 20–40M positions with the better of L1 / L1-long and fine-tune at length.
