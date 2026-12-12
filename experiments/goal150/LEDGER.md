@@ -474,3 +474,14 @@ vCPU quota (32): the MCTS box (below) holds all of it. Checkpoint: `data/models/
   absolute numbers there are less certain than the gaps between settings, which share opponents.
 - Same network, same parameter count (981,889). This is an inference-time result and stays a separate
   line from the one-pass headline.
+
+### S1. Weight averaging L1 + L1-long (2026-12-12, $0: session container CPU) — failure, no games
+
+- Local check (first 20K Lichess val positions, 2,000 puzzles): L1 val pol 1.4233 / puzzles 80.45%,
+  L1-long 1.4162 / 80.65%, **soup 4.047 / 1.55%**: the average is broken.
+- Cause, checked: the two EMA weight sets are nearly orthogonal (cosine similarity 0.01–0.03 for most
+  MLP and projection matrices, 0.76–0.82 only for the relation tables and piece embeddings). The plan's
+  premise, that equal seed and data order keep the runs in one basin through their shared ~558K steps,
+  was wrong: GPU nondeterminism grows over hundreds of thousands of Muon steps until the runs sit in
+  different basins. Averaging needs runs forked from one checkpoint (e.g. a late-training branch).
+- Stopping rule applied (games only if the soup beats both parents): dropped.
