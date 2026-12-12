@@ -398,3 +398,18 @@ but not mixed with v2.
 - **Conclusion:** failure. Deeper search on this value head scores below one-ply; the grandchild values
   are too noisy, and the opponent's top-3 policy replies miss refutations. No game test. One-ply top 5
   stays the lookahead setting.
+
+### Plan after L1-long (written 2026-12-12 01:20 UTC, before its result)
+
+Free GPU slot during L1-long's remaining ~7 h left idle on purpose: no candidate run has an expected gain
+that a 900-game test can resolve (±25 Elo) at a cost below waiting for L1-long's answer on more passes.
+
+1. **L1-long evaluation** (`l1eval`-style batch, ~$1.5). Decision rule as pre-registered: ≥ L1 + 25 (2368)
+   means passes 4–5 still pay.
+2. **Weight averaging (S1, ~$0 + $1 games).** L1 and L1-long share seed, data order and the first
+   ~558K steps, so their EMA weights sit in one basin. Average them; run games only if the soup beats
+   the better parent on Lichess val policy loss and puzzles locally. Success: ≥ best parent + 15.
+3. **If passes 4–5 did not pay** (L1-long < L1 + 25): data repetition is saturated; the remaining lever is
+   fresh positions (another Lichess cloud-eval set labelled by T4), estimated at $25–35 for a run of
+   L1's length. Run it only if the estimate leaves ≥ $15 for evaluation and storage.
+4. **Otherwise** stop: write the final analysis with the best of L1 / L1-long / soup.
