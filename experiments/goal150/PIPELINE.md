@@ -62,6 +62,36 @@ python -m pt.play data/models/<model> --book pt/openings_v2.epd --levels 1900 22
 
 `tools/diagnose.py` replays games with Stockfish depth-14 review (mistake rates by phase, thrown wins).
 
+### One-ply value lookahead (reported separately)
+
+`--lookahead k --la-weight a` makes `pt.engine.Engine` take the top k moves by policy, run the value head
+on each resulting position in one batch (mate 1.0; stalemate, dead draw and claimable repetition 0.5)
+and play `argmax(log policy + a · logit(1 − child value))`. The setting used is k = 5, a = 2 (6 forward
+passes per move); `--lookahead 999` scores every legal move. Same protocol otherwise:
+
+```bash
+python -m pt.play data/models/<model> --book pt/openings_v2.epd --levels 1900 2200 2500 \
+  --avoid-repetition --lookahead 5 --la-weight 2 --stockfish /path/to/stockfish --json out.json
+```
+
+### Final-candidate batch and the DeepMind 9M comparison
+
+```bash
+TMPL=final_eval_cmds.tmpl.sh bash tools/v2_games.sh <batch> <experiment> <model>
+```
+
+Runs `infra/aws/batches/final_eval_cmds.tmpl.sh`: v2 one-pass, v2 with top-5 lookahead, then two
+300-game matches (`pt/match.py`, the 150 v2 openings × both colours) against DeepMind's released 9M
+action-value model, one with each of our settings. `pt/dm9m.py` wraps that model (searchless_chess
+code + the 9M Orbax checkpoint; `DM_SRC`, `DM_CKPT`) as a batched engine: one forward pass per legal
+move, argmax expected win probability. A match engine is a checkpoint path, `path@la5`, or `dm9m`:
+
+```bash
+python -m pt.match data/models/<model>@la5 dm9m --book pt/openings_v2.epd --json m.json --pgn m.pgn
+```
+
+`infra/aws/batches/dm9m_cmds.sh` installs the JAX side on a box and plays the 9M model under v2.
+
 ## 5. Cost tracking
 
 `infra/aws/cost.py add <instance> <experiment> <note>` on launch (the launch scripts do this);
