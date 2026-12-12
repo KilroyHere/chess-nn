@@ -286,6 +286,18 @@ but not mixed with v2.
   the run is stopped early.
 - **Progress (17:24 UTC):** L1 step 236,400, policy loss 1.439 (stable LR, before decay); L1-long step
   217,000, 1.429. No interruptions so far.
+- **L1 finished (2026-12-12 00:47 UTC, 11.0 h, no spot interruptions).** EMA checkpoint `l1_d14_ema`
+  (981,889 params), staged to `data/models/`:
+
+| Model | Lichess val policy loss | Val acc | ChessBench test policy loss | Puzzles (10K) |
+|---|---|---|---|---|
+| keys180 | 1.452 | 55.8% | — | 77.9% |
+| P6 best 20M student (d14t4) | 1.449 | 55.8% | — | 77.4% |
+| **L1 EMA** | **1.401** | **57.5%** | 2.413 | **80.35%** |
+
+  Every proxy moves well past keys180 (+2.45 puzzle points; at 180M, +1.5 points was worth +93 Elo), but
+  P6 showed proxies stop predicting play at this level, so the verdict waits for games (batch `l1eval`:
+  v2 one-pass, v2 top-5 lookahead, 300-game matches vs DeepMind 9M with and without lookahead).
 
 ### B1. External baseline: DeepMind's 9M model under protocol v2 (2026-12-11, c7i.8xlarge spot)
 
