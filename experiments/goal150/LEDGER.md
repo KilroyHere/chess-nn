@@ -539,3 +539,12 @@ either. Higher counts are not game-tested: at ~6 ms per simulation in Python a 5
 
   Each gap is inside its own noise, but all four favour L1-long (+4, +20, +33, +15). **L1-long is the
   final one-pass candidate.** With top-5 lookahead it is level with DeepMind's 9M model (CI spans 0).
+
+### M2. MCTS-128 on the final candidate L1-long (2026-12-12, c7i.8xlarge spot, levels run one at a time)
+
+| L1-long + 128 sims | 1900 | 2200 | 2500 | 2800 | Elo (95% CI) |
+|---|---|---|---|---|---|
+| score (300 games each) | 0.987 | 0.957 | 0.882 | 0.532 | **2819 (2788–2850)** |
+
+All four levels completed (1,200 games). Matches L1's 2830 (three levels) within noise: the one-pass
+tie carries over to search. This is the search line reported for the final checkpoint.
