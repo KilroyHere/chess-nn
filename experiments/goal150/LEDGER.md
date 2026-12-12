@@ -301,6 +301,9 @@ but not mixed with v2.
 - **L1 games (protocol v2, one pass):** 1900 0.792 (+200 =75 −25), 2200 0.623 (+136 =102 −62),
   2500 0.497 (+81 =136 −83). **Elo 2343 (2316–2371), +64 over keys180 (2279): success** (bar 2319).
   L1 is the new best model under 1M parameters. Training length was the lever, as P3–P7 predicted.
+- **L1 + one-ply lookahead (top 5, a = 2; separate line, 6 passes per move):** 1900 0.850, 2200 0.713,
+  2500 0.593. **Elo 2434 (2406–2463), +91 over L1 one-pass**, the same gain as on keys180 (+95). Above
+  the 4M teacher T4 one-pass (2422) and 40 below DeepMind's 9M model (2474, ~35 passes per move).
 
 ### B1. External baseline: DeepMind's 9M model under protocol v2 (2026-12-11, c7i.8xlarge spot)
 
