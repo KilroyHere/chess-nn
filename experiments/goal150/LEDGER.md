@@ -628,8 +628,8 @@ mirrored to S3 `pawn-experiments/data/models/`.
 | P5 depth 18 | $1.75 | proxies tie, 10% slower; no games | no |
 | P6 stronger teacher at 20M | $2.28 | +7 for a 143-Elo stronger teacher | no |
 | P7 on-policy distillation | $2.55 | −3 | no |
-| **L1** (762M positions, 3 passes) | ~$31 | **2343: +64 over keys180** | yes |
-| **L1-long** (1.27B, 5 passes) | ~$22 | 2347: +4 over L1; better on 3 side measures | **final** |
+| **L1** (762M positions, 3 passes) | ~$20 | **2343: +64 over keys180** | yes |
+| **L1-long** (1.27B, 5 passes) | ~$32 | 2347: +4 over L1; better on 3 side measures | **final** |
 | B1 DeepMind 9M baseline | $0.77 | 2474; external anchor | — |
 | LA0–LA2 lookahead | $0.57 | top-5 one-ply +91 (L1) / +107 (L1-long); two-ply worse | search line |
 | M1/M2 MCTS | $2.59 | 32 sims 2678, 128 sims 2830 (L1) / 2819 (L1-long) | search line |
@@ -644,9 +644,9 @@ split above is by GPU hours. Per-box detail: `python infra/aws/cost.py report`.
 **Elo per dollar.** The +68 one-pass gain came almost entirely from three choices:
 - depth for GAB (P1, ~$4);
 - distillation (T4 + KD, ~$19);
-- training to about 3 passes (L1, ~$31).
+- training to about 3 passes (L1, ~$20).
 
-Everything after L1 (~$45) bought certainty that the one-pass model had saturated, not Elo. Search added
+Everything after L1 (~$40, most of it L1-long's extra passes) bought certainty that the one-pass model had saturated, not Elo. Search added
 +107 to +472 Elo for under $4, but it changes the play mode, so it is reported apart from the headline.
 
 ### 4. Reproducing the pipeline
@@ -704,4 +704,4 @@ the earlier phases' `pt/` data tools), val `data/lichess/val.npz`.
 
 **Ongoing cost.** The S3 data (145 GB) costs about $3.34 a month after this month. Deleting
 `data/lichess_t/` and the XI1 shards keeps everything needed to reproduce the result except the teacher
-labels, which T4 regenerates in about 1 GPU-hour.
+labels, which T4 regenerates in about 6 GPU-hours (~$10).
