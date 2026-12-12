@@ -501,3 +501,16 @@ vCPU quota (32): the MCTS box (below) holds all of it. Checkpoint: `data/models/
   `xi` (MCTS target) vs `xictl` (T4 target), seeds 0 and 1. Games: protocol v2 one-pass, all four.
 - **Success:** xi ≥ xictl + 25 Elo (seed means). **Stop:** otherwise, and no scale-up.
   If it succeeds: label 20–40M positions with the better of L1 / L1-long and fine-tune at length.
+
+### L1-long games (2026-12-12, c7i.8xlarge spot, protocol v2 one-pass)
+
+| | 1900 | 2200 | 2500 | Elo (95% CI) |
+|---|---|---|---|---|
+| L1 (762M positions, 3 passes) | 0.792 | 0.623 | 0.497 | 2343 (2316–2371) |
+| L1-long (1.27B positions, 5 passes) | 0.750 | 0.668 | 0.503 | **2347 (2319–2375)** |
+
+- **Decision (pre-registered rule: ≥ L1 + 25): passes 4–5 did not pay** (+4, inside the noise). With
+  P6/P7 (teacher strength between 2279 and 2422 moved 20M students by < 10), the one-pass 1M network is
+  now limited by capacity, not by training length or teacher. Plan item 3 (fresh ChessBench data, > $35)
+  is not taken: more data of the same kind is what passes 4–5 already tested. XI1 tests the one
+  remaining kind of change, a target the network cannot produce itself (its own search).
