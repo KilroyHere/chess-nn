@@ -1,0 +1,4 @@
+train_100.npz: 250,000 positions x 32 sims, 126 pos/s
+train_101.npz: 250,000 positions x 32 sims, 127 pos/s
+train_102.npz: 250,000 positions x 32 sims, 128 pos/s
+train_103.npz: 250,000 positions x 32 sims, 127 pos/s

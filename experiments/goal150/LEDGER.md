@@ -548,3 +548,19 @@ either. Higher counts are not game-tested: at ~6 ms per simulation in Python a 5
 
 All four levels completed (1,200 games). Matches L1's 2830 (three levels) within noise: the one-pass
 tie carries over to search. This is the search line reported for the final checkpoint.
+
+### XI1 training stage (2026-12-12 09:22–12:20 UTC, g6.2xlarge spot, $2.46 + $1.30 for the first box)
+
+- **Labels:** 1M positions (250K each from train_100–103), L1 + 32-sim PUCT, 126–128 pos/s on 8 vCPUs
+  (~2.2 h). T4 control labels on the same positions: 11.8K pos/s. Fine-tunes: ~9 min each on the L4 GPU.
+- **Proxies (EMA, after 3M positions each):**
+
+  | Arm | Lichess val pol | Val acc | Puzzles |
+  |---|---|---|---|
+  | L1 (start) | 1.401 | 57.5% | 80.35% |
+  | xi_s0 / xi_s1 (own-search target) | 1.489 / 1.489 | 57.5% / 57.5% | 80.37% / 80.36% |
+  | xictl_s0 / xictl_s1 (T4 target) | 1.404 / 1.404 | 57.4% / 57.4% | 80.24% / 80.39% |
+
+  The xi arms' higher Lichess loss is expected: their target is sharper than and differs from the
+  Stockfish/T4 mix the loss is measured against. Accuracy and puzzles are unchanged in every arm. Games
+  (`xi1games`, c7i.8xlarge) decide; records in `results/xi1/`.

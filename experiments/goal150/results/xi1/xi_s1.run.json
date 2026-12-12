@@ -1,0 +1,241 @@
+{
+ "schema": 1,
+ "run_id": "xi1.xi_s1",
+ "batch": "xi1",
+ "name": "xi_s1",
+ "arm": "xi",
+ "seed": 1,
+ "status": "done",
+ "started_utc": "2026-12-12T12:03:42+00:00",
+ "finished_utc": "2026-12-12T12:12:44+00:00",
+ "parent": null,
+ "code": {
+  "commit": "d53c3e6677f2be3d0f554e16e5b7774ac8409faa",
+  "code_hash": "c36aa6f865ed3455"
+ },
+ "data": {
+  "train": [
+   "data/xi/train_100.npz",
+   "data/xi/train_101.npz",
+   "data/xi/train_102.npz",
+   "data/xi/train_103.npz"
+  ],
+  "val": [
+   "data/lichess/val.npz"
+  ],
+  "train_positions": 1000000,
+  "digest": "b8dbb51bd0350111",
+  "fingerprints": {
+   "data/xi/train_100.npz": "13047252:418727c6fe680765",
+   "data/xi/train_101.npz": "12992255:5ddca5975fdfb405",
+   "data/xi/train_102.npz": "13010512:35985e40f5511a57",
+   "data/xi/train_103.npz": "13106129:cc1f8efb9873c1f7",
+   "data/lichess/val.npz": "54237396:59d2c7a74e37a395",
+   "data/puzzles.csv": "4705735:1adb71f6bfb93a5c"
+  }
+ },
+ "params": 981889,
+ "params_play": 981889,
+ "config": {
+  "name": "xi_s1",
+  "train": [
+   "data/xi/train_100.npz",
+   "data/xi/train_101.npz",
+   "data/xi/train_102.npz",
+   "data/xi/train_103.npz"
+  ],
+  "val": [
+   "data/lichess/val.npz"
+  ],
+  "positions": 3000000,
+  "batch": 1024,
+  "muon_lr": 0.005,
+  "adam_lr": 0.00075,
+  "value_weight": 0.5,
+  "init": "data/models/l1_d14_ema",
+  "pad_heads": true,
+  "q_weight": 0.0,
+  "line_mode": "none",
+  "line_len": 2,
+  "line_pvs": 1,
+  "rel_graph": "keys",
+  "rel_mask": "",
+  "rel_mask_layers": 4,
+  "prelude": 0,
+  "core": 0,
+  "iters": 1,
+  "iters_train": "",
+  "bptt": 0,
+  "eval_iters": "",
+  "line_weight": 0.5,
+  "warmup": 200,
+  "decay_frac": 0.5,
+  "eval_every": 1000,
+  "puzzles_every": 1000000,
+  "dim": 80,
+  "layers": 14,
+  "heads": 8,
+  "no_gab": true,
+  "mlp_mult": 2.0,
+  "gab_templates": 16,
+  "rel_bias": true,
+  "legal_mask": true,
+  "ema": 0.998,
+  "seed": 1,
+  "out": "out",
+  "puzzles": "data/puzzles.csv",
+  "resident": 12000000,
+  "ckpt_every": 0,
+  "no_compile": false,
+  "teacher": null,
+  "teacher_dir": "data/xi_t",
+  "kd_weight": 0.8,
+  "kd_temp": 1.0,
+  "parent": null,
+  "no_save_puzzles": false
+ },
+ "perf": {
+  "steps": 2929,
+  "seen": 2999296,
+  "pos_per_s": 6065,
+  "elapsed_s": 495,
+  "device": "NVIDIA L4",
+  "instance_type": "g6.2xlarge",
+  "concurrent_runs": null
+ },
+ "metrics": {
+  "val_set": "lichess/val.npz",
+  "val_pol": 1.49038,
+  "val_acc": 0.57482,
+  "val_value": 0.52205,
+  "puzzles": 0.8033,
+  "puzzle_bands": {
+   "0-399": [
+    1.0,
+    1
+   ],
+   "400-799": [
+    0.991764705882353,
+    850
+   ],
+   "800-1199": [
+    0.9598059598059598,
+    2886
+   ],
+   "1200-1599": [
+    0.882897384305835,
+    2485
+   ],
+   "1600-1999": [
+    0.749869994799792,
+    1923
+   ],
+   "2000-2399": [
+    0.49489795918367346,
+    1372
+   ],
+   "2400-2799": [
+    0.21711899791231734,
+    479
+   ],
+   "2800-3199": [
+    0.0,
+    4
+   ]
+  }
+ },
+ "metrics_ema": {
+  "val_set": "lichess/val.npz",
+  "val_pol": 1.48901,
+  "val_acc": 0.57466,
+  "val_value": 0.52198,
+  "puzzles": 0.8036,
+  "puzzle_bands": {
+   "0-399": [
+    1.0,
+    1
+   ],
+   "400-799": [
+    0.991764705882353,
+    850
+   ],
+   "800-1199": [
+    0.9594594594594594,
+    2886
+   ],
+   "1200-1599": [
+    0.8853118712273642,
+    2485
+   ],
+   "1600-1999": [
+    0.750390015600624,
+    1923
+   ],
+   "2000-2399": [
+    0.4934402332361516,
+    1372
+   ],
+   "2400-2799": [
+    0.2150313152400835,
+    479
+   ],
+   "2800-3199": [
+    0.0,
+    4
+   ]
+  }
+ },
+ "val_all": {
+  "raw": {
+   "lichess/val.npz": {
+    "pol": 1.4903764021324013,
+    "value": 0.5220495610307818,
+    "acc": 0.5748181113812021,
+    "q": 0.0,
+    "line": 0.0,
+    "line_acc": 0.0
+   }
+  },
+  "ema": {
+   "lichess/val.npz": {
+    "pol": 1.489008403740594,
+    "value": 0.5219760188568318,
+    "acc": 0.5746597661302516,
+    "q": 0.0,
+    "line": 0.0,
+    "line_acc": 0.0
+   }
+  }
+ },
+ "curve": [
+  {
+   "seen": 1024000,
+   "pol": 1.4896,
+   "acc": 0.5744
+  },
+  {
+   "seen": 2048000,
+   "pol": 1.497,
+   "acc": 0.5748
+  },
+  {
+   "seen": 2999296,
+   "pol": 1.4904,
+   "acc": 0.5748,
+   "puzzles": 0.8033
+  }
+ ],
+ "artifacts": null,
+ "notes": "",
+ "manifest": {
+  "batch": "xi1",
+  "commit": "d53c3e6677f2be3d0f554e16e5b7774ac8409faa",
+  "code_hash": "c36aa6f865ed3455",
+  "instance_type": "g6.2xlarge",
+  "parent": null,
+  "started_utc": "2026-12-12T12:03:42+00:00",
+  "params_play": 981889,
+  "device": "NVIDIA L4",
+  "finished_utc": "2026-12-12T12:12:44+00:00"
+ }
+}

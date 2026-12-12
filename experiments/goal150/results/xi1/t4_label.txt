@@ -1,0 +1,5 @@
+W1212 11:42:40.814000 3383 torch/_inductor/utils.py:1250] [0/0] Not enough SMs to use max_autotune_gemm mode
+data/xi_t4/train_100.npz: 250,000 positions, 2879 pos/s
+data/xi_t4/train_101.npz: 250,000 positions, 11806 pos/s
+data/xi_t4/train_102.npz: 250,000 positions, 11823 pos/s
+data/xi_t4/train_103.npz: 250,000 positions, 11850 pos/s
