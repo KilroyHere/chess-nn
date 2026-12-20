@@ -1,0 +1,6 @@
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+vs SF 1900: +212 =55 -33  score 0.798  perf 2139  draws {'threefold_repetition': 50, 'fifty_moves': 1, 'insufficient_material': 3, 'stalemate': 1}
+vs SF 2200: +165 =106 -29  score 0.727  perf 2370  draws {'threefold_repetition': 99, 'insufficient_material': 5, 'stalemate': 2}
+vs SF 2500: +97 =141 -62  score 0.558  perf 2541  draws {'threefold_repetition': 128, 'insufficient_material': 9, 'fifty_moves': 1, 'stalemate': 3}
+estimated Elo (Stockfish UCI_Elo scale): 2406 (95% CI 2378-2435)

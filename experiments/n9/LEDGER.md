@@ -75,3 +75,45 @@ So even if refinement clears +40, the full run uses the best non-refine arm and 
 as a result for a later run. The other rules stand.
 
 **Measured speed:** `n9_w256` 7,400 positions/s on the L40S, so one full pass (254M) ≈ 9.5 h ≈ $16.
+
+## Pilot results (20M positions each, 2026-12-20)
+
+Protocol v2 (900 games each vs Stockfish 1900/2200/2500, 50 ms). Val = EMA weights on Lichess val
+(policy cross-entropy vs Stockfish, lower is better). Puzzles = EMA, 10,000 Lichess puzzles. Speed = L40S.
+
+| Arm | Params | Elo (95% CI) | Δ vs w256 | Val policy | Val value | Puzzles | Positions/s |
+|---|---|---|---|---|---|---|---|
+| `n9_w256` (13×256, KD 0.8) | 8,894,451 | 2357 (2329–2385) | — | 1.3705 | 0.5169 | 82.0% | 8,174 |
+| `n9_d18` (18×216) | 8,844,431 | 2381 (2353–2410) | +24 | 1.3665 | 0.5166 | 82.0% | 6,311 |
+| `n9_kd3` (KD 0.3) | 8,894,451 | 2314 (2286–2341) | −43 | 1.3889 | 0.5186 | 80.3% | 8,417 |
+| `n9_nogab` (no GAB) | 8,661,747 | 2367 (2339–2395) | +10 | 1.3701 | 0.5170 | 81.7% | 8,839 |
+| `n9_refine` (3+6×3, refine) | 8,956,243 | 2406 (2378–2435) | +49 | 1.3537 | 0.5163 | 82.8% | 2,980 |
+
+**Rules applied as written:**
+- **Shape:** d18 is +24, the rule needs +25 → **13×256 stays.** A near miss: d18 also has the
+  better val policy loss. It is 23% slower to train, so a deep full run would get fewer positions for the
+  money. Its gain is within noise of the threshold, not a sign that depth fails.
+- **KD:** kd3 is −43, the rule needs ≥ −10 → **KD 0.8 stays.** The teacher mix helps at 9M as at 1M.
+- **GAB:** nogab is ≥ w256 in games (+10) *and* in val policy (1.3701 vs 1.3705) → **GAB is dropped.**
+  Both margins are inside noise; the rule was "drop unless it earns its keep", and it did not. Dropping
+  it also makes training 8% faster.
+- **Refinement:** +49 clears +40, the largest gain of the pilot, but per the 07:20 addendum a full
+  refine run is out of budget and out of data → **reported as a result for a later run.**
+- **Go/no-go:** best non-refine arm 2381 (d18) / 2367 (the chosen recipe's closest arm, nogab) vs the
+  1M `d14k8` at 20M + 40 = 2273 → **go.** At 20M positions the 9M arms are already ~+100 over the 1M.
+
+**Pilot cost:** $10.44 (two L40S boxes $9.70, three games boxes $0.75; one games box failed at once
+because the models were uploaded to the wrong S3 prefix, $0.05). Spent overall $111.54, $38.46 left.
+
+## Full run (N9F) — settings fixed before launch
+
+`n9_full`: 13×256, 8 heads, keys relation bias, **no GAB**, WDL value head, KD 0.8 from T4, all 126
+Lichess shards (254M positions). **381M positions = 1.5 passes.** At the nogab arm's 8,800 positions/s
+this is ~12 h, ~$21 on spot L40S. That leaves ~$17 for evaluation (~$4) and margin for a spot
+interruption. Two passes (~$29) would leave too little margin; one pass (~$14) would leave money unused
+on a model that, unlike the 1M one, is not parameter-bound at 20M (train and val loss still falling
+together).
+
+**Evaluation planned:** v2 one-pass games; final-eval template (top-5 lookahead, matches vs DeepMind
+9M); MCTS 128 simulations if the budget allows. Reference points on v2: DeepMind 9M 2474, T4 (4M) 2422,
+our 1M `l1long_d14_ema` 2347.
