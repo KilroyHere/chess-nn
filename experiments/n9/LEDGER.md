@@ -62,3 +62,16 @@ full run would cost > $55: the full run is cut to 1 pass or reconsidered before 
 
 **Estimated cost:** box a ~4.5 h (~$8), box b ~3 h (~$5), games ~$1.5: about $15. That leaves about $34,
 enough for a 1-pass full run (~$20) plus its games, not 2 passes.
+
+**Addendum (07:20 UTC, pilot running, no result seen yet).** Two practical limits on the refinement
+rule:
+- **Data.** Line data exists only for shards 000–009 (20M positions). A full refine run would need lines
+  for the other 234M positions: a re-run of `prep.py` over the Lichess dump. Its cost is not in the
+  budget estimate.
+- **Price.** At the measured 2,600 positions/s (0.35× the reference arm's 7,400), one pass is ~27 h,
+  ~$46. That is more than the ~$34 left after the pilot.
+
+So even if refinement clears +40, the full run uses the best non-refine arm and refinement is reported
+as a result for a later run. The other rules stand.
+
+**Measured speed:** `n9_w256` 7,400 positions/s on the L40S, so one full pass (254M) ≈ 9.5 h ≈ $16.
