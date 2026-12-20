@@ -135,8 +135,9 @@ late gain came in the learning-rate decay (last 25%).
 
 **Head-to-head vs DeepMind 9M** (300 games, v2 openings, both colours):
 - one pass vs one pass: +34 =204 −62, **−33 Elo (95% CI −55 to −10)**. DeepMind's model is still
-  slightly stronger move for move. It was trained on ~10B positions with Stockfish action values for
-  every legal move; ours saw 381M positions.
+  slightly stronger move for move. It was trained on ChessBench: ~530M positions with a Stockfish value
+  for every legal move (~15B action values). Ours saw 381M positions with one Stockfish move
+  distribution and value each, mixed 0.8 with T4's distribution.
 - our top-5 lookahead (6 forward passes per move) vs their one pass: +81 =188 −31, **+58 (+35 to +83)**.
   Not equal compute; reported so the lookahead's value is on record against a fixed opponent.
 
