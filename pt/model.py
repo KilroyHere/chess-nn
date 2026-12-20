@@ -55,6 +55,9 @@ class Config:
     prelude: int = 0
     core: int = 0
     iters: int = 1
+    # Value head as win/draw/loss logits (3) instead of one win-probability logit. The forward pass still
+    # returns the expected-score logit, logit(W + D/2), so play and search code need no change.
+    wdl: bool = False
 
 
 _r, _c = torch.arange(64) // 8, torch.arange(64) % 8
@@ -196,7 +199,7 @@ class Pawn(nn.Module):
         self.pk = nn.Linear(d, cfg.policy_dim)
         self.v1 = nn.Linear(d, cfg.value_dim)
         self.v2 = nn.Linear(64 * cfg.value_dim, 64)
-        self.v3 = nn.Linear(64, 1)
+        self.v3 = nn.Linear(64, 3 if cfg.wdl else 1)
         if cfg.q_head:
             self.aq = nn.Linear(d, cfg.policy_dim)
             self.ak = nn.Linear(d, cfg.policy_dim)
@@ -297,8 +300,9 @@ class Pawn(nn.Module):
                 allow[r, 64 + p * c.line_len : r + 1] = True
         return torch.zeros(T, T).masked_fill(~allow, float("-inf"))
 
-    def forward(self, boards, aux, with_q: bool = False, lines=None, iters=None, bptt=0):
+    def forward(self, boards, aux, with_q: bool = False, lines=None, iters=None, bptt=0, with_wdl: bool = False):
         """boards: (B,64) long, aux: (B,2) long -> policy logits (B,4096) fp32, value logit (B,) fp32
+        [, win/draw/loss logits (B,3) fp32 when with_wdl (cfg.wdl models only)]
         [, per-move win-probability logits (B,4096) fp32 when with_q] [, line logits when lines is given].
         iters: core repeats (recurrent models; default cfg.iters). bptt: see run_blocks."""
         x = self.piece(boards) + self.square
@@ -332,7 +336,13 @@ class Pawn(nn.Module):
             pol = self.pq(x) @ self.pk(x).transpose(1, 2) * self.cfg.policy_dim**-0.5
             B = x.shape[0]
             v = F.gelu(self.v2(F.gelu(self.v1(x)).reshape(B, -1)))
-            out = (pol.reshape(B, -1), self.v3(v).squeeze(-1))
+            vo = self.v3(v)
+            if c.wdl:  # expected-score logit: log(W + D/2) - log(L + D/2)
+                half = vo[:, 1] - math.log(2.0)
+                val = torch.logaddexp(vo[:, 0], half) - torch.logaddexp(vo[:, 2], half)
+                out = (pol.reshape(B, -1), val) + ((vo,) if with_wdl else ())
+            else:
+                out = (pol.reshape(B, -1), vo.squeeze(-1))
             if with_q:
                 qa = self.aq(x) @ self.ak(x).transpose(1, 2) * self.cfg.policy_dim**-0.5
                 out = out + (qa.reshape(B, -1),)

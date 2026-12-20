@@ -118,16 +118,48 @@ def line_loss(lg, lines, mode, L, P):
     return (per_step * w).sum(), acc0
 
 
+# Stockfish's win-rate model (src/uci.cpp, win_rate_params; github.com/official-stockfish/WDL_model): with
+# material m = P + 3N + 3B + 5R + 9Q clamped to [17, 78] and scaled by 1/58, a(m), b(m) are these cubics,
+# an eval reported as `cp` is the internal value v = cp * a / 100, W = sigmoid((v - a) / b) and
+# L = sigmoid((-v - a) / b).
+WDL_AS = (-142.72052667, 372.35176398, -340.71073572, 415.23490212)
+WDL_BS = (5.93832785, 15.61267078, -30.57816876, 69.63866711)
+MATERIAL = torch.tensor([0, 1, 3, 3, 5, 9, 0, 1, 3, 3, 5, 9, 0], dtype=torch.float32)  # by piece code (pawn.board)
+
+
+def wdl_target(value, boards):
+    """(B,) side-to-move win probability on Lichess's curve (prep.py), (B,64) piece codes -> (B,3) W/D/L.
+
+    The expected score W + D/2 stays exactly the stored value, so the head's scale (and search tuned on it)
+    is unchanged. Only the draw share comes from Stockfish's model, capped where the value leaves no room:
+    D = min(D_sf, 2 min(value, 1 - value)), W = value - D/2, L = 1 - value - D/2. Stockfish's own W and L
+    are calibrated to engine self-play at long time controls, far steeper than Lichess's curve."""
+    wp = value.float().clamp(1e-4, 1 - 1e-4)
+    cp = torch.log(wp / (1 - wp)) / 0.00368208  # inverse of pawn.board.cp_to_wp
+    m = MATERIAL.to(boards.device)[boards].sum(-1).clamp(17, 78) / 58.0
+    a = ((WDL_AS[0] * m + WDL_AS[1]) * m + WDL_AS[2]) * m + WDL_AS[3]
+    b = ((WDL_BS[0] * m + WDL_BS[1]) * m + WDL_BS[2]) * m + WDL_BS[3]
+    v = cp * a / 100
+    d = (1 - torch.sigmoid((v - a) / b) - torch.sigmoid((-v - a) / b)).clamp_min(0)
+    d = torch.minimum(d, 2 * torch.minimum(wp, 1 - wp))
+    return torch.stack([wp - d / 2, d, 1 - wp - d / 2], -1)
+
+
 def losses(model, boards, aux, moves, valid, probs, q, value, lines=None, mask=True, q_weight=0.0, line_weight=0.0,
-           iters=None, bptt=0):
+           iters=None, bptt=0, report=False):
     """Policy: soft cross-entropy against `probs` over the stored legal moves. mask=True normalises over
     legal moves only (validation always does: play masks illegal moves); False over all 4096 slots.
-    iters, bptt: recurrent models (see Pawn.run_blocks)."""
+    iters, bptt: recurrent models (see Pawn.run_blocks). WDL models train the value head with cross-entropy
+    against wdl_target; report=True (validation) returns the expected score's binary cross-entropy instead,
+    the same metric scalar-value models report."""
     cfg = model.cfg
     use_lines = cfg.line_mode != "none" and lines is not None
     kw = {"iters": iters, "bptt": bptt} if cfg.core else {}
+    if cfg.wdl:
+        kw["with_wdl"] = True
     out = model(boards, aux, with_q=q_weight > 0, lines=lines if use_lines else None, **kw)
     pol, v = out[0], out[1]
+    qi = 3 if cfg.wdl else 2  # index of the action-value logits
     g = torch.gather(pol, 1, moves).masked_fill(~valid, -1e9)
     lse = torch.logsumexp(g if mask else pol, dim=-1, keepdim=True)
     # Action-value-only rows (ChessBench train pairs) carry no policy target (probs all 0) and value NaN.
@@ -135,12 +167,16 @@ def losses(model, boards, aux, moves, valid, probs, q, value, lines=None, mask=T
     np_ = has_p.sum().clamp_min(1)
     pl = (-(probs * (g - lse)).masked_fill(~valid, 0).sum(-1) * has_p).sum() / np_
     has_v = ~torch.isnan(value)
-    vl = (F.binary_cross_entropy_with_logits(v, value.nan_to_num(0.5), reduction="none") * has_v).sum() / has_v.sum().clamp_min(1)
+    if cfg.wdl and not report:
+        t = wdl_target(value.nan_to_num(0.5), boards)
+        vl = (-(t * F.log_softmax(out[2].float(), -1)).sum(-1) * has_v).sum() / has_v.sum().clamp_min(1)
+    else:
+        vl = (F.binary_cross_entropy_with_logits(v, value.nan_to_num(0.5), reduction="none") * has_v).sum() / has_v.sum().clamp_min(1)
     acc = ((g.argmax(-1) == probs.argmax(-1)).float() * has_p).sum() / np_
     ql = torch.zeros((), device=pol.device)
     if q_weight > 0:
         known = valid & ~torch.isnan(q)
-        qg = torch.gather(out[2], 1, moves)
+        qg = torch.gather(out[qi], 1, moves)
         ql = F.binary_cross_entropy_with_logits(qg[known], q[known])
     ll = la = torch.zeros((), device=pol.device)
     if use_lines:
@@ -217,6 +253,7 @@ def main():
     ap.add_argument("--muon-lr", type=float, default=0.02)
     ap.add_argument("--adam-lr", type=float, default=3e-3)
     ap.add_argument("--value-weight", type=float, default=0.5)
+    ap.add_argument("--wdl", action="store_true", help="win/draw/loss value head trained on Stockfish's win-rate model")
     ap.add_argument("--init", help="weights to start from (path without .safetensors)")
     ap.add_argument("--pad-heads", action="store_true", help="pad head dim to a multiple of 8 (speed only)")
     ap.add_argument("--q-weight", type=float, default=0.0, help=">0 adds the action-value head and its loss")
@@ -281,7 +318,7 @@ def main():
         line_mode=args.line_mode, line_len=args.line_len if args.line_mode != "none" else 0,
         line_pvs=args.line_pvs if args.line_mode in ("ar", "refine") else 1,
         rel_graph=args.rel_graph, rel_mask=args.rel_mask, rel_mask_layers=args.rel_mask_layers,
-        prelude=args.prelude, core=args.core, iters=args.iters,
+        prelude=args.prelude, core=args.core, iters=args.iters, wdl=args.wdl,
     )
     lo, _, hi = (args.iters_train or str(args.iters)).partition("-")
     iters_lo, iters_hi = int(lo), int(hi or lo)
@@ -375,7 +412,7 @@ def main():
             tot, n = np.zeros(6), 0
             for i in range(0, n_val, 2048):
                 idx = torch.arange(i, min(i + 2048, n_val), device=dev)
-                r = losses(model, *batch(d, idx), q_weight=args.q_weight, line_weight=1.0)
+                r = losses(model, *batch(d, idx), q_weight=args.q_weight, line_weight=1.0, report=True)
                 tot += np.array([float(x) for x in r]) * len(idx)
                 n += len(idx)
             res[name] = dict(zip(("pol", "value", "acc", "q", "line", "line_acc"), (tot / n).tolist()))
