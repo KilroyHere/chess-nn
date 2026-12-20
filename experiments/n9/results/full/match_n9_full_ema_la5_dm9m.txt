@@ -1,0 +1,2 @@
+A data/models/n9_full_ema@la5: 8,661,747 params; B dm9m: 8,954,240 params; 300 games
+A +81 =188 -31  score 0.583  Elo A-B +58 (95% CI +35 to +83)

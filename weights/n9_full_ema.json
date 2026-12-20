@@ -1,0 +1,1 @@
+{"dim": 256, "layers": 13, "heads": 8, "mlp_mult": 2.0, "gab": false, "gab_pool": 4, "gab_hidden": 32, "gab_templates": 16, "policy_dim": 32, "value_dim": 8, "rel_bias": true, "q_head": false, "line_mode": "none", "line_len": 0, "line_pvs": 1, "rel_graph": "keys", "rel_mask": "", "rel_mask_layers": 4, "prelude": 0, "core": 0, "iters": 1, "wdl": true}

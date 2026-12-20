@@ -1,0 +1,4 @@
+vs SF 1900: +233 =51 -16  score 0.862  perf 2218  draws {'stalemate': 4, 'threefold_repetition': 42, 'insufficient_material': 5}
+vs SF 2200: +184 =88 -28  score 0.760  perf 2400  draws {'threefold_repetition': 75, 'insufficient_material': 10, 'fifty_moves': 1, 'stalemate': 2}
+vs SF 2500: +115 =128 -57  score 0.597  perf 2568  draws {'threefold_repetition': 115, 'insufficient_material': 10, 'fifty_moves': 1, 'stalemate': 2}
+estimated Elo (Stockfish UCI_Elo scale): 2459 (95% CI 2430-2488)

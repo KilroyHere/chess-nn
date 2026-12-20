@@ -117,3 +117,42 @@ together).
 **Evaluation planned:** v2 one-pass games; final-eval template (top-5 lookahead, matches vs DeepMind
 9M); MCTS 128 simulations if the budget allows. Reference points on v2: DeepMind 9M 2474, T4 (4M) 2422,
 our 1M `l1long_d14_ema` 2347.
+
+## Full-run results (2026-12-20)
+
+`n9_full_ema`: 8,661,747 parameters, 381M positions (1.5 passes), 12.9 h on one spot L40S at 8,950
+positions/s. Weights in `weights/n9_full_ema.*`; logs in `results/full/`.
+
+| Measure | `n9_full_ema` | Pilot arm `n9_nogab` (20M) | 1M `l1long_d14_ema` | DeepMind 9M |
+|---|---|---|---|---|
+| Lichess val policy loss | 1.329 | 1.370 | — | — |
+| Puzzles (10,000) | 85.5% | 81.7% | — | — |
+| v2 Elo, one pass | **2459 (2430–2488)** | 2367 | 2347 | 2474 |
+| v2 Elo, top-5 lookahead | **2574 (2541–2607)** | — | 2454 | — |
+
+Puzzle accuracy over training: 83.8% at 102M positions, 84.8% at 205M, 85.5% at the end (381M). Most of the
+late gain came in the learning-rate decay (last 25%).
+
+**Head-to-head vs DeepMind 9M** (300 games, v2 openings, both colours):
+- one pass vs one pass: +34 =204 −62, **−33 Elo (95% CI −55 to −10)**. DeepMind's model is still
+  slightly stronger move for move. It was trained on ~10B positions with Stockfish action values for
+  every legal move; ours saw 381M positions.
+- our top-5 lookahead (6 forward passes per move) vs their one pass: +81 =188 −31, **+58 (+35 to +83)**.
+  Not equal compute; reported so the lookahead's value is on record against a fixed opponent.
+
+On the Stockfish scale the two one-pass numbers (2459 vs 2474) are inside each other's intervals; the
+head-to-head is the sharper test and says DeepMind is ahead by about 30.
+
+**What the 9M recipe bought over the 1M one:** +112 one-pass Elo (2347 → 2459) and +120 with lookahead,
+for 8.8× the parameters and ~70% less training data (381M vs 1.27B positions). Also +37 over the 4M
+teacher T4 (2422) it distilled from.
+
+**Cost:** $23.83 (training $23.35, eval box $0.47). Overall $135.37 of $150, $14.63 left before MCTS.
+
+**MCTS (128 simulations):** running at the time of writing; result to be added below. A 12 h cap was
+needed: the games launcher's default 3 h cap fits the 1M model (2.6 h) but not this one (measured
+2.5× slower per search on CPU), so `tools/v2_games.sh` now takes `HOURS`.
+
+**Next, if continued:** line refinement was the pilot's largest gain (+49 at 20M) and was left out only
+for data and budget. A refine run needs move-line labels for all 126 shards (a `prep.py` re-run) and
+~3× the training time.
