@@ -17,6 +17,11 @@ Interventions (all optional, combinable):
   no_pos       set of 0-based layers without the 15x15 position table (or True for all)
   no_rel       set of 0-based layers without the relation input (or True for all)
   attn_patch   {(layer, head): tensor (B,64,64)}  replaces attention probabilities (after softmax)
+  mlp_patch    {layer: tensor (D,) or (B,64,D) or "zero" or fn(out) -> out}  replaces / edits an MLP's output
+               (what it adds to the residual). keep "mlp_out" stores the outputs.
+  attn_out_patch  same for a layer's whole attention output (after proj). keep "attn_out" stores them.
+  track_grad   make the embedding a grad-tracking leaf and keep .grad on every head output (out.heads[l]),
+               attention output and MLP output after backward (attribution patching). Implies keeping them.
   rel_boards   (B,64) boards to compute the relation input from instead of `boards` (e.g. the clean board of a
                minimal pair, to tell what arrives through the told relations from what the residual carries)
 Layers are 0-based in code; write-ups say "L1".."L13" for 0..12.
@@ -45,6 +50,8 @@ class Out:
     parts: dict = field(default_factory=dict)  # layer -> {"content","pos","rel"} (B,H,64,64) attention logits
     heads: dict = field(default_factory=dict)  # layer -> (B, H, 64, H_D) head outputs before proj
     mlp: dict = field(default_factory=dict)  # layer -> (B, 64, hidden) MLP activations silu(g)*u
+    mlp_out: dict = field(default_factory=dict)  # layer -> (B, 64, D) what the MLP adds to the residual
+    attn_out: dict = field(default_factory=dict)  # layer -> (B, 64, D) what the attention adds (after proj)
 
 
 class Hooked:
@@ -61,16 +68,27 @@ class Hooked:
         self.name = path
 
     # ------------------------------------------------------------------ forward
-    def run(self, boards, aux, keep=(), head_patch=None, resid_patch=None, no_pos=None, no_rel=None, attn_patch=None, rel_boards=None):
+    def run(self, boards, aux, keep=(), head_patch=None, resid_patch=None, no_pos=None, no_rel=None, attn_patch=None, rel_boards=None, mlp_patch=None, attn_out_patch=None, track_grad=False):
         m, H, HD, D = self.m, self.H, self.HD, self.D
         B = boards.shape[0]
         head_patch, resid_patch, attn_patch = head_patch or {}, resid_patch or {}, attn_patch or {}
+        mlp_patch, attn_out_patch = mlp_patch or {}, attn_out_patch or {}
+
+        def _apply(t, out_):
+            if callable(t):
+                return t(out_)
+            if isinstance(t, str):
+                return torch.zeros_like(out_)
+            return t.expand_as(out_)
         allL = set(range(self.L))
         no_pos = allL if no_pos is True else (no_pos or set())
         no_rel = allL if no_rel is True else (no_rel or set())
         o = Out(None, None)
         x = m.piece(boards) + m.square
         x = x + (m.castle(aux[:, 0]) + m.ep(aux[:, 1]))[:, None]
+        if track_grad:
+            x = x.detach().requires_grad_(True)
+            keep = tuple(keep) + ("heads", "attn_out", "mlp_out")
         rel = relations(boards if rel_boards is None else rel_boards, self.geom).float() if self.geom is not None else None
         if "emb" in resid_patch:
             x = resid_patch["emb"](x)
@@ -108,9 +126,18 @@ class Hooked:
                 a = a.clone()
                 for h, t in hp:
                     a[:, h] = 0.0 if isinstance(t, str) else t
+            if track_grad:
+                a.retain_grad()
             if "heads" in keep:
                 o.heads[li] = a
-            x = x + b.proj(a.transpose(1, 2).reshape(B, 64, D))
+            ao = b.proj(a.transpose(1, 2).reshape(B, 64, D))
+            if li in attn_out_patch:
+                ao = _apply(attn_out_patch[li], ao)
+            if track_grad:
+                ao.retain_grad()
+            if "attn_out" in keep:
+                o.attn_out[li] = ao
+            x = x + ao
             if (li, "mid") in resid_patch:
                 x = resid_patch[(li, "mid")](x)
             if "resid" in keep:
@@ -119,7 +146,14 @@ class Hooked:
             hmid = F.silu(g) * u
             if "mlp" in keep:
                 o.mlp[li] = hmid
-            x = x + b.down(hmid)
+            mo = b.down(hmid)
+            if li in mlp_patch:
+                mo = _apply(mlp_patch[li], mo)
+            if track_grad:
+                mo.retain_grad()
+            if "mlp_out" in keep:
+                o.mlp_out[li] = mo
+            x = x + mo
             if (li, "post") in resid_patch:
                 x = resid_patch[(li, "post")](x)
             if "resid" in keep:

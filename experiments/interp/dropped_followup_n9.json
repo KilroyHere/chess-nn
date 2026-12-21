@@ -1,0 +1,87 @@
+{
+ "model": "weights/n9_full_ema",
+ "dropped failures": 578,
+ "successes": 1500,
+ "right move R is sacrifice-like (hangs)": {
+  "dropped failures": 0.3356401384083045,
+  "successes": 0.20333333333333334
+ },
+ "played move W is sacrifice-like (hangs), dropped failures": 0.17301038062283736,
+ "R is a capture": {
+  "dropped failures": 0.38235294117647056,
+  "successes": 0.4026666666666667
+ },
+ "R gives check": {
+  "dropped failures": 0.4602076124567474,
+  "successes": 0.666
+ },
+ "W is a capture (dropped failures)": 0.30103806228373703,
+ "theme sacrifice": {
+  "dropped failures": 0.18339100346020762,
+  "successes": 0.06466666666666666
+ },
+ "theme quietMove": {
+  "dropped failures": 0.08823529411764706,
+  "successes": 0.038
+ },
+ "theme defensiveMove": {
+  "dropped failures": 0.12110726643598616,
+  "successes": 0.06266666666666666
+ },
+ "theme mateIn1": {
+  "dropped failures": 0.0,
+  "successes": 0.21533333333333332
+ },
+ "theme mateIn2": {
+  "dropped failures": 0.03806228373702422,
+  "successes": 0.122
+ },
+ "theme fork": {
+  "dropped failures": 0.07958477508650519,
+  "successes": 0.116
+ },
+ "last-MLP ablation by category": {
+  "R hangs": {
+   "n failures": 194,
+   "failures fixed by removing the last MLP": 0.4948453608247423,
+   "n successes": 305,
+   "successes broken": 0.02622950819672131
+  },
+  "R does not hang": {
+   "n failures": 384,
+   "failures fixed by removing the last MLP": 0.3229166666666667,
+   "n successes": 1195,
+   "successes broken": 0.035146443514644354
+  },
+  "R is a capture": {
+   "n failures": 221,
+   "failures fixed by removing the last MLP": 0.45248868778280543,
+   "n successes": 604,
+   "successes broken": 0.02152317880794702
+  },
+  "R is quiet (no capture, no check)": {
+   "n failures": 180,
+   "failures fixed by removing the last MLP": 0.31666666666666665,
+   "n successes": 257,
+   "successes broken": 0.07003891050583658
+  },
+  "R gives check": {
+   "n failures": 266,
+   "failures fixed by removing the last MLP": 0.40601503759398494,
+   "n successes": 999,
+   "successes broken": 0.022022022022022022
+  },
+  "theme sacrifice": {
+   "n failures": 106,
+   "failures fixed by removing the last MLP": 0.46226415094339623,
+   "n successes": 97,
+   "successes broken": 0.041237113402061855
+  },
+  "all": {
+   "n failures": 578,
+   "failures fixed by removing the last MLP": 0.3806228373702422,
+   "n successes": 1500,
+   "successes broken": 0.03333333333333333
+  }
+ }
+}

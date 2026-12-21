@@ -1,0 +1,393 @@
+{
+ "model": "weights/n9_full_ema",
+ "counts": {
+  "dropped": 578,
+  "never top": 349,
+  "successes": 1500
+ },
+ "drop layer (last layer with R on top, 1-based)": {
+  "1": 26,
+  "2": 24,
+  "3": 18,
+  "4": 22,
+  "5": 9,
+  "6": 22,
+  "7": 37,
+  "8": 54,
+  "9": 60,
+  "10": 47,
+  "11": 99,
+  "12": 160
+ },
+ "peak layer median": 10.0,
+ "top components on dev dropped failures (mean d, + = removing it favours the solution)": [
+  {
+   "component": "L13 MLP",
+   "dropped": 0.26738032698631287,
+   "never top": 0.2954753041267395,
+   "successes (+ = removing it would hurt the right move)": -0.008310012519359589,
+   "share of dropped positions with d > 0": 0.6816608905792236
+  },
+  {
+   "component": "L12 MLP",
+   "dropped": 0.16756820678710938,
+   "never top": 0.1347934603691101,
+   "successes (+ = removing it would hurt the right move)": -0.54128497838974,
+   "share of dropped positions with d > 0": 0.7058823704719543
+  },
+  {
+   "component": "L6.8",
+   "dropped": 0.15636467933654785,
+   "never top": 0.1753082126379013,
+   "successes (+ = removing it would hurt the right move)": 0.016745829954743385,
+   "share of dropped positions with d > 0": 0.6747404932975769
+  },
+  {
+   "component": "L6 MLP",
+   "dropped": 0.10833471268415451,
+   "never top": 0.0544913075864315,
+   "successes (+ = removing it would hurt the right move)": -0.11691302061080933,
+   "share of dropped positions with d > 0": 0.6055363416671753
+  },
+  {
+   "component": "L1.2",
+   "dropped": 0.09278535842895508,
+   "never top": 0.12285415083169937,
+   "successes (+ = removing it would hurt the right move)": -0.031155068427324295,
+   "share of dropped positions with d > 0": 0.5536332130432129
+  },
+  {
+   "component": "L11 MLP",
+   "dropped": 0.08945383131504059,
+   "never top": 0.1295725554227829,
+   "successes (+ = removing it would hurt the right move)": -0.3107717037200928,
+   "share of dropped positions with d > 0": 0.5847750902175903
+  },
+  {
+   "component": "L8 MLP",
+   "dropped": 0.07881398499011993,
+   "never top": 0.02836236171424389,
+   "successes (+ = removing it would hurt the right move)": -0.16633877158164978,
+   "share of dropped positions with d > 0": 0.5605536103248596
+  },
+  {
+   "component": "L4.6",
+   "dropped": 0.07763807475566864,
+   "never top": 0.11314909160137177,
+   "successes (+ = removing it would hurt the right move)": -0.06059703975915909,
+   "share of dropped positions with d > 0": 0.6089965105056763
+  },
+  {
+   "component": "L9 MLP",
+   "dropped": 0.07509633898735046,
+   "never top": 0.11113901436328888,
+   "successes (+ = removing it would hurt the right move)": -0.31762444972991943,
+   "share of dropped positions with d > 0": 0.5501729846000671
+  },
+  {
+   "component": "L9.6",
+   "dropped": 0.07391653954982758,
+   "never top": -0.014211377128958702,
+   "successes (+ = removing it would hurt the right move)": -0.030252818018198013,
+   "share of dropped positions with d > 0": 0.5570934414863586
+  },
+  {
+   "component": "L10 MLP",
+   "dropped": 0.06629940867424011,
+   "never top": 0.03260457515716553,
+   "successes (+ = removing it would hurt the right move)": -0.23357069492340088,
+   "share of dropped positions with d > 0": 0.5847750902175903
+  },
+  {
+   "component": "L8.5",
+   "dropped": 0.05774521082639694,
+   "never top": 0.024595068767666817,
+   "successes (+ = removing it would hurt the right move)": 0.05273817479610443,
+   "share of dropped positions with d > 0": 0.5813148617744446
+  },
+  {
+   "component": "L5.5",
+   "dropped": 0.056859489530324936,
+   "never top": 0.04055020213127136,
+   "successes (+ = removing it would hurt the right move)": 0.01785455271601677,
+   "share of dropped positions with d > 0": 0.5916954874992371
+  },
+  {
+   "component": "L7.7",
+   "dropped": 0.054258015006780624,
+   "never top": 0.0716700628399849,
+   "successes (+ = removing it would hurt the right move)": -0.0007718004635535181,
+   "share of dropped positions with d > 0": 0.5709342360496521
+  },
+  {
+   "component": "L10.1",
+   "dropped": 0.054041821509599686,
+   "never top": 0.08947328478097916,
+   "successes (+ = removing it would hurt the right move)": -0.10069978982210159,
+   "share of dropped positions with d > 0": 0.6020761132240295
+  }
+ ],
+ "most protective components on dev dropped failures (most negative d)": [
+  {
+   "component": "L1.6",
+   "dropped": -0.21502332389354706
+  },
+  {
+   "component": "L12.7",
+   "dropped": -0.13046543300151825
+  },
+  {
+   "component": "L6.7",
+   "dropped": -0.08875224739313126
+  },
+  {
+   "component": "L10.4",
+   "dropped": -0.0840204730629921
+  },
+  {
+   "component": "L2.3",
+   "dropped": -0.08324460685253143
+  },
+  {
+   "component": "L7.8",
+   "dropped": -0.0553230345249176
+  },
+  {
+   "component": "L5.7",
+   "dropped": -0.051329106092453
+  },
+  {
+   "component": "L3.8",
+   "dropped": -0.050284624099731445
+  }
+ ],
+ "attribution by layer (sum over that layer's heads | its MLP), dev dropped failures": [
+  {
+   "layer": 1,
+   "heads": -0.13442431390285492,
+   "mlp": 0.05083463340997696
+  },
+  {
+   "layer": 2,
+   "heads": -0.18028779327869415,
+   "mlp": -0.04432639852166176
+  },
+  {
+   "layer": 3,
+   "heads": -0.10110771656036377,
+   "mlp": -0.02067316509783268
+  },
+  {
+   "layer": 4,
+   "heads": 0.04348883032798767,
+   "mlp": 0.015359857119619846
+  },
+  {
+   "layer": 5,
+   "heads": -0.045505091547966,
+   "mlp": -0.007380676921457052
+  },
+  {
+   "layer": 6,
+   "heads": -0.01664033532142639,
+   "mlp": 0.10833471268415451
+  },
+  {
+   "layer": 7,
+   "heads": 0.04104609787464142,
+   "mlp": 0.03078499622642994
+  },
+  {
+   "layer": 8,
+   "heads": 0.09303596615791321,
+   "mlp": 0.07881398499011993
+  },
+  {
+   "layer": 9,
+   "heads": 0.016140971332788467,
+   "mlp": 0.07509633898735046
+  },
+  {
+   "layer": 10,
+   "heads": -0.019588228315114975,
+   "mlp": 0.06629940867424011
+  },
+  {
+   "layer": 11,
+   "heads": -0.11054272204637527,
+   "mlp": 0.08945383131504059
+  },
+  {
+   "layer": 12,
+   "heads": -0.06942685693502426,
+   "mlp": 0.16756820678710938
+  },
+  {
+   "layer": 13,
+   "heads": 0.09627722203731537,
+   "mlp": 0.26738032698631287
+  }
+ ],
+ "top components by square": {
+  "L13 MLP": {
+   "R to-square": -0.5532211661338806,
+   "W to-square": 0.6669720411300659,
+   "R from-square": 0.06026281788945198,
+   "W from-square": 0.09336668252944946,
+   "other squares": 0.0
+  },
+  "L12 MLP": {
+   "R to-square": 0.03083932213485241,
+   "W to-square": 0.034900687634944916,
+   "R from-square": 0.03405371680855751,
+   "W from-square": 0.018896684050559998,
+   "other squares": 0.048877790570259094
+  },
+  "L6.8": {
+   "R to-square": 0.03522145375609398,
+   "W to-square": -0.0064517115242779255,
+   "R from-square": 0.0034679437521845102,
+   "W from-square": 0.011238159611821175,
+   "other squares": 0.11288882791996002
+  },
+  "L6 MLP": {
+   "R to-square": -0.046754684299230576,
+   "W to-square": 0.037696536630392075,
+   "R from-square": 0.019512487575411797,
+   "W from-square": 0.011210945434868336,
+   "other squares": 0.0866694226861
+  },
+  "L1.2": {
+   "R to-square": -0.017694037407636642,
+   "W to-square": 0.001561590819619596,
+   "R from-square": -0.00020852261513937265,
+   "W from-square": 0.01819555088877678,
+   "other squares": 0.09093077480792999
+  }
+ },
+ "verification (exact mean ablation, chosen on dev, scored on test)": [
+  {
+   "ablated": [],
+   "test dropped failures now right": 0.0,
+   "test never-top failures now right": 0.0,
+   "test successes still right": 1.0,
+   "validation agreement with Stockfish": 0.5649999976158142
+  },
+  {
+   "ablated": [
+    "L13 MLP"
+   ],
+   "test dropped failures now right": 0.3875432525951557,
+   "test never-top failures now right": 0.14444444444444443,
+   "test successes still right": 0.964769647696477,
+   "validation agreement with Stockfish": 0.5019999742507935
+  },
+  {
+   "ablated": [
+    "L13 MLP",
+    "L12 MLP",
+    "L6.8"
+   ],
+   "test dropped failures now right": 0.4602076124567474,
+   "test never-top failures now right": 0.14444444444444443,
+   "test successes still right": 0.9336043360433605,
+   "validation agreement with Stockfish": 0.42399999499320984
+  },
+  {
+   "ablated": [
+    "L13 MLP",
+    "L12 MLP",
+    "L6.8",
+    "L6 MLP",
+    "L1.2"
+   ],
+   "test dropped failures now right": 0.43252595155709345,
+   "test never-top failures now right": 0.16111111111111112,
+   "test successes still right": 0.8712737127371274,
+   "validation agreement with Stockfish": 0.3630000054836273
+  },
+  {
+   "ablated": [
+    "L13 MLP",
+    "L12 MLP",
+    "L6.8",
+    "L6 MLP",
+    "L1.2",
+    "L11 MLP",
+    "L8 MLP",
+    "L4.6",
+    "L9 MLP",
+    "L9.6"
+   ],
+   "test dropped failures now right": 0.356401384083045,
+   "test never-top failures now right": 0.1388888888888889,
+   "test successes still right": 0.6490514905149052,
+   "validation agreement with Stockfish": 0.24500000476837158
+  }
+ ],
+ "random control: 5 random components outside layer 1": [
+  {
+   "ablated": [
+    "L10.3",
+    "L8.7",
+    "L5.5",
+    "L6.2",
+    "L13.1"
+   ],
+   "test dropped failures now right": 0.18339100346020762,
+   "test successes still right": 0.9552845528455285
+  },
+  {
+   "ablated": [
+    "L12.5",
+    "L8.6",
+    "L10.5",
+    "L2 MLP",
+    "L10.2"
+   ],
+   "test dropped failures now right": 0.15570934256055363,
+   "test successes still right": 0.9214092140921409
+  },
+  {
+   "ablated": [
+    "L11.1",
+    "L12.8",
+    "L5.6",
+    "L4 MLP",
+    "L9.3"
+   ],
+   "test dropped failures now right": 0.2422145328719723,
+   "test successes still right": 0.964769647696477
+  },
+  {
+   "ablated": [
+    "L11.6",
+    "L12.1",
+    "L4.3",
+    "L13.3",
+    "L2.4"
+   ],
+   "test dropped failures now right": 0.20761245674740483,
+   "test successes still right": 0.959349593495935
+  },
+  {
+   "ablated": [
+    "L5.8",
+    "L8.3",
+    "L7.6",
+    "L7.4",
+    "L3.1"
+   ],
+   "test dropped failures now right": 0.17647058823529413,
+   "test successes still right": 0.9728997289972899
+  }
+ ],
+ "test group sizes": {
+  "dropped dev": 289,
+  "dropped test": 289,
+  "never top dev": 169,
+  "never top test": 180,
+  "successes dev": 760,
+  "successes test": 738
+ }
+}
