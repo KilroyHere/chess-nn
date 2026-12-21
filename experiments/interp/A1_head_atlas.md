@@ -41,10 +41,12 @@ Baseline agreement with Stockfish's best move on these positions: 56.5%.
    They add **nothing** for the from-square (board-only 0.96 = best head) and material (piece counts give R² 1.00).
 7. **Direct logit attribution is near zero for all but the last layers**, as expected from a residual stream
    that grows ~20× from layer 1 to 13: what a head writes early reaches the output only through later
-   layers. In the last layer every head lowers the chosen move's logit relative to the average legal move
-   (largest L13.4 −0.63, L13.7 −0.55, L13.5 −0.49 logits). This first-order attribution through the final
-   norm includes the norm's rescaling, so it may reflect "flattening" rather than a move-specific push;
-   A7 checks it exactly.
+   layers. In the last layer the first-order attribution comes out negative for every head (L13.4 −0.63,
+   L13.7 −0.55, L13.5 −0.49 logits on the chosen move relative to the average legal move). **This is an
+   artefact of linearising through the final norm.** Measured exactly in A7 (real output vs mean), every
+   last-layer head *raises* the chosen move relative to the average legal move (L13.4 +0.99, L13.5 +0.52,
+   L13.8 +0.28) and lowers the policy's entropy. Treat the "DLA" columns of `atlas_n9.md` as unreliable for
+   the last layer.
 
 ## Method (per head)
 

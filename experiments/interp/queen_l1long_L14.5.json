@@ -1,0 +1,160 @@
+{
+ "model": "weights/l1long_d14_ema",
+ "head": "L14.5",
+ "attention": {
+  "positions with one own queen": 1346,
+  "uniform": 0.015625,
+  "all": 0.13525013625621796,
+  "queen on d1": 0.08331389725208282,
+  "queen off d1": 0.18939311802387238,
+  "queen attacked by the opponent": 0.49154889583587646,
+  "queen not attacked": 0.10322653502225876,
+  "by query piece": {
+   "query: own P": 0.11648079752922058,
+   "query: own N": 0.14344234764575958,
+   "query: own B": 0.15545134246349335,
+   "query: own R": 0.18023869395256042,
+   "query: own Q": 1.7471985813699575e-07,
+   "query: own K": 0.1688438057899475
+  },
+  "no own queen": {
+   "positions": 653,
+   "entropy": 3.0140151977539062,
+   "share by key kind (P..K own, p..k opponent)": {
+    "empty": 0.3597860634326935,
+    "P": 0.1605057269334793,
+    "N": 0.07708791643381119,
+    "B": 0.08940538018941879,
+    "R": 0.1580798178911209,
+    "Q": 0.0,
+    "K": 0.08980396389961243,
+    "p": 0.02483506128191948,
+    "n": 0.0037613881286233664,
+    "b": 0.005149595905095339,
+    "r": 0.010201998986303806,
+    "q": 0.001448922441340983,
+    "k": 0.01993413269519806
+   }
+  },
+  "entropy with a queen": 3.0901989936828613
+ },
+ "logit_parts": {
+  "content": {
+   "to queen square": 1.982069969177246,
+   "mean over squares": -0.8452802300453186,
+   "difference": 2.82735013961792
+  },
+  "pos": {
+   "to queen square": -0.29689937829971313,
+   "mean over squares": 1.0434982776641846,
+   "difference": -1.340397596359253
+  },
+  "rel": {
+   "to queen square": 0.12154179066419601,
+   "mean over squares": 0.07400805503129959,
+   "difference": 0.04753373563289642
+  }
+ },
+ "key_substitutes": {
+  "real (check: recomputed)": 0.13525013625621796,
+  "bare embedding (piece + square)": 0.4402967393398285,
+  "residual after layer 1": 0.10470000654459,
+  "mean of own non-queen pieces": 0.048695795238018036,
+  "queen residual from another position": 0.13851357996463776,
+  "by situation: real key": {
+   "queen attacked here": 0.49154889583587646,
+   "queen safe here": 0.10322653502225876
+  },
+  "by situation: key of an ATTACKED queen from another position": {
+   "queen attacked here": 0.5123963356018066,
+   "queen safe here": 0.45682278275489807
+  },
+  "by situation: key of a SAFE queen from another position": {
+   "queen attacked here": 0.1617523729801178,
+   "queen safe here": 0.10710293799638748
+  },
+  "own rook residual from the same position (if any)": 0.08786944299936295
+ },
+ "writes": {
+  "moving piece P": {
+   "mean relative logit change": -0.16007651434433942,
+   "moves": 12340
+  },
+  "moving piece N": {
+   "mean relative logit change": 0.03806772200216254,
+   "moves": 9044
+  },
+  "moving piece B": {
+   "mean relative logit change": 0.020810827392563784,
+   "moves": 10379
+  },
+  "moving piece R": {
+   "mean relative logit change": -0.011261662088540087,
+   "moves": 8664
+  },
+  "moving piece Q": {
+   "mean relative logit change": 0.22422150637912602,
+   "moves": 11077
+  },
+  "moving piece K": {
+   "mean relative logit change": -0.1781119727126872,
+   "moves": 5452
+  },
+  "to-square reached by own queen": {
+   "mean relative logit change": -0.044539432270429245,
+   "moves": 8696
+  },
+  "to-square not reached by own queen": {
+   "mean relative logit change": -0.07960847098994622,
+   "moves": 25925
+  }
+ },
+ "ablation": {
+  "all": {
+   "positions": 2000,
+   "kl": 0.014755161479115486,
+   "agreement before": 0.5364999771118164,
+   "agreement after": 0.5270000100135803
+  },
+  "best move is a queen move": {
+   "positions": 260,
+   "kl": 0.03246932849287987,
+   "agreement before": 0.5384615659713745,
+   "agreement after": 0.5192307829856873
+  },
+  "best move is not a queen move": {
+   "positions": 1740,
+   "kl": 0.012108216062188148,
+   "agreement before": 0.5362069010734558,
+   "agreement after": 0.5281609296798706
+  },
+  "own queen present": {
+   "positions": 1347,
+   "kl": 0.017849475145339966,
+   "agreement before": 0.5530809164047241,
+   "agreement after": 0.5360059142112732
+  },
+  "no own queen": {
+   "positions": 653,
+   "kl": 0.008372250944375992,
+   "agreement before": 0.5022971034049988,
+   "agreement after": 0.5084226727485657
+  },
+  "queen attacked": {
+   "positions": 111,
+   "kl": 0.0686216726899147,
+   "agreement before": 0.6396396160125732,
+   "agreement after": 0.6036036014556885
+  },
+  "queen present, not attacked": {
+   "positions": 1235,
+   "kl": 0.013141462579369545,
+   "agreement before": 0.5449392795562744,
+   "agreement after": 0.5295546650886536
+  },
+  "mass on queen moves": {
+   "before": 0.20476676523685455,
+   "after": 0.20160911977291107
+  }
+ }
+}
