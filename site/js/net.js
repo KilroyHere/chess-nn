@@ -97,6 +97,23 @@ class Net {
 
   /** Evaluate encoded positions: -> [{policy: Float32Array(4096), win, wdl: [w, d, l]}] (side to move's view). */
   async evaluate(name, encs) {
+    const r = await this.run(name, encs, false);
+    return encs.map((_, i) => ({
+      policy: r.policy.subarray(i * 4096, (i + 1) * 4096),
+      win: r.win[i],
+      wdl: [r.wdl[i * 3], r.wdl[i * 3 + 1], r.wdl[i * 3 + 2]],
+    }));
+  }
+
+  /** One position with the model's internals: layer policies (L x 4096), attention (L x H x 64 x 64),
+   * piece relations (10 x 64 x 64, 0/1), all in the side-to-move frame. */
+  async inspect(name, enc) {
+    const r = await this.run(name, [enc], true);
+    const [, L, H] = r.attn_dims;
+    return { policy: r.policy, win: r.win[0], wdl: [...r.wdl], layerPolicy: r.layer_policy, attn: r.attn, rel: r.rel, L, H };
+  }
+
+  async run(name, encs, inspect) {
     await this.load(name);
     const n = encs.length;
     const boards = new BigInt64Array(n * 64), aux = new BigInt64Array(n * 2);
@@ -105,12 +122,7 @@ class Net {
       aux[i * 2] = BigInt(e.aux[0]);
       aux[i * 2 + 1] = BigInt(e.aux[1]);
     });
-    const r = await this.call({ type: "run", name, boards, aux, n }, [boards.buffer, aux.buffer]);
-    return encs.map((_, i) => ({
-      policy: r.policy.subarray(i * 4096, (i + 1) * 4096),
-      win: r.win[i],
-      wdl: [r.wdl[i * 3], r.wdl[i * 3 + 1], r.wdl[i * 3 + 2]],
-    }));
+    return this.call({ type: "run", name, boards, aux, n, inspect }, [boards.buffer, aux.buffer]);
   }
 }
 

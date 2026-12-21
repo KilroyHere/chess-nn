@@ -1,5 +1,5 @@
 // Runs the networks off the main thread with ONNX Runtime Web (WebGPU when available, else WebAssembly).
-// Messages in:  {type:"load", id, name, url, ortBase, wasmOnly}  {type:"run", id, name, boards:BigInt64Array, aux:BigInt64Array, n}
+// Messages in:  {type:"load", id, name, url, ortBase, wasmOnly}  {type:"run", id, name, boards:BigInt64Array, aux:BigInt64Array, n, inspect}
 // Messages out: {type:"progress", name, loaded, total}  {type:"loaded", id, name, backend}  {type:"result", id, policy, win, wdl}
 //               {type:"error", id, message}
 
@@ -57,15 +57,21 @@ async function load({ id, name, url, ortBase, wasmOnly }) {
   postMessage({ type: "loaded", id, name, backend });
 }
 
-async function run({ id, name, boards, aux, n }) {
+const PLAY = ["policy", "win", "wdl"];
+const ALL = ["policy", "win", "wdl", "layer_policy", "attn", "rel"];
+
+// inspect: also return every layer's policy, the attention maps and the piece relations.
+async function run({ id, name, boards, aux, n, inspect }) {
   const s = sessions[name];
+  const names = inspect ? ALL : PLAY;
   const out = await s.run({
     boards: new ort.Tensor("int64", boards, [n, 64]),
     aux: new ort.Tensor("int64", aux, [n, 2]),
-  });
+  }, names);
   // Copies, so the transferred buffers never belong to the runtime.
-  const policy = out.policy.data.slice(), win = out.win.data.slice(), wdl = out.wdl.data.slice();
-  postMessage({ type: "result", id, policy, win, wdl }, [policy.buffer, win.buffer, wdl.buffer]);
+  const msg = { type: "result", id }, bufs = [];
+  for (const k of names) { msg[k] = out[k].data.slice(); msg[k + "_dims"] = out[k].dims; bufs.push(msg[k].buffer); }
+  postMessage(msg, bufs);
 }
 
 onmessage = async (e) => {

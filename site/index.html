@@ -18,6 +18,7 @@
   --on:light-dark(#1d3a2a,#2e6a48);--wbar:light-dark(#f4f4ef,#e9ece6);--dbar:light-dark(#a3ada6,#6f7b74);--bbar:light-dark(#1f2421,#050706)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
@@ -107,6 +108,67 @@ h1{font:700 clamp(32px,3.6vw,46px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 
 footer{color:var(--mute);font-size:14px}
 footer p{margin:0 0 6px;max-width:90ch}
 
+/* inside one move */
+#inside{border-top:1px solid var(--line)}
+#inside .lens,#inside .igrid,#inside #lens-cap{transition:opacity .2s}
+#inside.updating .lens,#inside.updating .igrid,#inside.updating #lens-cap{opacity:.55}
+.h2{font:700 clamp(28px,3.4vw,42px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+#inside h3{font:600 18px/1.3 "Inter Tight",Inter,sans-serif;margin:0 0 12px}
+.ihead{margin-bottom:clamp(20px,3vw,36px)}
+.cap{color:var(--mute);font-size:14px;margin:10px 0 0;max-width:72ch}
+.mute{color:var(--mute);font-weight:500}
+.lens-box,.arch-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,22px)}
+.lens{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.lc{display:grid;grid-template-rows:120px auto auto;gap:4px;justify-items:center;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink);padding:6px 2px;cursor:pointer;min-height:44px}
+.lc[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fff4ef,#2a1b15)}
+.lb{width:min(100%,26px);height:100%;background:var(--line);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}
+.lb i{display:block;width:100%;background:var(--dbar);border-radius:6px;transition:height .3s ease}
+.lc.hit .lb i{background:var(--acc)}
+.lm{font-weight:600;font-size:14px;white-space:nowrap}
+.ln{font-size:12px;color:var(--mute)}
+.igrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-block:clamp(20px,3vw,36px);align-items:start}
+.istage{width:min(100%,560px)}
+.board.inspect .pc{cursor:pointer}
+.heat-layer{position:absolute;inset:0;pointer-events:none;z-index:1}
+.ht,.qsq{position:absolute;width:12.5%;height:12.5%;left:calc(var(--x)*12.5%);top:calc(var(--y)*12.5%)}
+.ht{background:rgba(228,87,46,calc(var(--a)*.78))}
+.heat-labels{position:absolute;inset:0;pointer-events:none;z-index:5}
+.hl{position:absolute;width:12.5%;height:12.5%;left:calc(var(--x)*12.5%);top:calc(var(--y)*12.5%);display:grid;place-items:start end}
+.hl b{font:600 clamp(9px,1.3vw,12px)/1 Inter,sans-serif;color:#fff;background:rgba(20,26,22,.78);border-radius:4px;padding:2px 4px;margin:3px;z-index:6}
+.qsq{box-shadow:inset 0 0 0 3px #1b2a22,inset 0 0 0 5px #fff}
+.board.inspect .pc{z-index:2}
+.ipanel{display:grid;gap:16px}
+.isum{margin:0;font-size:17px;min-height:3.1em}
+.ilayer{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.ilayer input{width:100%;accent-color:var(--acc);height:28px}
+.heads{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.hd{display:grid;gap:4px;justify-items:center;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);padding:6px;cursor:pointer;font-size:12px}
+.hd[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:3px;overflow:hidden;background:var(--lt)}
+.mini i{background:rgba(228,87,46,var(--a))}
+.mini i:nth-child(16n+2),.mini i:nth-child(16n+4),.mini i:nth-child(16n+6),.mini i:nth-child(16n+8),.mini i:nth-child(16n+9),.mini i:nth-child(16n+11),.mini i:nth-child(16n+13),.mini i:nth-child(16n+15){box-shadow:inset 0 0 0 99px rgba(115,149,82,.35)}
+.mini i.q{outline:2px solid #1b2a22;outline-offset:-2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#fff}
+.arch{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:a}
+.arch li{position:relative;border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px;align-content:start;background:var(--bg)}
+.arch li b{font:700 16px/1.2 "Inter Tight",Inter,sans-serif}
+.arch li span{font-size:14px;color:var(--mute)}
+.arch li:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:2px;background:var(--mute)}
+.arch li:nth-child(4)::after{display:none}
+.arch .stack-l{background:light-dark(#eef3ee,#1a261f)}
+.ticks{display:flex;gap:2px;margin-top:6px}
+.ticks i{flex:1;height:8px;border-radius:2px;background:var(--dbar)}
+.ticks i.on{background:var(--acc)}
+@media (max-width:880px){
+  .igrid{grid-template-columns:minmax(0,1fr)}
+  .istage{width:100%}
+  .arch{grid-template-columns:minmax(0,1fr)}
+  .arch li::after{display:none}
+  .lc{grid-template-rows:90px auto auto}
+}
+@media (max-width:560px){.lens{gap:2px}.lm{font-size:11px}.lc{padding:4px 0}}
 @media (max-width:880px){
   #play .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "stage" "panel";grid-template-rows:auto}
   .stage{width:100%;justify-self:stretch}
@@ -119,7 +181,7 @@ footer p{margin:0 0 6px;max-width:90ch}
 <header class="band" style="padding-block:14px">
   <div class="wrap">
     <a class="brand" href="./"><img src="pieces/wN.svg" alt="">chess-nn</a>
-    <nav><a href="#play">Play</a><a href="#numbers">Results</a><a href="https://github.com/KilroyHere/chess-nn">Code</a></nav>
+    <nav><a href="#play">Play</a><a href="#inside">How it works</a><a href="#numbers">Results</a><a href="https://github.com/KilroyHere/chess-nn">Code</a></nav>
   </div>
 </header>
 
@@ -182,6 +244,45 @@ footer p{margin:0 0 6px;max-width:90ch}
   </div>
 </section>
 
+<section id="inside" class="band">
+  <div class="wrap">
+    <div class="ihead">
+      <h2 class="h2">Inside one move</h2>
+      <p class="lede">Everything here is computed live for the position on the board above. Make a move and it follows.</p>
+    </div>
+
+    <div class="lens-box">
+      <h3>How the choice forms, layer by layer</h3>
+      <div id="lens" class="lens" role="group" aria-label="Layers"></div>
+      <p id="lens-cap" class="cap"></p>
+      <p class="cap">Method: the final output head applied to each layer's state (a "logit lens"). It is a window into the network, not a separate decision it makes at each layer.</p>
+    </div>
+
+    <div class="igrid">
+      <div class="istage">
+        <div id="iboard"></div>
+      </div>
+      <div class="ipanel">
+        <div class="seg" id="iview" role="group" aria-label="What to show">
+          <button data-v="attn" aria-pressed="true">Where it looks<small>attention</small></button>
+          <button data-v="rel" aria-pressed="false">What it is told<small>piece relations</small></button>
+        </div>
+        <p id="isum" class="isum" aria-live="polite">Scroll here to run the model.</p>
+        <label class="ilayer"><span id="ilayer-t">Layer</span><input type="range" id="ilayer" min="1" max="13" value="13"></label>
+        <div id="heads" class="heads" role="group" aria-label="Attention heads"></div>
+        <div id="rels" class="chips" role="group" aria-label="Relations" hidden></div>
+        <p class="cap">Click any square on this board to see it from that square. The arrow is the move it prefers at the selected layer.</p>
+      </div>
+    </div>
+
+    <div class="arch-box">
+      <h3>The network <span id="arch-p" class="mute"></span></h3>
+      <ol id="arch" class="arch"></ol>
+      <p class="cap">Relation bias: before each attention step, every pair of squares gets a learned bonus for the exact relations between them (attacks, defends, clear lines, pins). That signal is shown under "What it is told" above. No search, no hand-written evaluation.</p>
+    </div>
+  </div>
+</section>
+
 <section id="numbers" class="band figs">
   <div class="wrap">
     <div class="fig"><b>2459</b><span>Elo with one pass per move, against Stockfish 19 (9M model)</span></div>
@@ -201,5 +302,6 @@ footer p{margin:0 0 6px;max-width:90ch}
 </footer>
 
 <script type="module" src="js/app.js"></script>
+<script type="module" src="js/inside.js"></script>
 </body>
 </html>

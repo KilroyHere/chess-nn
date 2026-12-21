@@ -32,7 +32,9 @@ Full records: [`experiments/n9/LEDGER.md`](experiments/n9/LEDGER.md) (9M) and
 
 [`site/`](site/) is a static page where you play either model in the browser (ONNX Runtime Web; WebGPU
 when available, WebAssembly otherwise), with one pass, top-5 lookahead or 128-simulation MCTS, and the
-model's candidate moves and win/draw/loss estimate shown live. To run it locally:
+model's candidate moves and win/draw/loss estimate shown live. Its "Inside one move" section shows, for
+the same position, the move the network favours after each layer, its attention maps per layer and
+head, and the piece relations that bias that attention. To run it locally:
 
 ```bash
 cd site && python3 -m http.server 8000   # then open http://localhost:8000
