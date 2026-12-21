@@ -1,4 +1,4 @@
-"""Budget ledger for the $150 goal: every box launched, its runtime and its cost.
+"""Budget ledger for the experiments (cap raised from $150 to $250 on 2026-12-21): every box launched, its runtime and its cost.
 
     python infra/aws/cost.py add <instance-id> <experiment> [note]   # right after launch
     python infra/aws/cost.py update                                   # refresh states and stop times
@@ -24,7 +24,7 @@ for k in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):  # this project's keys 
 
 D = "experiments/budget"
 INST, EXTRA = f"{D}/instances.jsonl", f"{D}/extra.jsonl"
-BUDGET = 150.0
+BUDGET = 250.0
 ON_DEMAND = {"g6e.xlarge": 1.861, "g6.xlarge": 0.805, "g6.2xlarge": 0.978, "c7i.8xlarge": 1.428, "c7a.8xlarge": 1.642,
              "c7i.4xlarge": 0.714, "c6i.8xlarge": 1.36, "m7i.8xlarge": 1.613, "c7i.16xlarge": 2.856}
 ec2 = boto3.client("ec2", region_name="us-east-1")

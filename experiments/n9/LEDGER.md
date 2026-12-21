@@ -157,3 +157,5 @@ needed: the games launcher's default 3 h cap fits the 1M model (2.6 h) but not t
 **Next, if continued:** line refinement was the pilot's largest gain (+49 at 20M) and was left out only
 for data and budget. A refine run needs move-line labels for all 126 shards (a `prep.py` re-run) and
 ~3× the training time.
+
+**Budget (2026-12-21):** the user raised the cap from $150 to $250.
