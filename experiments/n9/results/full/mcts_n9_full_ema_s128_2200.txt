@@ -1,0 +1,2 @@
+vs SF 2200: +289 =11 -0  score 0.982  perf 2891  draws {'threefold_repetition': 11}
+estimated Elo (Stockfish UCI_Elo scale): 2891 (95% CI 2763-3061)

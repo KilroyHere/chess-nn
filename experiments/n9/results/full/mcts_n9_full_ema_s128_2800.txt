@@ -1,0 +1,2 @@
+vs SF 2800: +96 =179 -25  score 0.618  perf 2884  draws {'threefold_repetition': 152, 'stalemate': 5, 'insufficient_material': 22}
+estimated Elo (Stockfish UCI_Elo scale): 2884 (95% CI 2844-2924)

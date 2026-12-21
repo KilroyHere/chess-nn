@@ -1,0 +1,1 @@
+{"checkpoint": "data/models/n9_full_ema", "use_q": false, "lookahead": 0, "la_weight": 2.0, "mcts": {"sims": 128, "cpuct": 2.0, "fpu": 0.3, "policy_temp": 1.0}, "iters": null, "levels": [{"level": 1900, "w": 296, "d": 4, "l": 0, "score": 0.9933333333333333, "draws": {"threefold_repetition": 4}}], "elo": 2769, "elo_ci": [2573, 3081], "book": "pt/openings_v2.epd", "movetime": 0.05}

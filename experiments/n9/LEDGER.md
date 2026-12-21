@@ -148,11 +148,22 @@ head-to-head is the sharper test and says DeepMind is ahead by about 30.
 for 8.8× the parameters and ~70% less training data (381M vs 1.27B positions). Also +37 over the 4M
 teacher T4 (2422) it distilled from.
 
-**Cost:** $23.83 (training $23.35, eval box $0.47). Overall $135.37 of $150, $14.63 left before MCTS.
+**Cost:** $25.45 (training $23.35, eval box $0.47, MCTS box $1.63). Overall $137.00 of the raised $250 cap.
 
-**MCTS (128 simulations):** running at the time of writing; result to be added below. A 12 h cap was
-needed: the games launcher's default 3 h cap fits the 1M model (2.6 h) but not this one (measured
-2.5× slower per search on CPU), so `tools/v2_games.sh` now takes `HOURS`.
+**MCTS (128 simulations): 2912 (95% CI 2879–2947)**, +93 over the 1M model's 2819 under the same
+search settings (c_puct 2.0, FPU 0.3, 300 games per level):
+
+| Stockfish level | W / D / L | Score |
+|---|---|---|
+| 1900 | 296 / 4 / 0 | 99.3% |
+| 2200 | 289 / 11 / 0 | 98.2% |
+| 2500 | 278 / 19 / 3 | 95.8% |
+| 2800 | 96 / 179 / 25 | 61.8% |
+
+The 1900–2500 levels are near-saturated, so the estimate leans on the 2800 level. Search ran 2.6 h on a
+32-vCPU box ($1.63). It was capped at 12 h (`tools/v2_games.sh` now takes `HOURS`) because a
+local test measured 2.5× slower search than the 1M model. In games it took about as long as the 1M
+model's 2.6 h, so the default 3 h cap would just have fit.
 
 **Next, if continued:** line refinement was the pilot's largest gain (+49 at 20M) and was left out only
 for data and budget. A refine run needs move-line labels for all 126 shards (a `prep.py` re-run) and
