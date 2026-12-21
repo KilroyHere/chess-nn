@@ -23,6 +23,7 @@ export const board = new Board($("board"), {
     return [...new Set(store.game.moves({ square: sq, verbose: true }).map((m) => m.to))];
   },
   onSquare: (sq) => store.emit("square", sq),
+  onHover: (sq) => store.emit("hover", sq),
 });
 
 function humanMove(from, to) {

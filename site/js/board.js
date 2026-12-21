@@ -7,8 +7,10 @@ const FILES = "abcdefgh";
 export class Board {
   /** el: container. onMove(from, to) is called for a user move; legalFrom(sq) lists where a piece may go;
    * onSquare(sq) hears every square pressed (the lenses use it to pick the square they look from). */
-  constructor(el, { onMove, legalFrom, onSquare }) {
+  constructor(el, { onMove, legalFrom, onSquare, onHover }) {
     this.el = el;
+    this.onHover = onHover; // onHover(square or null) as the pointer moves over the board
+    this.emph = null; // "fromto" of the arrow to emphasise, or null
     this.onMove = onMove;
     this.onSquare = onSquare;
     this.legalFrom = legalFrom; // sq -> [target squares]
@@ -16,7 +18,8 @@ export class Board {
     this.pieces = new Map(); // square -> img
     el.classList.add("board");
     el.innerHTML = `<div class="sq-layer"></div><div class="heat-layer"></div><div class="mark-layer"></div><div class="pc-layer"></div>
-      <svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"><defs></defs><g></g></svg><div class="heat-labels"></div>`;
+      <svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"><defs></defs><g></g></svg><div class="heat-labels"></div><div class="tip" hidden></div>`;
+    this.tipEl = el.querySelector(".tip");
     this.heatLayer = el.querySelector(".heat-layer");
     this.labelLayer = el.querySelector(".heat-labels");
     this.sqLayer = el.querySelector(".sq-layer");
@@ -140,11 +143,35 @@ export class Board {
     this.markLayer.innerHTML = m.join("");
   }
 
+  /** Emphasise one move's arrow (drawing it if absent) and fade the rest; emphasize(null) clears. */
+  emphasize(from, to) {
+    this.emph = from ? from + to : null;
+    this.renderArrows(this.lastArrows || []);
+  }
+
+  /** A small label over a square (null hides it). Text only. */
+  tip(sq, text) {
+    if (!sq || !text) { this.tipEl.hidden = true; return; }
+    const [x, y] = this.xy(sqIndex(sq)), t = this.tipEl;
+    t.textContent = text;
+    t.hidden = false;
+    // Above the square (below it on the top rank), kept inside the board at the edges.
+    const ax = x < 2 ? x * 12.5 : x > 5 ? (x + 1) * 12.5 : (x + 0.5) * 12.5, tx = x < 2 ? "0" : x > 5 ? "-100%" : "-50%";
+    t.style.left = `${ax}%`;
+    t.style.top = `${(y < 1 ? y + 1 : y) * 12.5}%`;
+    t.style.transform = `translate(${tx}, ${y < 1 ? "4px" : "calc(-100% - 4px)"})`;
+  }
+
   /** arrows: [{from, to, w (0..1 weight), cls}] drawn heaviest last. */
   renderArrows(arrows) {
     this.lastArrows = arrows;
+    if (this.emph) {
+      const hit = arrows.some((a) => a.from + a.to === this.emph);
+      arrows = arrows.map((a) => (a.from + a.to === this.emph ? { ...a, w: Math.max(a.w, 0.8), op: 1, cls: (a.cls || "") + " hl" } : { ...a, op: 0.14 }));
+      if (!hit) arrows.push({ from: this.emph.slice(0, 2), to: this.emph.slice(2, 4), w: 0.8, op: 1, cls: "hl" });
+    }
     const c = (sq) => { const [x, y] = this.xy(sqIndex(sq)); return [x + 0.5, y + 0.5]; };
-    this.svg.innerHTML = [...arrows].sort((a, b) => a.w - b.w).map((a) => {
+    this.svg.innerHTML = [...arrows].sort((a, b) => (a.op === 1) - (b.op === 1) || a.w - b.w).map((a) => {
       const [x1, y1] = c(a.from), [x2, y2] = c(a.to);
       const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
       const sw = 0.07 + 0.16 * a.w, head = 0.2 + 0.22 * a.w;
@@ -192,8 +219,13 @@ export class Board {
         this.renderMarks();
       }
     });
+    let hoverSq = null;
     this.el.addEventListener("pointermove", (ev) => {
-      if (!drag) return;
+      if (!drag) {
+        const sq = ev.pointerType === "mouse" ? this.sqAt(ev) : null;
+        if (sq !== hoverSq) { hoverSq = sq; if (this.onHover) this.onHover(sq); }
+        return;
+      }
       const { img, r } = drag;
       const s = r.width / 8;
       drag.moved = true;
@@ -217,6 +249,7 @@ export class Board {
         this.place(img, sqIndex(sq));
       }
     };
+    this.el.addEventListener("pointerleave", () => { if (hoverSq && this.onHover) { hoverSq = null; this.onHover(null); } });
     this.el.addEventListener("pointerup", end);
     this.el.addEventListener("pointercancel", end);
   }
