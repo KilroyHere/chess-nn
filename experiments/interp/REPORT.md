@@ -35,7 +35,7 @@ line, top-3 squares read off the attention view). Each of its claims is tested b
    layers turn to choosing a move. Check is readable from layer 2.
 7. **The move forms gradually.** The to-square of Stockfish's move is readable at 0.52 at layer 1 and
    0.71 by layer 12. With the tuned lens, half of the final top moves are already the top move at
-   layer 4; with the logit lens only at layer 8.
+   layer 4; with the logit lens only at layer 9.
 
 ## The hand analysis, claim by claim
 
