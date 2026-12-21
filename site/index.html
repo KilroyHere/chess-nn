@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chess-nn · chess without search</title>
+<meta name="description" content="Play two small transformers that pick every chess move from one look at the board, with no search. A 1M and a 9M parameter model run in your browser; switch to lookahead or tree search to see how much search adds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="js/vendor/chess.js">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fafaf7,#0e1411);--ink:light-dark(#17211b,#e7ede9);--mute:light-dark(#58665e,#97a69d);
+  --panel:light-dark(#ffffff,#151d18);--line:light-dark(#e1e5df,#25312a);--felt:light-dark(#1d3a2a,#12241a);
+  --lt:#ecebd0;--dk:#739552;--acc:#e4572e;--acc-ink:light-dark(#c2410c,#ff8a5c);
+  --on:light-dark(#1d3a2a,#2e6a48);--wbar:light-dark(#f4f4ef,#e9ece6);--dbar:light-dark(#a3ada6,#6f7b74);--bbar:light-dark(#1f2421,#050706)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* header */
+header{background:var(--felt);color:#eef3ef;padding-block:14px}
+header .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.brand{font:700 20px/1 "Inter Tight",Inter,sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand img{width:26px;height:26px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+header nav{margin-left:auto;display:flex;gap:20px;font-size:15px}
+header nav a{text-decoration:none;opacity:.85}header nav a:hover{opacity:1;text-decoration:underline}
+
+/* play */
+#play{padding-top:clamp(20px,3vw,40px)}
+#play .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"stage intro" "stage panel";grid-template-rows:auto 1fr;gap:clamp(16px,2.4vw,28px) clamp(24px,3.5vw,52px);align-items:start}
+.intro{grid-area:intro}.stage{grid-area:stage}.panel{grid-area:panel}
+h1{font:700 clamp(32px,3.6vw,46px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:0;max-width:60ch;color:var(--mute);font-size:17px}
+.stage{width:min(100%,calc(100svh - 150px));min-width:min(100%,300px);justify-self:end}
+.board{position:relative;width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;
+  box-shadow:0 1px 0 rgba(0,0,0,.08),0 18px 40px -18px rgba(20,40,28,.55)}
+.sq,.mk,.pc{position:absolute;width:12.5%;height:12.5%}
+.sq,.mk{left:calc(var(--x)*12.5%);top:calc(var(--y)*12.5%)}
+.sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
+.sq span{position:absolute;font:600 clamp(9px,1.4vw,12px)/1 Inter,sans-serif;pointer-events:none}
+.sq .cf{right:4%;bottom:3%}.sq .cr{left:4%;top:4%}
+.sq.l span{color:var(--dk)}.sq.d span{color:var(--lt)}
+.mk.last{background:rgba(247,226,92,.52)}
+.mk.sel{background:rgba(247,226,92,.75)}
+.mk.dot{background:radial-gradient(circle,rgba(20,30,24,.24) 0 17%,transparent 18%)}
+.mk.cap{background:radial-gradient(circle,transparent 0 63%,rgba(20,30,24,.24) 64% 78%,transparent 79%)}
+.mk.check{background:radial-gradient(circle,rgba(228,40,30,.95) 0,rgba(228,40,30,.55) 35%,transparent 72%)}
+.pc{left:0;top:0;cursor:grab;transition:transform .24s cubic-bezier(.2,.75,.25,1);will-change:transform}
+.pc.no-anim,.pc.drag{transition:none}.pc.drag{z-index:5;cursor:grabbing;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.arw line{stroke:var(--acc);stroke-linecap:round}.arw polygon{fill:var(--acc)}
+.below{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+#status{color:var(--mute);font-size:14px;min-height:1.5em}
+#result{font:700 18px/1.2 "Inter Tight",Inter,sans-serif;margin:0;color:var(--acc-ink)}
+
+/* panel */
+.panel{display:grid;gap:18px}
+.row .btn{flex:1 1 auto}
+.group h2{font:600 13px/1.2 Inter,sans-serif;color:var(--mute);margin:0 0 8px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:7px;background:transparent;color:var(--ink);cursor:pointer;font-weight:500;padding:6px 8px;line-height:1.15}
+.seg button small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.seg button[aria-pressed=true]{background:var(--on);color:#fff}
+.seg button[aria-pressed=true] small{color:#c7d6cc}
+.mode-info{display:flex;gap:4px 12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mute)}
+#mode-text{flex:1 1 220px}
+#mode-elo{font:700 17px/1 "Inter Tight",Inter,sans-serif;color:var(--acc-ink);white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:500}
+.btn:hover:not(:disabled){border-color:var(--mute)}.btn:disabled{opacity:.45;cursor:default}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.wdl{display:flex;height:16px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.wdl i{display:block;height:100%;transition:width .35s ease}
+#ev-w{background:var(--wbar)}#ev-d{background:var(--dbar)}#ev-b{background:var(--bbar)}
+.wdl-l{display:flex;justify-content:space-between;font-size:14px;margin-top:6px;color:var(--mute)}
+.wdl-l b{color:var(--ink);font-weight:600}
+#top{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+#top li{display:grid;grid-template-columns:4.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+#top .san{font-weight:600}
+#top .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+#top .bar i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .3s ease}
+#top li:not(:first-child) .bar i{opacity:.55}
+#top .num{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+#moves{list-style:none;margin:0;padding:0;max-height:168px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;font-size:15px;font-variant-numeric:tabular-nums}
+#moves li{display:grid;grid-template-columns:2.6em 1fr 1fr;padding:2px 0}
+#moves .no{color:var(--mute)}
+#moves:empty::before{content:"Your move. Drag a piece, or click it and then its square.";color:var(--mute);grid-column:1/-1}
+
+/* figures */
+.figs{background:var(--felt);color:#eef3ef}
+.figs .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:24px 40px;align-items:end}
+.fig b{display:block;font:700 clamp(40px,5vw,60px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.fig b em{font-style:normal;color:#ff9b73}
+.fig span{display:block;margin-top:6px;color:#c3d3c8;font-size:15px;max-width:30ch}
+.figs p{grid-column:1/-1;margin:4px 0 0;color:#c3d3c8;font-size:14px;max-width:80ch}
+footer{color:var(--mute);font-size:14px}
+footer p{margin:0 0 6px;max-width:90ch}
+
+@media (max-width:880px){
+  #play .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "stage" "panel";grid-template-rows:auto}
+  .stage{width:100%;justify-self:stretch}
+  header nav{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.pc,.wdl i,#top .bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-block:14px">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="pieces/wN.svg" alt="">chess-nn</a>
+    <nav><a href="#play">Play</a><a href="#numbers">Results</a><a href="https://github.com/KilroyHere/chess-nn">Code</a></nav>
+  </div>
+</header>
+
+<main>
+<section id="play" class="band">
+  <div class="wrap">
+    <div class="intro">
+      <h1>A chess network that plays without searching</h1>
+      <p class="lede">A small transformer picks each move from one look at the board, with no tree search. Both models run in your browser; switch on search to see what thinking ahead adds.</p>
+    </div>
+
+    <div class="stage">
+      <div id="board"></div>
+      <div class="below">
+        <div id="status" role="status" aria-live="polite">Loading</div>
+        <p id="result" hidden></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="group">
+        <h2 id="model-h">Model</h2>
+        <div class="seg" id="model" role="group" aria-labelledby="model-h">
+          <button data-v="n9" aria-pressed="true">9M<small>8.7M parameters</small></button>
+          <button data-v="m1" aria-pressed="false">1M<small>0.98M parameters</small></button>
+        </div>
+      </div>
+      <div class="group">
+        <h2 id="mode-h">How it chooses</h2>
+        <div class="seg" id="mode" role="group" aria-labelledby="mode-h">
+          <button data-v="pass" aria-pressed="true">One pass<small>no search</small></button>
+          <button data-v="look" aria-pressed="false">Lookahead<small>top 5, one ply</small></button>
+          <button data-v="mcts" aria-pressed="false">Search<small>MCTS, 128</small></button>
+        </div>
+        <div class="mode-info"><span id="mode-text"></span><span id="mode-elo"></span></div>
+      </div>
+      <div class="card">
+        <div class="wdl" aria-hidden="true"><i id="ev-w"></i><i id="ev-d"></i><i id="ev-b"></i></div>
+        <div class="wdl-l"><span>White <b id="ev-wt">–</b></span><span>Draw <b id="ev-dt">–</b></span><span>Black <b id="ev-bt">–</b></span></div>
+        <ol id="top" aria-label="The model's top moves"></ol>
+      </div>
+      <div class="group">
+        <h2 id="side-h">You play</h2>
+        <div class="seg" id="side" role="group" aria-labelledby="side-h">
+          <button data-v="w" aria-pressed="true">White</button>
+          <button data-v="b" aria-pressed="false">Black</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="new">New game</button>
+          <button class="btn" id="undo" disabled>Take back</button>
+          <button class="btn" id="flip">Flip</button>
+        </div>
+        <label class="check"><input type="checkbox" id="ideas" checked>Show the model's ideas on your turn</label>
+      </div>
+      <div class="group">
+        <h2>Moves</h2>
+        <ol id="moves"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="numbers" class="band figs">
+  <div class="wrap">
+    <div class="fig"><b>2459</b><span>Elo with one pass per move, against Stockfish 19 (9M model)</span></div>
+    <div class="fig"><b>2574</b><span>with a one-move lookahead over its top 5 ideas</span></div>
+    <div class="fig"><b><em>2912</em></b><span>with 128-simulation tree search guided by the network</span></div>
+    <div class="fig"><b>2474</b><span>DeepMind's 9M searchless model, same test</span></div>
+    <p>Stockfish 19 at limited strength (1900 to 2800), 50 ms per move, 150 openings played with both colours. The 1M model scores 2347, 2454 and 2819.</p>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Built on <a href="https://github.com/d3xvn/pawn">Pawn</a> by Deven Joshi (MIT). Trained on the <a href="https://database.lichess.org/#evals">Lichess evaluation database</a>. Benchmarks and the 9M reference model from DeepMind's <a href="https://github.com/google-deepmind/searchless_chess">searchless_chess</a>.</p>
+    <p>Pieces by Colin M.L. Burnett. Rules by <a href="https://github.com/jhlywa/chess.js">chess.js</a>. Models run with <a href="https://onnxruntime.ai/">ONNX Runtime Web</a>.</p>
+  </div>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

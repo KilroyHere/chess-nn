@@ -28,6 +28,19 @@ by 58 (+35 to +83) with top-5 lookahead.
 Full records: [`experiments/n9/LEDGER.md`](experiments/n9/LEDGER.md) (9M) and
 [`experiments/goal150/LEDGER.md`](experiments/goal150/LEDGER.md) (1M).
 
+## Play it
+
+[`site/`](site/) is a static page where you play either model in the browser (ONNX Runtime Web; WebGPU
+when available, WebAssembly otherwise), with one pass, top-5 lookahead or 128-simulation MCTS, and the
+model's candidate moves and win/draw/loss estimate shown live. To run it locally:
+
+```bash
+cd site && python3 -m http.server 8000   # then open http://localhost:8000
+```
+
+The browser models are exported with `tools/export_onnx.py` (float16 weights; the script checks the
+export against PyTorch). The workflow in `.github/workflows/pages.yml` publishes `site/` to GitHub Pages.
+
 ## Use
 
 ```bash
@@ -46,6 +59,7 @@ in [`weights/`](weights/README.md).
 | Path | What |
 |---|---|
 | `pt/` | Model, training, engines (one pass, lookahead, MCTS), matches, data tools |
+| `site/` | The browser page: play either model, live analysis |
 | `pawn/board.py`, `prep.py` | Board encoding and Lichess data prep |
 | `weights/` | Final checkpoints |
 | `experiments/` | Ledgers, run registry, results and budget |
@@ -68,6 +82,9 @@ in [`weights/`](weights/README.md).
   positions.
 - **[Stockfish](https://stockfishchess.org/)**: the evaluations behind the data, and the opponent in
   every rating.
+- **Site:** chess pieces by Colin M.L. Burnett (BSD/GPL/GFDL); move rules by
+  [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause, `site/js/vendor/`); models run with
+  [ONNX Runtime Web](https://onnxruntime.ai/) (MIT).
 
 ## License
 
