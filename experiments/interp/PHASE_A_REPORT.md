@@ -15,6 +15,9 @@ controls and caveats:
 | A6 1M vs 9M | [A6_1m_vs_9m.md](A6_1m_vs_9m.md) | `tools/compare_models.py` |
 | A7 policy and value heads | [A7_policy_value_heads.md](A7_policy_value_heads.md) | `tools/policy_value.py` |
 | A8 sparse features | [A8_sparse_features.md](A8_sparse_features.md) | `tools/sae.py` |
+| A9 the MLPs, layer by layer | [A9_mlp_ablations.md](A9_mlp_ablations.md) | `tools/mlp_ablation.py` |
+| A10 what drops a found move | [A10_dropped_moves.md](A10_dropped_moves.md) | `tools/dropped_move.py`, `tools/dropped_followup.py` |
+| A11 look-ahead | [A11_lookahead.md](A11_lookahead.md) | `tools/lookahead_probe.py`, `tools/lookahead_followup.py` |
 
 Everything ran on the session's CPU (4 cores); no GPU and no paid API was used. Shared infrastructure for
 Phase B: `tools/hooked.py` (one hookable forward pass for both models, checked against `pt/model.py` to
@@ -83,21 +86,48 @@ relations, the queen trackers and the threat map. Residual-stream CKA is 0.8 for
 play the same move 86% of the time. The 9M settles its move earlier: half of final moves are on top by 46%
 of the depth, against 75% for the 1M (A6).
 
+## Added after the first report (A9–A11)
+
+**9. The MLPs.** Layer 1's MLP is part of the re-embedding (a lookup replaces it); layers 2–12 each matter a
+little and compute from context; the **last MLP makes the final call**: its output is over half the final
+residual, and removing it costs 6 points of agreement (A9). The 1M model has the same structure.
+
+**10. Why found moves are dropped.** The drop happens in the last one or two layers. The last MLP is the
+main cause, chosen on half the puzzles and verified on the other half:
+- Removing it alone makes the network play the dropped solution in 39% of held-out cases, against 14% for
+  never-found solutions and 16–24% for random components, while keeping 96.5% of solved puzzles.
+- It overrides sacrifice-like moves most: 49% of failures fixed when the solution leaves the piece en prise,
+  32% otherwise.
+
+It behaves like a learned safety prior, the pattern Sandmann et al. found in Leela, here located in one
+component (A10).
+
+**11. Look-ahead exists, for the network's own follow-up.**
+- **Readable.** When choosing its first move, the network represents the square its second move will land
+  on: 40% top-1 among 64 squares even when that square is empty now, where the board and a random network
+  give 0%.
+- **Used.** Erasing the information there in layers 4–8 lowers the first move's probability (log-prob
+  −0.4 to −0.5, control ~0).
+- **The reply is read, not used.** The opponent's reply square is readable (51%) but erasing it does not
+  hurt the choice.
+
+The 1M has the same mechanism. Together with A3: the network plans its own continuation but does not weigh
+the opponent's best answer when choosing (A11).
+
 ## What is not understood
 
 - **The middle of the network.** Layers 3–10 hold 80 heads, most of them geometry readers or "distributed",
   and no single head matters much (ablation KL ≤ 0.04 each). What they compute together, for example how a
   consequence two moves ahead is (or is not) represented, is open. Head-level tools have reached their
   limit here; sparse features (A8) are the next step.
-- **The MLPs.** All analysis so far is on attention and the residual stream. The MLPs (2× width) were not
-  dissected; transcoders were not trained.
-- **Why mistakes happen when the right move was found.** A3 shows *that* late layers drop a move they had.
-  It does not show *which* computation drops it. Steering against it (Sandmann et al. recovered 72% in
-  Leela) was not tried.
+- **Inside the MLPs.** A9 says where they matter; what features the middle MLPs compute is open
+  (transcoders not trained).
+- **A targeted fix for dropped moves.** A10 locates the cause (the last MLP) but removing it costs 6 points
+  overall; steering only its "safety" direction was not tried.
 - **Why layer 1 is a lookup.** The optimiser-scale explanation (A2) is a hypothesis; testing it needs
   retraining.
-- **Look-ahead.** No probe yet for whether the opponent's best reply is represented when choosing a move
-  (Jenner et al. style). A3's reply test is behavioural.
+- **How the follow-up is computed.** A11 shows it is represented and used, not which heads move it to the
+  first move's to-square (Jenner et al. found a single such head in Leela).
 
 ## Phase B proposal: can an LLM read this network's reasoning from its activations?
 

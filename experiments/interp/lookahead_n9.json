@@ -1,0 +1,594 @@
+{
+ "model": "weights/n9_full_ema",
+ "puzzles": {
+  "eligible": 7137,
+  "dev": 1500,
+  "test": 1000
+ },
+ "baselines (top-1)": {
+  "M1 to (the move being chosen)": {
+   "square prior only": 0.06300000101327896,
+   "board features (piece + told-relation counts)": 0.14300000667572021
+  },
+  "M2 from (reply's piece)": {
+   "square prior only": 0.10700000077486038,
+   "board features (piece + told-relation counts)": 0.4000000059604645
+  },
+  "M2 to (reply's square)": {
+   "square prior only": 0.05400000140070915,
+   "board features (piece + told-relation counts)": 0.10199999809265137
+  },
+  "M2 to, not a recapture on M1's square": {
+   "square prior only": 0.05619596689939499,
+   "board features (piece + told-relation counts)": 0.13400577008724213
+  },
+  "M3 to (our follow-up square)": {
+   "square prior only": 0.03799999877810478,
+   "board features (piece + told-relation counts)": 0.12800000607967377
+  },
+  "M3 to, a new square (not M1/M2 from/to)": {
+   "square prior only": 0.03644314780831337,
+   "board features (piece + told-relation counts)": 0.16618075966835022
+  }
+ },
+ "probes": {
+  "M1 to (the move being chosen)": {
+   "n_train": 1500,
+   "n_test": 1000,
+   "top1 by stage (emb, L1..)": [
+    0.10000000149011612,
+    0.4620000123977661,
+    0.6959999799728394,
+    0.7049999833106995,
+    0.7319999933242798,
+    0.7329999804496765,
+    0.7720000147819519,
+    0.8019999861717224,
+    0.8429999947547913,
+    0.8519999980926514,
+    0.8870000243186951,
+    0.9580000042915344,
+    0.972000002861023,
+    0.9639999866485596
+   ],
+   "top3 by stage": [
+    0.20800000429153442,
+    0.7540000081062317,
+    0.921999990940094,
+    0.9259999990463257,
+    0.9359999895095825,
+    0.9380000233650208,
+    0.9509999752044678,
+    0.9559999704360962,
+    0.9739999771118164,
+    0.9810000061988831,
+    0.9890000224113464,
+    0.9940000176429749,
+    1.0,
+    0.9940000176429749
+   ]
+  },
+  "M2 from (reply's piece)": {
+   "n_train": 1500,
+   "n_test": 1000,
+   "top1 by stage (emb, L1..)": [
+    0.40299999713897705,
+    0.41200000047683716,
+    0.5019999742507935,
+    0.527999997138977,
+    0.5580000281333923,
+    0.6029999852180481,
+    0.5799999833106995,
+    0.5929999947547913,
+    0.593999981880188,
+    0.6269999742507935,
+    0.6399999856948853,
+    0.6169999837875366,
+    0.6309999823570251,
+    0.6110000014305115
+   ],
+   "top3 by stage": [
+    0.7509999871253967,
+    0.7829999923706055,
+    0.8500000238418579,
+    0.8560000061988831,
+    0.8610000014305115,
+    0.875,
+    0.8820000290870667,
+    0.890999972820282,
+    0.8939999938011169,
+    0.9039999842643738,
+    0.9020000100135803,
+    0.9010000228881836,
+    0.9020000100135803,
+    0.8830000162124634
+   ]
+  },
+  "M2 to (reply's square)": {
+   "n_train": 1500,
+   "n_test": 1000,
+   "top1 by stage (emb, L1..)": [
+    0.04699999839067459,
+    0.2619999945163727,
+    0.3089999854564667,
+    0.3330000042915344,
+    0.40799999237060547,
+    0.4339999854564667,
+    0.48500001430511475,
+    0.49799999594688416,
+    0.5260000228881836,
+    0.546999990940094,
+    0.5230000019073486,
+    0.5130000114440918,
+    0.5419999957084656,
+    0.5149999856948853
+   ],
+   "top3 by stage": [
+    0.15299999713897705,
+    0.5189999938011169,
+    0.5889999866485596,
+    0.6179999709129333,
+    0.6909999847412109,
+    0.6869999766349792,
+    0.718999981880188,
+    0.765999972820282,
+    0.7799999713897705,
+    0.7760000228881836,
+    0.7850000262260437,
+    0.7879999876022339,
+    0.7940000295639038,
+    0.753000020980835
+   ]
+  },
+  "M2 to, not a recapture on M1's square": {
+   "n_train": 1058,
+   "n_test": 694,
+   "top1 by stage (emb, L1..)": [
+    0.08789625018835068,
+    0.25504323840141296,
+    0.2982708811759949,
+    0.31700289249420166,
+    0.39193084836006165,
+    0.42363113164901733,
+    0.47262248396873474,
+    0.4827089309692383,
+    0.5057637095451355,
+    0.5043227672576904,
+    0.4812680184841156,
+    0.46541786193847656,
+    0.49567723274230957,
+    0.47982707619667053
+   ],
+   "top3 by stage": [
+    0.2463976889848709,
+    0.5634005665779114,
+    0.5850144028663635,
+    0.6138328313827515,
+    0.670028805732727,
+    0.7017291188240051,
+    0.7262247800827026,
+    0.7521613836288452,
+    0.759365975856781,
+    0.770893394947052,
+    0.7564841508865356,
+    0.7521613836288452,
+    0.7651296854019165,
+    0.7132564783096313
+   ]
+  },
+  "M3 to (our follow-up square)": {
+   "n_train": 1500,
+   "n_test": 1000,
+   "top1 by stage (emb, L1..)": [
+    0.11699999868869781,
+    0.21899999678134918,
+    0.24899999797344208,
+    0.31700000166893005,
+    0.34200000762939453,
+    0.3370000123977661,
+    0.38499999046325684,
+    0.4129999876022339,
+    0.4350000023841858,
+    0.45500001311302185,
+    0.4560000002384186,
+    0.44999998807907104,
+    0.4490000009536743,
+    0.4269999861717224
+   ],
+   "top3 by stage": [
+    0.23999999463558197,
+    0.421999990940094,
+    0.4740000069141388,
+    0.5680000185966492,
+    0.5870000123977661,
+    0.6010000109672546,
+    0.621999979019165,
+    0.6669999957084656,
+    0.6819999814033508,
+    0.7089999914169312,
+    0.703000009059906,
+    0.718999981880188,
+    0.6949999928474426,
+    0.6629999876022339
+   ]
+  },
+  "M3 to, a new square (not M1/M2 from/to)": {
+   "n_train": 1035,
+   "n_test": 686,
+   "top1 by stage (emb, L1..)": [
+    0.16763848066329956,
+    0.23760932683944702,
+    0.2521865963935852,
+    0.33236151933670044,
+    0.3644315004348755,
+    0.36297374963760376,
+    0.4052478075027466,
+    0.4183673560619354,
+    0.44606414437294006,
+    0.47230321168899536,
+    0.47521865367889404,
+    0.5189504623413086,
+    0.5102040767669678,
+    0.4737609326839447
+   ],
+   "top3 by stage": [
+    0.3148688077926636,
+    0.45626822113990784,
+    0.5131195187568665,
+    0.5772594809532166,
+    0.590378999710083,
+    0.6195335388183594,
+    0.6574344038963318,
+    0.6938775777816772,
+    0.7011661529541016,
+    0.7230320572853088,
+    0.7332361340522766,
+    0.7390670776367188,
+    0.7317784428596497,
+    0.7026239037513733
+   ]
+  }
+ },
+ "random-init network, best stage (top-1)": {
+  "M1 to (the move being chosen)": 0.10000000149011612,
+  "M2 from (reply's piece)": 0.40299999713897705,
+  "M2 to (reply's square)": 0.04699999839067459,
+  "M2 to, not a recapture on M1's square": 0.08789625018835068,
+  "M3 to (our follow-up square)": 0.11800000071525574,
+  "M3 to, a new square (not M1/M2 from/to)": 0.16763848066329956
+ },
+ "causal (lookup-ablation of the residual at the square)": {
+  "M1 to (the move being chosen)": {
+   "n": 338,
+   "rows": [
+    {
+     "after layer": 1,
+     "target: mean drop in log p(M1)": 0.20281435549259186,
+     "control: mean drop": 0.0007259644917212427,
+     "share where target drop > control drop": 0.88165682554245
+    },
+    {
+     "after layer": 2,
+     "target: mean drop in log p(M1)": 0.5413075089454651,
+     "control: mean drop": 0.0026425339747220278,
+     "share where target drop > control drop": 0.9437869787216187
+    },
+    {
+     "after layer": 3,
+     "target: mean drop in log p(M1)": 0.8096741437911987,
+     "control: mean drop": 0.0033375832717865705,
+     "share where target drop > control drop": 0.9585798978805542
+    },
+    {
+     "after layer": 4,
+     "target: mean drop in log p(M1)": 1.2078591585159302,
+     "control: mean drop": 0.00320508424192667,
+     "share where target drop > control drop": 0.9792899489402771
+    },
+    {
+     "after layer": 5,
+     "target: mean drop in log p(M1)": 1.3802590370178223,
+     "control: mean drop": 0.002481300849467516,
+     "share where target drop > control drop": 0.9792899489402771
+    },
+    {
+     "after layer": 6,
+     "target: mean drop in log p(M1)": 1.6113656759262085,
+     "control: mean drop": 0.0010621229885146022,
+     "share where target drop > control drop": 0.976331353187561
+    },
+    {
+     "after layer": 7,
+     "target: mean drop in log p(M1)": 1.8565407991409302,
+     "control: mean drop": 0.0007714942330494523,
+     "share where target drop > control drop": 0.9940828680992126
+    },
+    {
+     "after layer": 8,
+     "target: mean drop in log p(M1)": 2.027782440185547,
+     "control: mean drop": -0.0009816554374992847,
+     "share where target drop > control drop": 0.9911242723464966
+    },
+    {
+     "after layer": 9,
+     "target: mean drop in log p(M1)": 2.4015438556671143,
+     "control: mean drop": -0.002312665805220604,
+     "share where target drop > control drop": 1.0
+    },
+    {
+     "after layer": 10,
+     "target: mean drop in log p(M1)": 2.7456424236297607,
+     "control: mean drop": -0.0026809219270944595,
+     "share where target drop > control drop": 0.9970414042472839
+    },
+    {
+     "after layer": 11,
+     "target: mean drop in log p(M1)": 3.006103992462158,
+     "control: mean drop": -0.002669690176844597,
+     "share where target drop > control drop": 1.0
+    },
+    {
+     "after layer": 12,
+     "target: mean drop in log p(M1)": 3.5124001502990723,
+     "control: mean drop": -0.0016382152680307627,
+     "share where target drop > control drop": 1.0
+    },
+    {
+     "after layer": 13,
+     "target: mean drop in log p(M1)": 4.036498546600342,
+     "control: mean drop": -0.005446689669042826,
+     "share where target drop > control drop": 1.0
+    }
+   ]
+  },
+  "M2 from (reply's piece)": {
+   "n": 91,
+   "rows": [
+    {
+     "after layer": 1,
+     "target: mean drop in log p(M1)": 0.005195022560656071,
+     "control: mean drop": -0.00010916742030531168,
+     "share where target drop > control drop": 0.4615384638309479
+    },
+    {
+     "after layer": 2,
+     "target: mean drop in log p(M1)": 0.018667567521333694,
+     "control: mean drop": 0.006032900419086218,
+     "share where target drop > control drop": 0.4285714328289032
+    },
+    {
+     "after layer": 3,
+     "target: mean drop in log p(M1)": 0.07898812741041183,
+     "control: mean drop": 0.008524207398295403,
+     "share where target drop > control drop": 0.5494505763053894
+    },
+    {
+     "after layer": 4,
+     "target: mean drop in log p(M1)": 0.10226429998874664,
+     "control: mean drop": 0.02239285409450531,
+     "share where target drop > control drop": 0.450549453496933
+    },
+    {
+     "after layer": 5,
+     "target: mean drop in log p(M1)": 0.1690124273300171,
+     "control: mean drop": 0.03304387256503105,
+     "share where target drop > control drop": 0.5164835453033447
+    },
+    {
+     "after layer": 6,
+     "target: mean drop in log p(M1)": 0.1387932300567627,
+     "control: mean drop": 0.002998876618221402,
+     "share where target drop > control drop": 0.5164835453033447
+    },
+    {
+     "after layer": 7,
+     "target: mean drop in log p(M1)": 0.07529078423976898,
+     "control: mean drop": 0.007052250672131777,
+     "share where target drop > control drop": 0.5054945349693298
+    },
+    {
+     "after layer": 8,
+     "target: mean drop in log p(M1)": 0.0561182014644146,
+     "control: mean drop": 0.011038261465728283,
+     "share where target drop > control drop": 0.5054945349693298
+    },
+    {
+     "after layer": 9,
+     "target: mean drop in log p(M1)": 0.04937645047903061,
+     "control: mean drop": 0.0023025476839393377,
+     "share where target drop > control drop": 0.48351648449897766
+    },
+    {
+     "after layer": 10,
+     "target: mean drop in log p(M1)": 0.07267993688583374,
+     "control: mean drop": -0.005275013856589794,
+     "share where target drop > control drop": 0.48351648449897766
+    },
+    {
+     "after layer": 11,
+     "target: mean drop in log p(M1)": 0.005763905588537455,
+     "control: mean drop": -0.006762496195733547,
+     "share where target drop > control drop": 0.48351648449897766
+    },
+    {
+     "after layer": 12,
+     "target: mean drop in log p(M1)": -0.005940102506428957,
+     "control: mean drop": -0.008153918199241161,
+     "share where target drop > control drop": 0.4615384638309479
+    },
+    {
+     "after layer": 13,
+     "target: mean drop in log p(M1)": -0.01435181312263012,
+     "control: mean drop": -0.005809851922094822,
+     "share where target drop > control drop": 0.1318681389093399
+    }
+   ]
+  },
+  "M2 to, not a recapture on M1's square": {
+   "n": 276,
+   "rows": [
+    {
+     "after layer": 1,
+     "target: mean drop in log p(M1)": -0.01614566333591938,
+     "control: mean drop": 0.002180342562496662,
+     "share where target drop > control drop": 0.30434781312942505
+    },
+    {
+     "after layer": 2,
+     "target: mean drop in log p(M1)": -0.0211627334356308,
+     "control: mean drop": 0.0010708519257605076,
+     "share where target drop > control drop": 0.3297101557254791
+    },
+    {
+     "after layer": 3,
+     "target: mean drop in log p(M1)": -0.02402780018746853,
+     "control: mean drop": 0.001513836206868291,
+     "share where target drop > control drop": 0.31521740555763245
+    },
+    {
+     "after layer": 4,
+     "target: mean drop in log p(M1)": -0.050414685159921646,
+     "control: mean drop": 0.001647921628318727,
+     "share where target drop > control drop": 0.27173912525177
+    },
+    {
+     "after layer": 5,
+     "target: mean drop in log p(M1)": -0.05140463635325432,
+     "control: mean drop": 0.001860014395788312,
+     "share where target drop > control drop": 0.26811593770980835
+    },
+    {
+     "after layer": 6,
+     "target: mean drop in log p(M1)": -0.06701018661260605,
+     "control: mean drop": -0.0004395113210193813,
+     "share where target drop > control drop": 0.26811593770980835
+    },
+    {
+     "after layer": 7,
+     "target: mean drop in log p(M1)": -0.06096808984875679,
+     "control: mean drop": -0.0019716278184205294,
+     "share where target drop > control drop": 0.25
+    },
+    {
+     "after layer": 8,
+     "target: mean drop in log p(M1)": -0.04802873730659485,
+     "control: mean drop": -0.0016036186134442687,
+     "share where target drop > control drop": 0.26811593770980835
+    },
+    {
+     "after layer": 9,
+     "target: mean drop in log p(M1)": -0.035486843436956406,
+     "control: mean drop": -0.0013839140301570296,
+     "share where target drop > control drop": 0.260869562625885
+    },
+    {
+     "after layer": 10,
+     "target: mean drop in log p(M1)": -0.02586304396390915,
+     "control: mean drop": -0.0020062436815351248,
+     "share where target drop > control drop": 0.260869562625885
+    },
+    {
+     "after layer": 11,
+     "target: mean drop in log p(M1)": -0.021259212866425514,
+     "control: mean drop": -0.0014713734854012728,
+     "share where target drop > control drop": 0.27898550033569336
+    },
+    {
+     "after layer": 12,
+     "target: mean drop in log p(M1)": -0.006560369860380888,
+     "control: mean drop": -0.00028910537366755307,
+     "share where target drop > control drop": 0.38768115639686584
+    },
+    {
+     "after layer": 13,
+     "target: mean drop in log p(M1)": 3.4717544622253627e-05,
+     "control: mean drop": -0.003526548855006695,
+     "share where target drop > control drop": 0.2137681096792221
+    }
+   ]
+  },
+  "M3 to, a new square (not M1/M2 from/to)": {
+   "n": 211,
+   "rows": [
+    {
+     "after layer": 1,
+     "target: mean drop in log p(M1)": 0.08848212659358978,
+     "control: mean drop": 0.0065190717577934265,
+     "share where target drop > control drop": 0.7156398296356201
+    },
+    {
+     "after layer": 2,
+     "target: mean drop in log p(M1)": 0.17514735460281372,
+     "control: mean drop": 0.008275800384581089,
+     "share where target drop > control drop": 0.829383909702301
+    },
+    {
+     "after layer": 3,
+     "target: mean drop in log p(M1)": 0.2762097418308258,
+     "control: mean drop": 0.016116440296173096,
+     "share where target drop > control drop": 0.8246445655822754
+    },
+    {
+     "after layer": 4,
+     "target: mean drop in log p(M1)": 0.3627225458621979,
+     "control: mean drop": 0.010149801149964333,
+     "share where target drop > control drop": 0.8483412265777588
+    },
+    {
+     "after layer": 5,
+     "target: mean drop in log p(M1)": 0.4026952385902405,
+     "control: mean drop": 0.009525604546070099,
+     "share where target drop > control drop": 0.8341231942176819
+    },
+    {
+     "after layer": 6,
+     "target: mean drop in log p(M1)": 0.42227548360824585,
+     "control: mean drop": 0.0041879452764987946,
+     "share where target drop > control drop": 0.8388625383377075
+    },
+    {
+     "after layer": 7,
+     "target: mean drop in log p(M1)": 0.465383380651474,
+     "control: mean drop": 0.0019978987984359264,
+     "share where target drop > control drop": 0.8246445655822754
+    },
+    {
+     "after layer": 8,
+     "target: mean drop in log p(M1)": 0.3950539231300354,
+     "control: mean drop": -2.44994862441672e-05,
+     "share where target drop > control drop": 0.8436018824577332
+    },
+    {
+     "after layer": 9,
+     "target: mean drop in log p(M1)": 0.3441866934299469,
+     "control: mean drop": -0.0018517794087529182,
+     "share where target drop > control drop": 0.8104265332221985
+    },
+    {
+     "after layer": 10,
+     "target: mean drop in log p(M1)": 0.24312134087085724,
+     "control: mean drop": -0.002015512902289629,
+     "share where target drop > control drop": 0.7914692163467407
+    },
+    {
+     "after layer": 11,
+     "target: mean drop in log p(M1)": 0.1305725872516632,
+     "control: mean drop": -0.0021257654298096895,
+     "share where target drop > control drop": 0.7393364906311035
+    },
+    {
+     "after layer": 12,
+     "target: mean drop in log p(M1)": -0.009713578969240189,
+     "control: mean drop": -0.0018792161718010902,
+     "share where target drop > control drop": 0.5829383730888367
+    },
+    {
+     "after layer": 13,
+     "target: mean drop in log p(M1)": -0.03872142359614372,
+     "control: mean drop": -0.0033781889360398054,
+     "share where target drop > control drop": 0.2654028534889221
+    }
+   ]
+  }
+ }
+}

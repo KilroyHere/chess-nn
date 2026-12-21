@@ -1,0 +1,424 @@
+{
+ "model": "weights/n9_full_ema",
+ "dev": 1500,
+ "test": 1000,
+ "test items by content of the follow-up square": {
+  "empty": 545,
+  "opponent piece": 455,
+  "own piece": 0
+ },
+ "trained network: probe top-1 by stage (emb, L1..) and content": {
+  "empty": [
+   0.0018348623998463154,
+   0.09541284292936325,
+   0.13577981293201447,
+   0.17614679038524628,
+   0.21284404397010803,
+   0.2495412826538086,
+   0.2880733907222748,
+   0.2972477078437805,
+   0.31192660331726074,
+   0.3412843942642212,
+   0.34495413303375244,
+   0.3963302671909332,
+   0.39266055822372437,
+   0.3541284501552582
+  ],
+  "opponent piece": [
+   0.38241758942604065,
+   0.40439561009407043,
+   0.43516483902931213,
+   0.5164835453033447,
+   0.5428571701049805,
+   0.5472527742385864,
+   0.6087912321090698,
+   0.6329670548439026,
+   0.6461538672447205,
+   0.6637362837791443,
+   0.6439560651779175,
+   0.6571428775787354,
+   0.6637362837791443,
+   0.6373626589775085
+  ],
+  "own piece": [
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  "all": [
+   0.17499999701976776,
+   0.23600000143051147,
+   0.2720000147819519,
+   0.3310000002384186,
+   0.3630000054836273,
+   0.38499999046325684,
+   0.4339999854564667,
+   0.44999998807907104,
+   0.46399998664855957,
+   0.4880000054836273,
+   0.48100000619888306,
+   0.5149999856948853,
+   0.515999972820282,
+   0.4830000102519989
+  ]
+ },
+ "random network (non-zero output projections): probe top-1 by stage": {
+  "empty": [
+   0.0018348623998463154,
+   0.0018348623998463154,
+   0.0,
+   0.0,
+   0.0018348623998463154,
+   0.0,
+   0.0018348623998463154,
+   0.0018348623998463154,
+   0.0,
+   0.0,
+   0.0036697247996926308,
+   0.0018348623998463154,
+   0.0018348623998463154,
+   0.0018348623998463154
+  ],
+  "opponent piece": [
+   0.38241758942604065,
+   0.41318681836128235,
+   0.3890109956264496,
+   0.39120879769325256,
+   0.39340659976005554,
+   0.3978022038936615,
+   0.40219780802726746,
+   0.3956044018268585,
+   0.39340659976005554,
+   0.3890109956264496,
+   0.3890109956264496,
+   0.3890109956264496,
+   0.39120879769325256,
+   0.39340659976005554
+  ],
+  "own piece": [
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN,
+   NaN
+  ],
+  "all": [
+   0.17499999701976776,
+   0.1889999955892563,
+   0.1770000010728836,
+   0.17800000309944153,
+   0.18000000715255737,
+   0.1809999942779541,
+   0.18400000035762787,
+   0.1809999942779541,
+   0.17900000512599945,
+   0.1770000010728836,
+   0.17900000512599945,
+   0.17800000309944153,
+   0.17900000512599945,
+   0.18000000715255737
+  ]
+ },
+ "causal by content of the follow-up square (lookup-ablation; drop in log p(M1))": {
+  "empty": [
+   {
+    "after layer": 1,
+    "n": 339,
+    "target drop": 0.08235733211040497,
+    "control drop": 0.0003439286083448678,
+    "share target > control": 0.7168141603469849
+   },
+   {
+    "after layer": 2,
+    "n": 339,
+    "target drop": 0.16776633262634277,
+    "control drop": 0.0007887894753366709,
+    "share target > control": 0.8082596063613892
+   },
+   {
+    "after layer": 3,
+    "n": 339,
+    "target drop": 0.24256005883216858,
+    "control drop": 0.0006049619987607002,
+    "share target > control": 0.8200590014457703
+   },
+   {
+    "after layer": 4,
+    "n": 339,
+    "target drop": 0.32694166898727417,
+    "control drop": 0.0009941881289705634,
+    "share target > control": 0.8495575189590454
+   },
+   {
+    "after layer": 5,
+    "n": 339,
+    "target drop": 0.3650021255016327,
+    "control drop": 0.0005992247606627643,
+    "share target > control": 0.8112094402313232
+   },
+   {
+    "after layer": 6,
+    "n": 339,
+    "target drop": 0.3693965971469879,
+    "control drop": 0.000886040972545743,
+    "share target > control": 0.8230088353157043
+   },
+   {
+    "after layer": 7,
+    "n": 339,
+    "target drop": 0.4057543873786926,
+    "control drop": 0.001289225067012012,
+    "share target > control": 0.8112094402313232
+   },
+   {
+    "after layer": 8,
+    "n": 339,
+    "target drop": 0.3041440546512604,
+    "control drop": 0.0010123256361111999,
+    "share target > control": 0.8053097128868103
+   },
+   {
+    "after layer": 9,
+    "n": 339,
+    "target drop": 0.248326376080513,
+    "control drop": 0.00024320870579686016,
+    "share target > control": 0.7876105904579163
+   },
+   {
+    "after layer": 10,
+    "n": 339,
+    "target drop": 0.1687397062778473,
+    "control drop": -0.0013341724406927824,
+    "share target > control": 0.764011800289154
+   },
+   {
+    "after layer": 11,
+    "n": 339,
+    "target drop": 0.10476216673851013,
+    "control drop": -0.0019507798133417964,
+    "share target > control": 0.7168141603469849
+   },
+   {
+    "after layer": 12,
+    "n": 339,
+    "target drop": -0.015690766274929047,
+    "control drop": -0.0004889093688689172,
+    "share target > control": 0.5545722842216492
+   },
+   {
+    "after layer": 13,
+    "n": 339,
+    "target drop": -0.04047049954533577,
+    "control drop": -0.0039935968816280365,
+    "share target > control": 0.2861357033252716
+   }
+  ],
+  "opponent piece": [
+   {
+    "after layer": 1,
+    "n": 113,
+    "target drop": 0.06399817019701004,
+    "control drop": -0.000933799659833312,
+    "share target > control": 0.778761088848114
+   },
+   {
+    "after layer": 2,
+    "n": 113,
+    "target drop": 0.15201357007026672,
+    "control drop": 0.002283993875607848,
+    "share target > control": 0.752212405204773
+   },
+   {
+    "after layer": 3,
+    "n": 113,
+    "target drop": 0.27755460143089294,
+    "control drop": 0.0014650237280875444,
+    "share target > control": 0.7433628439903259
+   },
+   {
+    "after layer": 4,
+    "n": 113,
+    "target drop": 0.4457208812236786,
+    "control drop": 0.0006567216478288174,
+    "share target > control": 0.778761088848114
+   },
+   {
+    "after layer": 5,
+    "n": 113,
+    "target drop": 0.5216178297996521,
+    "control drop": 0.004715259186923504,
+    "share target > control": 0.8141592741012573
+   },
+   {
+    "after layer": 6,
+    "n": 113,
+    "target drop": 0.7064937353134155,
+    "control drop": 0.002932400908321142,
+    "share target > control": 0.8407079577445984
+   },
+   {
+    "after layer": 7,
+    "n": 113,
+    "target drop": 0.7513449192047119,
+    "control drop": -0.000590930983889848,
+    "share target > control": 0.8407079577445984
+   },
+   {
+    "after layer": 8,
+    "n": 113,
+    "target drop": 0.5813655853271484,
+    "control drop": 0.0013673835201188922,
+    "share target > control": 0.8584070801734924
+   },
+   {
+    "after layer": 9,
+    "n": 113,
+    "target drop": 0.49259671568870544,
+    "control drop": 0.00239854515530169,
+    "share target > control": 0.8584070801734924
+   },
+   {
+    "after layer": 10,
+    "n": 113,
+    "target drop": 0.34803611040115356,
+    "control drop": 0.0004990309826098382,
+    "share target > control": 0.8584070801734924
+   },
+   {
+    "after layer": 11,
+    "n": 113,
+    "target drop": 0.20354579389095306,
+    "control drop": -0.0006508574006147683,
+    "share target > control": 0.7876105904579163
+   },
+   {
+    "after layer": 12,
+    "n": 113,
+    "target drop": 0.010323971509933472,
+    "control drop": -0.0013194024795666337,
+    "share target > control": 0.6106194853782654
+   },
+   {
+    "after layer": 13,
+    "n": 113,
+    "target drop": -0.025211354717612267,
+    "control drop": -0.0018010090570896864,
+    "share target > control": 0.17699114978313446
+   }
+  ],
+  "own piece": [],
+  "all": [
+   {
+    "after layer": 1,
+    "n": 452,
+    "target drop": 0.07776754349470139,
+    "control drop": 2.4496519472450018e-05,
+    "share target > control": 0.732300877571106
+   },
+   {
+    "after layer": 2,
+    "n": 452,
+    "target drop": 0.16382811963558197,
+    "control drop": 0.0011625905754044652,
+    "share target > control": 0.7942478060722351
+   },
+   {
+    "after layer": 3,
+    "n": 452,
+    "target drop": 0.2513086795806885,
+    "control drop": 0.0008199775475077331,
+    "share target > control": 0.8008849620819092
+   },
+   {
+    "after layer": 4,
+    "n": 452,
+    "target drop": 0.3566364645957947,
+    "control drop": 0.0009098212467506528,
+    "share target > control": 0.8318583965301514
+   },
+   {
+    "after layer": 5,
+    "n": 452,
+    "target drop": 0.40415605902671814,
+    "control drop": 0.001628233352676034,
+    "share target > control": 0.8119469285011292
+   },
+   {
+    "after layer": 6,
+    "n": 452,
+    "target drop": 0.453670859336853,
+    "control drop": 0.00139763078186661,
+    "share target > control": 0.8274336457252502
+   },
+   {
+    "after layer": 7,
+    "n": 452,
+    "target drop": 0.49215200543403625,
+    "control drop": 0.00081918592331931,
+    "share target > control": 0.8185840845108032
+   },
+   {
+    "after layer": 8,
+    "n": 452,
+    "target drop": 0.373449444770813,
+    "control drop": 0.001101090107113123,
+    "share target > control": 0.8185840845108032
+   },
+   {
+    "after layer": 9,
+    "n": 452,
+    "target drop": 0.309393972158432,
+    "control drop": 0.0007820427999831736,
+    "share target > control": 0.8053097128868103
+   },
+   {
+    "after layer": 10,
+    "n": 452,
+    "target drop": 0.21356379985809326,
+    "control drop": -0.0008758715121075511,
+    "share target > control": 0.7876105904579163
+   },
+   {
+    "after layer": 11,
+    "n": 452,
+    "target drop": 0.12945806980133057,
+    "control drop": -0.0016257991082966328,
+    "share target > control": 0.7345132827758789
+   },
+   {
+    "after layer": 12,
+    "n": 452,
+    "target drop": -0.009187080897390842,
+    "control drop": -0.0006965327775105834,
+    "share target > control": 0.5685840845108032
+   },
+   {
+    "after layer": 13,
+    "n": 452,
+    "target drop": -0.03665571287274361,
+    "control drop": -0.003445450449362397,
+    "share target > control": 0.258849561214447
+   }
+  ]
+ }
+}
