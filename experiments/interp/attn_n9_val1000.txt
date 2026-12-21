@@ -1,0 +1,73 @@
+weights/n9_full_ema: 1000 positions, queries = the side to move's pieces
+
+chance (uniform attention): knight offset 7.7%, own file, behind 2.3%, diagonal neighbour 4.7%, own square 1.6%
+
+layer 1
+  head 1: entropy 3.21 | knight offset 4% (biases alone 4%) | own file, behind 22% (biases alone 25%) | diagonal neighbour 3% (biases alone 3%) | own square 8% (biases alone 5%) | distance to biases-only 0.27, to content-only 0.42
+          strongest pattern: own file, behind 22% vs chance 2.3%; position table alone 19%, relation input alone 3%, content alone 2%
+  head 2: entropy 3.62 | knight offset 9% (biases alone 10%) | own file, behind 4% (biases alone 5%) | diagonal neighbour 12% (biases alone 11%) | own square 7% (biases alone 5%) | distance to biases-only 0.22, to content-only 0.24
+          strongest pattern: own square 7% vs chance 1.6%; position table alone 6%, relation input alone 1%, content alone 2%
+  head 3: entropy 2.28 | knight offset 3% (biases alone 3%) | own file, behind 1% (biases alone 2%) | diagonal neighbour 2% (biases alone 2%) | own square 2% (biases alone 2%) | distance to biases-only 0.22, to content-only 0.71
+          strongest pattern: own square 2% vs chance 1.6%; position table alone 3%, relation input alone 1%, content alone 2%
+  head 4: entropy 3.29 | knight offset 12% (biases alone 12%) | own file, behind 5% (biases alone 4%) | diagonal neighbour 13% (biases alone 12%) | own square 5% (biases alone 4%) | distance to biases-only 0.26, to content-only 0.33
+          strongest pattern: own square 5% vs chance 1.6%; position table alone 5%, relation input alone 1%, content alone 3%
+  head 5: entropy 3.22 | knight offset 7% (biases alone 8%) | own file, behind 4% (biases alone 3%) | diagonal neighbour 5% (biases alone 5%) | own square 0% (biases alone 0%) | distance to biases-only 0.58, to content-only 0.10
+          strongest pattern: own file, behind 4% vs chance 2.3%; position table alone 2%, relation input alone 3%, content alone 3%
+  head 6: entropy 2.62 | knight offset 4% (biases alone 3%) | own file, behind 2% (biases alone 1%) | diagonal neighbour 9% (biases alone 5%) | own square 4% (biases alone 1%) | distance to biases-only 0.73, to content-only 0.21
+          strongest pattern: own square 4% vs chance 1.6%; position table alone 1%, relation input alone 2%, content alone 7%
+  head 7: entropy 1.90 | knight offset 3% (biases alone 6%) | own file, behind 1% (biases alone 2%) | diagonal neighbour 1% (biases alone 3%) | own square 60% (biases alone 17%) | distance to biases-only 0.57, to content-only 0.47
+          strongest pattern: own square 60% vs chance 1.6%; position table alone 14%, relation input alone 2%, content alone 13%
+  head 8: entropy 3.03 | knight offset 12% (biases alone 11%) | own file, behind 2% (biases alone 2%) | diagonal neighbour 11% (biases alone 9%) | own square 6% (biases alone 1%) | distance to biases-only 0.54, to content-only 0.27
+          strongest pattern: own square 6% vs chance 1.6%; position table alone 1%, relation input alone 1%, content alone 8%
+
+layer 7
+  head 1: entropy 3.18 | knight offset 10% (biases alone 9%) | own file, behind 5% (biases alone 3%) | diagonal neighbour 13% (biases alone 9%) | own square 5% (biases alone 2%) | distance to biases-only 0.41, to content-only 0.24
+          strongest pattern: own square 5% vs chance 1.6%; position table alone 2%, relation input alone 1%, content alone 5%
+  head 2: entropy 3.66 | knight offset 4% (biases alone 2%) | own file, behind 1% (biases alone 1%) | diagonal neighbour 1% (biases alone 0%) | own square 0% (biases alone 0%) | distance to biases-only 0.34, to content-only 0.33
+          strongest pattern: knight offset 4% vs chance 7.7%; position table alone 4%, relation input alone 5%, content alone 10%
+  head 3: entropy 2.13 | knight offset 1% (biases alone 1%) | own file, behind 0% (biases alone 1%) | diagonal neighbour 19% (biases alone 19%) | own square 0% (biases alone 0%) | distance to biases-only 0.23, to content-only 0.81
+          strongest pattern: diagonal neighbour 19% vs chance 4.7%; position table alone 16%, relation input alone 7%, content alone 5%
+  head 4: entropy 3.51 | knight offset 13% (biases alone 8%) | own file, behind 1% (biases alone 1%) | diagonal neighbour 2% (biases alone 1%) | own square 0% (biases alone 0%) | distance to biases-only 0.38, to content-only 0.34
+          strongest pattern: knight offset 13% vs chance 7.7%; position table alone 10%, relation input alone 6%, content alone 9%
+  head 5: entropy 2.73 | knight offset 4% (biases alone 4%) | own file, behind 8% (biases alone 10%) | diagonal neighbour 18% (biases alone 20%) | own square 0% (biases alone 0%) | distance to biases-only 0.29, to content-only 0.66
+          strongest pattern: diagonal neighbour 18% vs chance 4.7%; position table alone 9%, relation input alone 18%, content alone 4%
+  head 6: entropy 3.42 | knight offset 14% (biases alone 14%) | own file, behind 2% (biases alone 6%) | diagonal neighbour 11% (biases alone 19%) | own square 0% (biases alone 0%) | distance to biases-only 0.41, to content-only 0.31
+          strongest pattern: diagonal neighbour 11% vs chance 4.7%; position table alone 7%, relation input alone 16%, content alone 4%
+  head 7: entropy 3.59 | knight offset 11% (biases alone 11%) | own file, behind 4% (biases alone 3%) | diagonal neighbour 14% (biases alone 13%) | own square 1% (biases alone 1%) | distance to biases-only 0.23, to content-only 0.30
+          strongest pattern: diagonal neighbour 14% vs chance 4.7%; position table alone 13%, relation input alone 6%, content alone 5%
+  head 8: entropy 2.84 | knight offset 61% (biases alone 60%) | own file, behind 0% (biases alone 0%) | diagonal neighbour 6% (biases alone 6%) | own square 0% (biases alone 0%) | distance to biases-only 0.16, to content-only 0.59
+          strongest pattern: knight offset 61% vs chance 7.7%; position table alone 17%, relation input alone 42%, content alone 8%
+
+layer 13
+  head 1: entropy 2.82 | knight offset 48% (biases alone 48%) | own file, behind 2% (biases alone 2%) | diagonal neighbour 7% (biases alone 6%) | own square 0% (biases alone 0%) | distance to biases-only 0.20, to content-only 0.59
+          strongest pattern: knight offset 48% vs chance 7.7%; position table alone 11%, relation input alone 43%, content alone 8%
+  head 2: entropy 2.58 | knight offset 11% (biases alone 8%) | own file, behind 3% (biases alone 2%) | diagonal neighbour 7% (biases alone 4%) | own square 1% (biases alone 0%) | distance to biases-only 0.68, to content-only 0.10
+          strongest pattern: diagonal neighbour 7% vs chance 4.7%; position table alone 5%, relation input alone 4%, content alone 8%
+  head 3: entropy 2.34 | knight offset 5% (biases alone 7%) | own file, behind 29% (biases alone 21%) | diagonal neighbour 11% (biases alone 11%) | own square 0% (biases alone 0%) | distance to biases-only 0.34, to content-only 0.62
+          strongest pattern: own file, behind 29% vs chance 2.3%; position table alone 11%, relation input alone 7%, content alone 4%
+  head 4: entropy 3.48 | knight offset 11% (biases alone 8%) | own file, behind 4% (biases alone 2%) | diagonal neighbour 8% (biases alone 5%) | own square 1% (biases alone 0%) | distance to biases-only 0.46, to content-only 0.07
+          strongest pattern: diagonal neighbour 8% vs chance 4.7%; position table alone 4%, relation input alone 6%, content alone 7%
+  head 5: entropy 2.98 | knight offset 10% (biases alone 8%) | own file, behind 3% (biases alone 2%) | diagonal neighbour 6% (biases alone 4%) | own square 0% (biases alone 0%) | distance to biases-only 0.55, to content-only 0.12
+          strongest pattern: own file, behind 3% vs chance 2.3%; position table alone 2%, relation input alone 2%, content alone 3%
+  head 6: entropy 3.16 | knight offset 18% (biases alone 16%) | own file, behind 4% (biases alone 5%) | diagonal neighbour 21% (biases alone 21%) | own square 0% (biases alone 0%) | distance to biases-only 0.31, to content-only 0.39
+          strongest pattern: diagonal neighbour 21% vs chance 4.7%; position table alone 8%, relation input alone 16%, content alone 7%
+  head 7: entropy 3.45 | knight offset 7% (biases alone 6%) | own file, behind 1% (biases alone 1%) | diagonal neighbour 2% (biases alone 1%) | own square 0% (biases alone 0%) | distance to biases-only 0.45, to content-only 0.25
+          strongest pattern: knight offset 7% vs chance 7.7%; position table alone 6%, relation input alone 7%, content alone 8%
+  head 8: entropy 2.73 | knight offset 5% (biases alone 5%) | own file, behind 2% (biases alone 2%) | diagonal neighbour 45% (biases alone 43%) | own square 4% (biases alone 3%) | distance to biases-only 0.23, to content-only 0.60
+          strongest pattern: diagonal neighbour 45% vs chance 4.7%; position table alone 18%, relation input alone 21%, content alone 5%
+
+logit lens vs Stockfish's best move
+  Stockfish's best move is a capture in 21% of positions
+  layer  1: top-1 = Stockfish 28% | = final layer 30% | top move is a capture 60%
+  layer  2: top-1 = Stockfish 32% | = final layer 34% | top move is a capture 56%
+  layer  3: top-1 = Stockfish 35% | = final layer 38% | top move is a capture 56%
+  layer  4: top-1 = Stockfish 36% | = final layer 41% | top move is a capture 45%
+  layer  5: top-1 = Stockfish 38% | = final layer 43% | top move is a capture 41%
+  layer  6: top-1 = Stockfish 40% | = final layer 47% | top move is a capture 36%
+  layer  7: top-1 = Stockfish 43% | = final layer 50% | top move is a capture 33%
+  layer  8: top-1 = Stockfish 43% | = final layer 52% | top move is a capture 37%
+  layer  9: top-1 = Stockfish 46% | = final layer 58% | top move is a capture 32%
+  layer 10: top-1 = Stockfish 50% | = final layer 64% | top move is a capture 26%
+  layer 11: top-1 = Stockfish 54% | = final layer 71% | top move is a capture 25%
+  layer 12: top-1 = Stockfish 55% | = final layer 75% | top move is a capture 23%
+  layer 13: top-1 = Stockfish 63% | = final layer 100% | top move is a capture 24%
