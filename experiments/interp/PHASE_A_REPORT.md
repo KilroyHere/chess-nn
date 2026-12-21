@@ -1,0 +1,170 @@
+# Phase A report: how the 9M network plays
+
+Subject: `weights/n9_full_ema` (8.66M parameters, 13 layers × 8 heads, width 256; told board relations and
+a learned per-offset position table in every attention layer). The 1M model `weights/l1long_d14_ema` serves
+as a comparison. Starting point: `REPORT.md` (first study). Each step has its own write-up with numbers,
+controls and caveats:
+
+| Step | Write-up | Main tools |
+|---|---|---|
+| A1 head atlas (all 104 heads) | [A1_head_atlas.md](A1_head_atlas.md), [atlas_n9.md](atlas_n9.md) | `tools/head_atlas.py` |
+| A2 the layer-1 core | [A2_layer1_core.md](A2_layer1_core.md) | `tools/l1_core.py` |
+| A3 mistakes and overthinking | [A3_mistakes.md](A3_mistakes.md) | `tools/mistakes*.py` |
+| A4 the queen head | [A4_queen_head.md](A4_queen_head.md) | `tools/queen_head.py` |
+| A5 causal tracing on minimal pairs | [A5_causal_tracing.md](A5_causal_tracing.md) | `tools/causal_trace.py` |
+| A6 1M vs 9M | [A6_1m_vs_9m.md](A6_1m_vs_9m.md) | `tools/compare_models.py` |
+| A7 policy and value heads | [A7_policy_value_heads.md](A7_policy_value_heads.md) | `tools/policy_value.py` |
+| A8 sparse features | [A8_sparse_features.md](A8_sparse_features.md) | `tools/sae.py` |
+
+Everything ran on the session's CPU (4 cores); no GPU and no paid API was used. Shared infrastructure for
+Phase B: `tools/hooked.py` (one hookable forward pass for both models, checked against `pt/model.py` to
+3e-5; fixed `dev`/`test`/`reserve` splits of the validation file; a fixed puzzle split).
+
+## What is understood
+
+**1. How the board gets in.** The input embedding is tiny (norm ~45). Layer 1 re-embeds the board at the
+scale the rest of the network works at (~70,000).
+- Two heads do most of it: L1.7 (attends to its own square) and L1.6.
+- Both can be replaced by a fixed (square, piece) lookup table at a cost of 0.5 points of agreement with
+  Stockfish (A2). Mean-ablating either loses 19–36 points.
+- So the "most important heads" are infrastructure, not reasoning.
+- The 1M model does the same with five heads (A6).
+
+**2. The network is told the geometry, and mostly reads it.**
+- Removing the relation input drops agreement from 56.5% to 16.9% (REPORT, A6).
+- Two thirds of all heads have attention patterns closer to what the given relations and position table
+  produce alone than to what content produces; 55 of 104 heads mainly read one relation (A1).
+- Clean relations alone do not settle a decision, though: on minimal pairs they restore 5% (A5). The
+  network processes them over the first few layers.
+
+**3. A few learned specialists, one understood end to end.** Six heads track a particular piece by
+content (A1). The last-layer queen head is a **queen-in-danger** head (A4):
+- It attends to the own queen 50% of the time when the queen is attacked, against 10% when it is safe.
+- The "attacked" signal sits in the queen's own key: swapping keys between positions moves the attention.
+- It raises queen moves.
+- The 1M model has the same head with the same behaviour (A6).
+
+**4. Where a decision lives.** On 400 minimal pairs (one piece removed flips the move; Stockfish agrees in
+90%):
+- The information starts on the edited square and leaves it within a few layers.
+- It passes through other squares mid-network and collects on the **to-square of the chosen move** (61% of
+  the effect by the last layer).
+- The from-square carries almost none (A5).
+- Consistent with this, the policy's legal-move logits are 97% additive in (from, to) (A7).
+
+**5. How it makes mistakes.**
+- Mistakes are rare on ordinary positions: 2.8% of moves lose ≥10 points of win probability.
+- On puzzles it fails 17% of first moves whose point is a consequence, against 1% where the motif is
+  visible on the board now (A3).
+- **Found then discarded.** In 62% of puzzle failures the tuned lens shows the right move as top choice at
+  some middle layer, about twice the rate for an ordinary runner-up in correct positions (70% vs 37% at
+  final rank 2).
+- **The reply is known one move too late.** After its own mistake, the network as the opponent finds the
+  refutation 78% of the time. Its value head, before that reply, underrates the opponent by 9 points.
+- Search fixes this: MCTS-128 raises puzzle first moves from 89.8% to 99.0% right (A3).
+
+**6. Heads of the network.**
+- The policy knows nothing about legality: 0.8% of its unmasked mass is on legal moves.
+- Every last-layer head sharpens the chosen move.
+- The value head matches Stockfish (r 0.973, calibrated), and its piece values are pawn 1 : knight 3.6 :
+  bishop 3.9 : rook 4.5 : queen 6.8 in the middlegame (A7).
+
+**7. Sparse dictionaries are faithful, but simple labels don't explain them.**
+- TopK dictionaries at layers 4, 8 and 12 splice back into the network at KL ≤ 0.034, against 0.17–0.38
+  for a PCA of the same size.
+- Only ~2% of their features match one of 21 simple chess labels.
+- A dictionary on a *randomly initialised* network matches simple labels just as well, since board facts
+  are input.
+- The trained network has better single features only for tactical facts: hanging pieces, pins, and the
+  square Stockfish moves to (A8). That is the case for Phase B's LLM labelling with a random-feature control.
+
+**8. The 1M and 9M are the same kind of network.** They share the layer-1 lookup, reliance on told
+relations, the queen trackers and the threat map. Residual-stream CKA is 0.8 for matched layers, and they
+play the same move 86% of the time. The 9M settles its move earlier: half of final moves are on top by 46%
+of the depth, against 75% for the 1M (A6).
+
+## What is not understood
+
+- **The middle of the network.** Layers 3–10 hold 80 heads, most of them geometry readers or "distributed",
+  and no single head matters much (ablation KL ≤ 0.04 each). What they compute together, for example how a
+  consequence two moves ahead is (or is not) represented, is open. Head-level tools have reached their
+  limit here; sparse features (A8) are the next step.
+- **The MLPs.** All analysis so far is on attention and the residual stream. The MLPs (2× width) were not
+  dissected; transcoders were not trained.
+- **Why mistakes happen when the right move was found.** A3 shows *that* late layers drop a move they had.
+  It does not show *which* computation drops it. Steering against it (Sandmann et al. recovered 72% in
+  Leela) was not tried.
+- **Why layer 1 is a lookup.** The optimiser-scale explanation (A2) is a hypothesis; testing it needs
+  retraining.
+- **Look-ahead.** No probe yet for whether the opponent's best reply is represented when choosing a move
+  (Jenner et al. style). A3's reply test is behavioural.
+
+## Phase B proposal: can an LLM read this network's reasoning from its activations?
+
+**Question.** On held-out positions, does an LLM given white-box information about the 9M network predict
+what the network does, and especially its mistakes, better than an LLM given only the board, the move and
+Stockfish's analysis? Positive or negative, the answer is publishable (Pando, CMU 2026, found that SAEs and
+circuit tracing gave no reliable gain on small language models; no one has run this on a strong game network).
+
+**Subject.** 9M main; 1M for transfer (do explanations built on one predict the other?). Model choice is the
+user's; this is the default.
+
+**Items** (all from splits Phase A did not use to choose features or tune anything):
+
+| Task | Items | Source |
+|---|---|---|
+| T1 predict the network's move | 400 | val `reserve` split: 200 random, 200 where it disagrees with Stockfish |
+| T2 predict whether it errs, and which wrong move | 400 | 200 mistakes + 200 correct, from `reserve` (catalogue extended) and puzzle `test` |
+| T3 predict the effect of a one-piece edit | 450 | 300 flipping minimal pairs (puzzle `test` split; A5 method) + 150 non-flipping edits |
+| T4 predict the effect of ablating cited features | 200 | from the features the arms cite |
+| total | ~1,450 | |
+
+**Arms** (what the predicting LLM sees, on top of the item):
+
+| Arm | Sees |
+|---|---|
+| A control | board (FEN + diagram), legal moves, Stockfish's top lines and values |
+| B features | A + the most active sparse features on the relevant squares, with LLM-written labels (A8 dictionaries, extended) |
+| C attribution | A + gradient / relevance attribution of the move logits to squares and layers |
+| D both | A + B + C |
+| E leak check | A + features and attribution taken from a *different* position, to catch prompts that help without being about this network |
+
+**Simulators.** Two strong LLMs (default Claude Opus 5.6 and Claude Sonnet 5.6), plus Claude Haiku 5.5 as
+a cheap third reading of how much depends on model strength. We write the analysis plan, metrics and
+significance tests down and commit them before any arm is scored.
+
+**Feature labelling.** Label the features that occur on Phase B items (at most ~6,000 across 3 layers), each
+from its top-activating positions, then score every label by how well it predicts activations on held-out
+positions, against a random-feature baseline (the leela-sae failure mode).
+
+**Cost (firm estimate).** Prices per million input/output tokens, from the current Claude API reference:
+
+| Model | Input | Output |
+|---|---|---|
+| Opus 5.6 | $4 | $20 |
+| Sonnet 5.6 | $2 | $10 |
+| Haiku 5.5 | $0.10 | $0.50 |
+
+The Message Batches API is 50% off; everything here is offline, so all of it can go through batches.
+Assumptions per prediction call: 2,500 input tokens (instructions ~1,000 cached, board and arm material
+~1,500) and 1,000 output tokens (low-effort thinking plus answer). 1,450 items × 5 arms = 7,250 calls per
+simulator.
+
+| Line | Tokens | Cost at list price | With Batches (−50%) |
+|---|---|---|---|
+| Opus 5.6, 7,250 calls | 18.1M in / 7.3M out | $218 | **$109** |
+| Sonnet 5.6, 7,250 calls | 18.1M in / 7.3M out | $109 | **$54** |
+| Haiku 5.5, 7,250 calls | 18.1M in / 7.3M out | $5 | **$3** |
+| Feature labels + label scoring (Sonnet 5.6, ≤6,000 features, ~3.5K in / 0.6K out each) | 21M in / 3.6M out | $78 | **$39** |
+| Pilot (100 items × 5 arms × 3 simulators, before the full run) | ~1.3M in / 0.5M out | ~$14 | **$7** |
+| **Total** | | ~$424 | **~$212** |
+
+Proposed cap: **$300** with Batches (40% contingency for re-runs and longer-than-assumed thinking). The pilot
+measures the real tokens per call before the full run; if the per-call cost is more than 30% above the
+assumption, we stop and re-estimate before continuing. Compute stays on this CPU: free, about a day of
+wall-clock time for activations, attribution and more minimal pairs. Optional: about 1 GPU-hour (~$1–2
+spot) to train dictionaries on all 13 layers and MLP transcoders, instead of three layers on CPU.
+
+**What the user decides before Phase B:** the subject model (default 9M), the LLM budget (proposed cap
+$300) and the simulator models; then the API key, requested through the session's credential form, only
+after the go.

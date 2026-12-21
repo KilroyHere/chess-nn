@@ -1,0 +1,172 @@
+{
+ "model": "weights/n9_full_ema",
+ "latents": 2048,
+ "k": 32,
+ "steps": 2500,
+ "dev positions": 10000,
+ "test positions": 1000,
+ "layers": {
+  "4": {
+   "fvu": 0.07047952711582184,
+   "alive latents": 2048,
+   "mean active per token": 32.0,
+   "best latent AUC per label": {
+    "own pawn": 0.9772460460662842,
+    "own knight": 1.0,
+    "own bishop": 1.0,
+    "own rook": 1.0,
+    "own queen": 0.9999998211860657,
+    "own king": 1.0,
+    "opponent pawn": 0.999602735042572,
+    "opponent knight": 1.0,
+    "opponent bishop": 0.9999998807907104,
+    "opponent rook": 1.0,
+    "opponent queen": 1.0,
+    "opponent king": 1.0,
+    "empty": 0.5679344534873962,
+    "attacked by opponent": 0.6332781314849854,
+    "defended by own": 0.6103835701942444,
+    "own piece hanging (attacked, undefended)": 0.9768280982971191,
+    "opponent piece hanging (attacked by us, undefended)": 0.9433733820915222,
+    "own piece pinned to the king": 0.8230583667755127,
+    "own king in check": 0.9999996423721313,
+    "Stockfish from-square": 0.6992848515510559,
+    "Stockfish to-square": 0.6202488541603088
+   },
+   "labels covered (best AUC >= 0.9)": 15,
+   "alive latents whose best label AUC >= 0.9": 0.02685546875,
+   "alive latents whose best label AUC >= 0.75": 0.06982421875,
+   "splice: SAE reconstruction": {
+    "agreement": 0.5519999861717224,
+    "kl": 0.02106384187936783
+   },
+   "splice: 32-component PCA": {
+    "agreement": 0.45899999141693115,
+    "kl": 0.31339114904403687
+   },
+   "splice: dev mean": {
+    "agreement": 0.09799999743700027,
+    "kl": 1.774505376815796
+   }
+  },
+  "8": {
+   "fvu": 0.10275044292211533,
+   "alive latents": 2048,
+   "mean active per token": 32.0,
+   "best latent AUC per label": {
+    "own pawn": 1.0,
+    "own knight": 0.9999945163726807,
+    "own bishop": 0.9999998807907104,
+    "own rook": 0.9999996423721313,
+    "own queen": 1.0,
+    "own king": 0.9999999403953552,
+    "opponent pawn": 0.9945722222328186,
+    "opponent knight": 0.996414065361023,
+    "opponent bishop": 0.9995661377906799,
+    "opponent rook": 0.9996241927146912,
+    "opponent queen": 0.9984437823295593,
+    "opponent king": 1.0,
+    "empty": 0.5651382803916931,
+    "attacked by opponent": 0.6109445095062256,
+    "defended by own": 0.5940004587173462,
+    "own piece hanging (attacked, undefended)": 0.8557093739509583,
+    "opponent piece hanging (attacked by us, undefended)": 0.9101287722587585,
+    "own piece pinned to the king": 0.8793255090713501,
+    "own king in check": 1.0,
+    "Stockfish from-square": 0.6398085951805115,
+    "Stockfish to-square": 0.6091634631156921
+   },
+   "labels covered (best AUC >= 0.9)": 14,
+   "alive latents whose best label AUC >= 0.9": 0.01904296875,
+   "alive latents whose best label AUC >= 0.75": 0.05224609375,
+   "splice: SAE reconstruction": {
+    "agreement": 0.546999990940094,
+    "kl": 0.03414362668991089
+   },
+   "splice: 32-component PCA": {
+    "agreement": 0.4350000023841858,
+    "kl": 0.3770361840724945
+   },
+   "splice: dev mean": {
+    "agreement": 0.08399999886751175,
+    "kl": 1.774505376815796
+   }
+  },
+  "12": {
+   "fvu": 0.11621280759572983,
+   "alive latents": 2048,
+   "mean active per token": 32.0,
+   "best latent AUC per label": {
+    "own pawn": 0.9994979500770569,
+    "own knight": 0.9999999403953552,
+    "own bishop": 0.9999998807907104,
+    "own rook": 1.0,
+    "own queen": 0.9999998807907104,
+    "own king": 0.9999999403953552,
+    "opponent pawn": 0.9970530867576599,
+    "opponent knight": 0.9363417029380798,
+    "opponent bishop": 0.9008736610412598,
+    "opponent rook": 0.8823432922363281,
+    "opponent queen": 0.9835060238838196,
+    "opponent king": 0.9944438338279724,
+    "empty": 0.5686275362968445,
+    "attacked by opponent": 0.6149132251739502,
+    "defended by own": 0.5943016409873962,
+    "own piece hanging (attacked, undefended)": 0.7983246445655823,
+    "opponent piece hanging (attacked by us, undefended)": 0.925943911075592,
+    "own piece pinned to the king": 0.9010103344917297,
+    "own king in check": 0.9999569058418274,
+    "Stockfish from-square": 0.7534247636795044,
+    "Stockfish to-square": 0.7221783995628357
+   },
+   "labels covered (best AUC >= 0.9)": 14,
+   "alive latents whose best label AUC >= 0.9": 0.01904296875,
+   "alive latents whose best label AUC >= 0.75": 0.0478515625,
+   "splice: SAE reconstruction": {
+    "agreement": 0.550000011920929,
+    "kl": 0.02961724065244198
+   },
+   "splice: 32-component PCA": {
+    "agreement": 0.49799999594688416,
+    "kl": 0.16663023829460144
+   },
+   "splice: dev mean": {
+    "agreement": 0.08299999684095383,
+    "kl": 1.774505376815796
+   }
+  }
+ },
+ "random-init control": {
+  "8": {
+   "fvu": 4.003785943496041e-05,
+   "alive latents": 1551,
+   "mean active per token": 30.085281372070312,
+   "best latent AUC per label": {
+    "own pawn": 1.0000001192092896,
+    "own knight": 1.0000001192092896,
+    "own bishop": 0.9999998807907104,
+    "own rook": 1.0000001192092896,
+    "own queen": 1.0,
+    "own king": 1.0000001192092896,
+    "opponent pawn": 1.0000001192092896,
+    "opponent knight": 1.0000001192092896,
+    "opponent bishop": 1.0000001192092896,
+    "opponent rook": 1.0,
+    "opponent queen": 1.0,
+    "opponent king": 1.0000001192092896,
+    "empty": 0.8557977676391602,
+    "attacked by opponent": 0.5612791776657104,
+    "defended by own": 0.5670756101608276,
+    "own piece hanging (attacked, undefended)": 0.8424215316772461,
+    "opponent piece hanging (attacked by us, undefended)": 0.8631206750869751,
+    "own piece pinned to the king": 0.8176970481872559,
+    "own king in check": 0.9936398863792419,
+    "Stockfish from-square": 0.7978904247283936,
+    "Stockfish to-square": 0.5423191785812378
+   },
+   "labels covered (best AUC >= 0.9)": 13,
+   "alive latents whose best label AUC >= 0.9": 0.07414571195840836,
+   "alive latents whose best label AUC >= 0.75": 0.08446163684129715
+  }
+ }
+}
