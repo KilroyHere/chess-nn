@@ -8,6 +8,8 @@ class Store {
     this.model = "n9";
     this.mode = "pass";
     this.human = "w";
+    this.lens = "best";
+    this.analysis = null; // the latest one-pass read of the current position (see app.js)
     this.redo = [];
     this.handlers = {};
   }

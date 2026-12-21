@@ -5,16 +5,20 @@ import { sqIndex, sqName } from "./net.js";
 const FILES = "abcdefgh";
 
 export class Board {
-  /** el: container. onMove(from, to) is called for a user move; canMove(sq) says if a piece may be picked up. */
-  constructor(el, { onMove, legalFrom }) {
+  /** el: container. onMove(from, to) is called for a user move; legalFrom(sq) lists where a piece may go;
+   * onSquare(sq) hears every square pressed (the lenses use it to pick the square they look from). */
+  constructor(el, { onMove, legalFrom, onSquare }) {
     this.el = el;
     this.onMove = onMove;
+    this.onSquare = onSquare;
     this.legalFrom = legalFrom; // sq -> [target squares]
     this.white = true; // orientation
     this.pieces = new Map(); // square -> img
     el.classList.add("board");
-    el.innerHTML = `<div class="sq-layer"></div><div class="mark-layer"></div><div class="pc-layer"></div>
-      <svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"><defs></defs><g></g></svg>`;
+    el.innerHTML = `<div class="sq-layer"></div><div class="heat-layer"></div><div class="mark-layer"></div><div class="pc-layer"></div>
+      <svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"><defs></defs><g></g></svg><div class="heat-labels"></div>`;
+    this.heatLayer = el.querySelector(".heat-layer");
+    this.labelLayer = el.querySelector(".heat-labels");
     this.sqLayer = el.querySelector(".sq-layer");
     this.markLayer = el.querySelector(".mark-layer");
     this.pcLayer = el.querySelector(".pc-layer");
@@ -49,6 +53,22 @@ export class Board {
     for (const [sq, img] of this.pieces) this.place(img, sqIndex(sq));
     this.renderMarks();
     this.renderArrows(this.lastArrows || []);
+    this.setHeat(this.lastHeat || [], this.lastQuery);
+  }
+
+  /** Heat overlay: cells [{sq, a (0..1), label}], plus an outlined square q. */
+  setHeat(cells, q = null) {
+    this.lastHeat = cells;
+    this.lastQuery = q;
+    const h = [], l = [];
+    for (const c of cells) {
+      const [x, y] = this.xy(sqIndex(c.sq));
+      if (c.a > 0.01) h.push(`<div class="ht" style="--x:${x};--y:${y};--a:${c.a.toFixed(3)}"></div>`);
+      if (c.label) l.push(`<div class="hl" style="--x:${x};--y:${y}"><b>${c.label}</b></div>`);
+    }
+    if (q) { const [x, y] = this.xy(sqIndex(q)); h.push(`<div class="qsq" style="--x:${x};--y:${y}"></div>`); }
+    this.heatLayer.innerHTML = h.join("");
+    this.labelLayer.innerHTML = l.join("");
   }
 
   place(img, i) {
@@ -132,7 +152,7 @@ export class Board {
       const sx = x1 + ux * 0.18, sy = y1 + uy * 0.18;
       const px = -uy * head * 0.62, py = ux * head * 0.62;
       const op = (0.35 + 0.6 * a.w).toFixed(2);
-      return `<g class="arw ${a.cls || ""}" opacity="${op}"><line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke-width="${sw}"/>` +
+      return `<g class="arw ${a.cls || ""}" opacity="${a.op ?? op}"><line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke-width="${sw}"/>` +
         `<polygon points="${x2 - ux * 0.06},${y2 - uy * 0.06} ${ex + px},${ey + py} ${ex - px},${ey - py}"/></g>`;
     }).join("");
   }
@@ -151,6 +171,7 @@ export class Board {
       if (ev.button !== 0) return;
       const sq = this.sqAt(ev);
       if (!sq) return;
+      if (this.onSquare) this.onSquare(sq);
       if (this.selected && this.legalFrom(this.selected).includes(sq)) {
         const from = this.selected;
         this.selected = null;

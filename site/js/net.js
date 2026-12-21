@@ -67,6 +67,7 @@ class Net {
 
   onMessage(m) {
     if (m.type === "progress") { for (const f of this.listeners) f(m); return; }
+    if (m.type === "loaded") this.backend[m.name] = m.backend; // also sent when a model falls back to wasm
     const p = this.pending.get(m.id);
     if (!p) return;
     this.pending.delete(m.id);

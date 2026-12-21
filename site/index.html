@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>chess-nn · chess without search</title>
-<meta name="claude:search" content="A chess board where you play a small transformer that picks each move from one look at the board, with no search. Choose a 1M or 9M parameter model and one pass, lookahead or tree search, and watch its candidate moves as arrows and its win, draw and loss estimate. Green and cream tournament board beside a control panel, with the project's Elo results below.">
-<meta name="description" content="Play two small transformers that pick every chess move from one look at the board, with no search. A 1M and a 9M parameter model run in your browser; switch to lookahead or tree search to see how much search adds.">
+<meta name="claude:search" content="A chess board where you play a small transformer that picks each move from one look at the board, with no search. One board and one panel with lenses: best moves, tree search, layer by layer, attention, piece relations, and the 1M against the 9M model. Green and cream tournament board beside a control panel, with the project's Elo results below.">
+<meta name="description" content="Play two small transformers that pick every chess move from one look at the board, and look inside them: candidate moves, tree search, layer-by-layer choices, attention and piece relations, all computed live in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -14,89 +14,156 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#fafaf7,#0e1411);--ink:light-dark(#17211b,#e7ede9);--mute:light-dark(#58665e,#97a69d);
   --panel:light-dark(#ffffff,#151d18);--line:light-dark(#e1e5df,#25312a);--felt:light-dark(#1d3a2a,#12241a);
-  --lt:#ecebd0;--dk:#739552;--acc:#e4572e;--acc-ink:light-dark(#c2410c,#ff8a5c);
-  --on:light-dark(#1d3a2a,#2e6a48);--wbar:light-dark(#f4f4ef,#e9ece6);--dbar:light-dark(#a3ada6,#6f7b74);--bbar:light-dark(#1f2421,#050706)}
+  --on:light-dark(#1d3a2a,#2e6a48);--lt:#ecebd0;--dk:#739552;--acc:#e4572e;--acc-ink:light-dark(#c2410c,#ff8a5c);--alt:#2f7fd1;
+  --wbar:light-dark(#f4f4ef,#e9ece6);--dbar:light-dark(#a3ada6,#6f7b74);--bbar:light-dark(#1f2421,#050706)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
-.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin-inline:auto}
 button,input{font:inherit}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin-inline:auto}
 
 /* header */
-header{background:var(--felt);color:#eef3ef;padding-block:14px}
+header{background:var(--felt);color:#eef3ef}
 header .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .brand{font:700 20px/1 "Inter Tight",Inter,sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px}
-.brand img{width:26px;height:26px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.brand img{width:26px;height:26px}
 header nav{margin-left:auto;display:flex;gap:20px;font-size:15px}
 header nav a{text-decoration:none;opacity:.85}header nav a:hover{opacity:1;text-decoration:underline}
 
-/* play */
-#play{padding-top:clamp(20px,3vw,40px)}
-#play .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"stage intro" "stage panel";grid-template-rows:auto 1fr;gap:clamp(16px,2.4vw,28px) clamp(24px,3.5vw,52px);align-items:start}
-.intro{grid-area:intro}.stage{grid-area:stage}.panel{grid-area:panel}
-h1{font:700 clamp(32px,3.6vw,46px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 10px;letter-spacing:-.01em;text-wrap:balance}
-.lede{margin:0;max-width:60ch;color:var(--mute);font-size:17px}
-.stage{width:min(100%,calc(100svh - 150px));min-width:min(100%,300px);justify-self:end}
+/* studio: one board, one panel */
+#studio{padding-top:clamp(18px,2.6vw,36px)}
+.studio{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.stage{width:min(100%,calc(100svh - 130px));min-width:min(100%,300px);justify-self:end;position:sticky;top:16px}
+h1{font:700 clamp(28px,2.9vw,38px)/1.08 "Inter Tight",Inter,sans-serif;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:0;color:var(--mute);font-size:16px;max-width:58ch}
+.panel{display:grid;gap:16px}
+
+/* board */
 .board{position:relative;width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;touch-action:none;user-select:none;
   box-shadow:0 1px 0 rgba(0,0,0,.08),0 18px 40px -18px rgba(20,40,28,.55)}
-.sq,.mk,.pc{position:absolute;width:12.5%;height:12.5%}
-.sq,.mk{left:calc(var(--x)*12.5%);top:calc(var(--y)*12.5%)}
+.sq,.mk,.pc,.ht,.hl,.qsq{position:absolute;width:12.5%;height:12.5%}
+.sq,.mk,.ht,.hl,.qsq{left:calc(var(--x)*12.5%);top:calc(var(--y)*12.5%)}
 .sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
-.sq span{position:absolute;font:600 clamp(9px,1.4vw,12px)/1 Inter,sans-serif;pointer-events:none}
+.sq span{position:absolute;font:600 clamp(9px,1.3vw,12px)/1 Inter,sans-serif;pointer-events:none}
 .sq .cf{right:4%;bottom:3%}.sq .cr{left:4%;top:4%}
 .sq.l span{color:var(--dk)}.sq.d span{color:var(--lt)}
-.mk.last{background:rgba(247,226,92,.52)}
+.heat-layer,.heat-labels{position:absolute;inset:0;pointer-events:none}
+.heat-labels{z-index:6}
+.ht{background:rgba(228,87,46,var(--a))}
+.hl{display:grid;place-items:start end}
+.hl b{font:600 clamp(9px,1.3vw,12px)/1 Inter,sans-serif;color:#fff;background:rgba(20,26,22,.8);border-radius:4px;padding:2px 4px;margin:3px}
+.qsq{box-shadow:inset 0 0 0 3px #1b2a22,inset 0 0 0 5px #fff}
+.mk.last{background:rgba(247,226,92,.5)}
 .mk.sel{background:rgba(247,226,92,.75)}
 .mk.dot{background:radial-gradient(circle,rgba(20,30,24,.24) 0 17%,transparent 18%)}
 .mk.cap{background:radial-gradient(circle,transparent 0 63%,rgba(20,30,24,.24) 64% 78%,transparent 79%)}
 .mk.check{background:radial-gradient(circle,rgba(228,40,30,.95) 0,rgba(228,40,30,.55) 35%,transparent 72%)}
-.pc{left:0;top:0;cursor:grab;transition:transform .24s cubic-bezier(.2,.75,.25,1);will-change:transform}
-.pc.no-anim,.pc.drag{transition:none}.pc.drag{z-index:5;cursor:grabbing;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
+.pc{left:0;top:0;cursor:grab;transition:transform .24s cubic-bezier(.2,.75,.25,1);will-change:transform;z-index:2}
+.pc.no-anim,.pc.drag{transition:none}.pc.drag{z-index:7;cursor:grabbing;filter:drop-shadow(0 6px 6px rgba(0,0,0,.3))}
 .arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .arw line{stroke:var(--acc);stroke-linecap:round}.arw polygon{fill:var(--acc)}
-.below{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.arw.alt line{stroke:var(--alt)}.arw.alt polygon{fill:var(--alt)}
+.arw.ghost line{stroke:#1b2a22}.arw.ghost polygon{fill:#1b2a22}
+.below{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
 #status{color:var(--mute);font-size:14px;min-height:1.5em}
 #result{font:700 18px/1.2 "Inter Tight",Inter,sans-serif;margin:0;color:var(--acc-ink)}
 
-/* panel */
-.panel{display:grid;gap:18px}
-.row .btn{flex:1 1 auto}
-.group h2{font:600 13px/1.2 Inter,sans-serif;color:var(--mute);margin:0 0 8px}
-.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
-.seg button{flex:1;min-height:44px;border:0;border-radius:7px;background:transparent;color:var(--ink);cursor:pointer;font-weight:500;padding:6px 8px;line-height:1.15}
+/* controls */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.game{display:grid;gap:10px}
+.crow{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:center;gap:10px}
+.crow>span{font-size:14px;color:var(--mute)}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:7px;background:transparent;color:var(--ink);cursor:pointer;font-weight:500;padding:4px 6px;line-height:1.15}
 .seg button small{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .seg button[aria-pressed=true]{background:var(--on);color:#fff}
 .seg button[aria-pressed=true] small{color:#c7d6cc}
-.mode-info{display:flex;gap:4px 12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mute)}
-#mode-text{flex:1 1 220px}
-#mode-elo{font:700 17px/1 "Inter Tight",Inter,sans-serif;color:var(--acc-ink);white-space:nowrap}
+.mode-info{display:flex;gap:4px 12px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;font-size:14px;color:var(--mute);padding-left:calc(5.2em + 10px)}
+#mode-text{flex:1 1 200px}
+#mode-elo{font:700 16px/1 "Inter Tight",Inter,sans-serif;color:var(--acc-ink);white-space:nowrap}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:500}
+.btn{flex:1 1 auto;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500}
 .btn:hover:not(:disabled){border-color:var(--mute)}.btn:disabled{opacity:.45;cursor:default}
-.check{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;min-height:44px}
-.check input{width:20px;height:20px;accent-color:var(--acc)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
-.wdl{display:flex;height:16px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+
+/* lenses */
+.lensbox{padding:0;overflow:hidden}
+.lenses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.lenses button{min-height:46px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-weight:500;padding:6px}
+.lenses button:nth-child(3n){border-right:0}
+.lenses button:nth-child(n+4){border-bottom:0}
+.lenses button[aria-selected=true]{background:var(--on);color:#fff}
+.lens-in{padding:14px 16px 16px;display:grid;gap:12px}
+#lens-note{margin:0;font-size:14px;color:var(--mute)}
+#lens-body{display:grid;gap:12px;min-height:260px;transition:opacity .2s;align-content:start}
+#lens-body.dim{opacity:.55}
+.empty{margin:0;color:var(--mute)}
+.verdict{margin:0;font-size:17px}
+.verdict.run{color:var(--acc-ink)}
+.small{margin:0;font-size:13px;color:var(--mute)}
+.line{margin:0;font-size:15px}.line b{margin-right:6px}
+.wdl{display:flex;height:14px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
 .wdl i{display:block;height:100%;transition:width .35s ease}
-#ev-w{background:var(--wbar)}#ev-d{background:var(--dbar)}#ev-b{background:var(--bbar)}
-.wdl-l{display:flex;justify-content:space-between;font-size:14px;margin-top:6px;color:var(--mute)}
+.wdl .w{background:var(--wbar)}.wdl .d{background:var(--dbar)}.wdl .b{background:var(--bbar)}
+.wdl-l{display:flex;justify-content:space-between;font-size:14px;margin-top:-6px;color:var(--mute)}
 .wdl-l b{color:var(--ink);font-weight:600}
-#top{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
-#top li{display:grid;grid-template-columns:4.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
-#top .san{font-weight:600}
-#top .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
-#top .bar i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .3s ease}
-#top li:not(:first-child) .bar i{opacity:.55}
-#top .num{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
-#moves{list-style:none;margin:0;padding:0;max-height:168px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;font-size:15px;font-variant-numeric:tabular-nums}
-#moves li{display:grid;grid-template-columns:2.6em 1fr 1fr;padding:2px 0}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rows li{display:grid;grid-template-columns:4.6em minmax(0,1fr) 6.4em;gap:10px;align-items:center;font-size:15px}
+.rows .san{font-weight:600}
+.rows .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.rows .bar i{display:block;height:100%;background:var(--acc);border-radius:5px;opacity:.55;transition:width .3s ease}
+.rows .first .bar i{opacity:1}
+.rows .num{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer;min-height:40px}
+.check input{width:20px;height:20px;accent-color:var(--acc)}
+.lens-bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+.lc{display:grid;grid-template-rows:110px auto auto;gap:3px;justify-items:center;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);padding:5px 0;cursor:pointer}
+.lc[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fff4ef,#2a1b15)}
+.lb{width:min(100%,20px);height:100%;background:var(--line);border-radius:5px;display:flex;align-items:flex-end;overflow:hidden}
+.lb i{display:block;width:100%;background:var(--dbar);border-radius:5px;transition:height .3s ease}
+.lc.hit .lb i{background:var(--acc)}
+.lm{font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;max-width:100%}
+.ln{font-size:11px;color:var(--mute)}
+.slider{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.slider input{width:100%;accent-color:var(--acc);height:26px}
+.heads{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+@media (max-width:520px){.heads{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.hd{display:grid;gap:3px;justify-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:4px;cursor:pointer;font-size:11px;white-space:nowrap}
+.hd[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.mini{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:3px;overflow:hidden;background:var(--lt)}
+.mini i{background:rgba(228,87,46,var(--a))}
+.mini i.q{outline:2px solid #1b2a22;outline-offset:-2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#fff}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.cmp-col{display:grid;gap:10px;align-content:start;border-top:3px solid var(--acc);padding-top:8px}
+.cmp-col.m1{border-color:var(--alt)}
+.cmp-col.m1 .rows .bar i{background:var(--alt)}
+.cmp-col h4{margin:0;font:700 18px/1.2 "Inter Tight",Inter,sans-serif}
+.cmp-col h4 span{display:block;font:400 12px/1.3 Inter,sans-serif;color:var(--mute)}
+.cmp .rows li{grid-template-columns:4em minmax(0,1fr) 3em}
+#moves{list-style:none;margin:0;padding:0;max-height:120px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;font-size:14px;font-variant-numeric:tabular-nums}
+#moves li{display:grid;grid-template-columns:2.6em 1fr 1fr;padding:1px 0}
 #moves .no{color:var(--mute)}
-#moves:empty::before{content:"Your move. Drag a piece, or click it and then its square.";color:var(--mute);grid-column:1/-1}
+#moves:empty::before{content:"Your move: drag a piece, or click it and then its square.";color:var(--mute);grid-column:1/-1}
+.moves-h{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:500}
+
+/* network */
+#network{border-top:1px solid var(--line)}
+.h2{font:700 clamp(26px,3vw,38px)/1.08 "Inter Tight",Inter,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+.mute{color:var(--mute)}
+.arch{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.arch li{position:relative;border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px;align-content:start;background:var(--panel)}
+.arch li b{font:700 16px/1.2 "Inter Tight",Inter,sans-serif}
+.arch li span{font-size:14px;color:var(--mute)}
+.arch li:not(:last-child):not(:nth-child(4))::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:2px;background:var(--mute)}
+.arch .stack-l{background:light-dark(#eef3ee,#1a261f)}
+.cap{color:var(--mute);font-size:14px;margin:12px 0 0;max-width:80ch}
 
 /* figures */
 .figs{background:var(--felt);color:#eef3ef}
@@ -108,91 +175,36 @@ h1{font:700 clamp(32px,3.6vw,46px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 
 footer{color:var(--mute);font-size:14px}
 footer p{margin:0 0 6px;max-width:90ch}
 
-/* inside one move */
-#inside{border-top:1px solid var(--line)}
-#inside .lens,#inside .igrid,#inside #lens-cap{transition:opacity .2s}
-#inside.updating .lens,#inside.updating .igrid,#inside.updating #lens-cap{opacity:.55}
-.h2{font:700 clamp(28px,3.4vw,42px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
-#inside h3{font:600 18px/1.3 "Inter Tight",Inter,sans-serif;margin:0 0 12px}
-.ihead{margin-bottom:clamp(20px,3vw,36px)}
-.cap{color:var(--mute);font-size:14px;margin:10px 0 0;max-width:72ch}
-.mute{color:var(--mute);font-weight:500}
-.lens-box,.arch-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,22px)}
-.lens{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
-.lc{display:grid;grid-template-rows:120px auto auto;gap:4px;justify-items:center;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--ink);padding:6px 2px;cursor:pointer;min-height:44px}
-.lc[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fff4ef,#2a1b15)}
-.lb{width:min(100%,26px);height:100%;background:var(--line);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}
-.lb i{display:block;width:100%;background:var(--dbar);border-radius:6px;transition:height .3s ease}
-.lc.hit .lb i{background:var(--acc)}
-.lm{font-weight:600;font-size:14px;white-space:nowrap}
-.ln{font-size:12px;color:var(--mute)}
-.igrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-block:clamp(20px,3vw,36px);align-items:start}
-.istage{width:min(100%,560px)}
-.board.inspect .pc{cursor:pointer}
-.heat-layer{position:absolute;inset:0;pointer-events:none;z-index:1}
-.ht,.qsq{position:absolute;width:12.5%;height:12.5%;left:calc(var(--x)*12.5%);top:calc(var(--y)*12.5%)}
-.ht{background:rgba(228,87,46,calc(var(--a)*.78))}
-.heat-labels{position:absolute;inset:0;pointer-events:none;z-index:5}
-.hl{position:absolute;width:12.5%;height:12.5%;left:calc(var(--x)*12.5%);top:calc(var(--y)*12.5%);display:grid;place-items:start end}
-.hl b{font:600 clamp(9px,1.3vw,12px)/1 Inter,sans-serif;color:#fff;background:rgba(20,26,22,.78);border-radius:4px;padding:2px 4px;margin:3px;z-index:6}
-.qsq{box-shadow:inset 0 0 0 3px #1b2a22,inset 0 0 0 5px #fff}
-.board.inspect .pc{z-index:2}
-.ipanel{display:grid;gap:16px}
-.isum{margin:0;font-size:17px;min-height:3.1em}
-.ilayer{display:grid;gap:6px;font-size:14px;color:var(--mute)}
-.ilayer input{width:100%;accent-color:var(--acc);height:28px}
-.heads{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
-.hd{display:grid;gap:4px;justify-items:center;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);padding:6px;cursor:pointer;font-size:12px}
-.hd[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.mini{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:3px;overflow:hidden;background:var(--lt)}
-.mini i{background:rgba(228,87,46,var(--a))}
-.mini i:nth-child(16n+2),.mini i:nth-child(16n+4),.mini i:nth-child(16n+6),.mini i:nth-child(16n+8),.mini i:nth-child(16n+9),.mini i:nth-child(16n+11),.mini i:nth-child(16n+13),.mini i:nth-child(16n+15){box-shadow:inset 0 0 0 99px rgba(115,149,82,.35)}
-.mini i.q{outline:2px solid #1b2a22;outline-offset:-2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.chips button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#fff}
-.arch{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:a}
-.arch li{position:relative;border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px;align-content:start;background:var(--bg)}
-.arch li b{font:700 16px/1.2 "Inter Tight",Inter,sans-serif}
-.arch li span{font-size:14px;color:var(--mute)}
-.arch li:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:2px;background:var(--mute)}
-.arch li:nth-child(4)::after{display:none}
-.arch .stack-l{background:light-dark(#eef3ee,#1a261f)}
-.ticks{display:flex;gap:2px;margin-top:6px}
-.ticks i{flex:1;height:8px;border-radius:2px;background:var(--dbar)}
-.ticks i.on{background:var(--acc)}
-@media (max-width:880px){
-  .igrid{grid-template-columns:minmax(0,1fr)}
-  .istage{width:100%}
+@media (max-width:900px){
+  .studio{grid-template-columns:minmax(0,1fr)}
+  .stage{width:100%;justify-self:stretch;position:static}
+  header nav{margin-left:0}
   .arch{grid-template-columns:minmax(0,1fr)}
   .arch li::after{display:none}
+}
+@media (max-width:480px){
+  .lenses button{font-size:14px;padding:4px}
+  .crow{grid-template-columns:minmax(0,1fr)}
+  .crow>span{display:none}
+  .mode-info{padding-left:0}
+  .cmp{grid-template-columns:minmax(0,1fr)}
   .lc{grid-template-rows:90px auto auto}
+  .lm{font-size:9px}
 }
-@media (max-width:560px){.lens{gap:2px}.lm{font-size:11px}.lc{padding:4px 0}}
-@media (max-width:880px){
-  #play .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "stage" "panel";grid-template-rows:auto}
-  .stage{width:100%;justify-self:stretch}
-  header nav{margin-left:0}
-}
-@media (prefers-reduced-motion:reduce){.pc,.wdl i,#top .bar i{transition:none}}
+@media (prefers-reduced-motion:reduce){.pc,.wdl i,.rows .bar i,.lb i{transition:none}}
 </style>
 </head>
 <body>
 <header class="band" style="padding-block:14px">
   <div class="wrap">
     <a class="brand" href="./"><img src="pieces/wN.svg" alt="">chess-nn</a>
-    <nav><a href="#play">Play</a><a href="#inside">How it works</a><a href="#numbers">Results</a><a href="https://github.com/KilroyHere/chess-nn">Code</a></nav>
+    <nav><a href="#studio">Play</a><a href="#network">The network</a><a href="#numbers">Results</a><a href="https://github.com/KilroyHere/chess-nn">Code</a></nav>
   </div>
 </header>
 
 <main>
-<section id="play" class="band">
-  <div class="wrap">
-    <div class="intro">
-      <h1>A chess network that plays without searching</h1>
-      <p class="lede">A small transformer picks each move from one look at the board, with no tree search. Both models run in your browser; switch on search to see what thinking ahead adds.</p>
-    </div>
-
+<section id="studio" class="band">
+  <div class="wrap studio">
     <div class="stage">
       <div id="board"></div>
       <div class="below">
@@ -202,84 +214,61 @@ footer p{margin:0 0 6px;max-width:90ch}
     </div>
 
     <div class="panel">
-      <div class="group">
-        <h2 id="model-h">Model</h2>
-        <div class="seg" id="model" role="group" aria-labelledby="model-h">
-          <button data-v="n9" aria-pressed="true">9M<small>8.7M parameters</small></button>
-          <button data-v="m1" aria-pressed="false">1M<small>0.98M parameters</small></button>
-        </div>
+      <div>
+        <h1>A chess network that plays without searching</h1>
+        <p class="lede">A small transformer picks each move from one look at the board. Play it, then switch lenses to see how it decides. Everything runs in your browser.</p>
       </div>
-      <div class="group">
-        <h2 id="mode-h">How it chooses</h2>
-        <div class="seg" id="mode" role="group" aria-labelledby="mode-h">
-          <button data-v="pass" aria-pressed="true">One pass<small>no search</small></button>
-          <button data-v="look" aria-pressed="false">Lookahead<small>top 5, one ply</small></button>
-          <button data-v="mcts" aria-pressed="false">Search<small>MCTS, 128</small></button>
+
+      <div class="card game">
+        <div class="crow"><span id="model-h">Model</span>
+          <div class="seg" id="model" role="group" aria-labelledby="model-h">
+            <button data-v="n9" aria-pressed="true">9M<small>8.7M parameters</small></button>
+            <button data-v="m1" aria-pressed="false">1M<small>0.98M parameters</small></button>
+          </div>
+        </div>
+        <div class="crow"><span id="mode-h">It plays by</span>
+          <div class="seg" id="mode" role="group" aria-labelledby="mode-h">
+            <button data-v="pass" aria-pressed="true">One pass<small>no search</small></button>
+            <button data-v="look" aria-pressed="false">Lookahead<small>top 5</small></button>
+            <button data-v="mcts" aria-pressed="false">Search<small>MCTS 128</small></button>
+          </div>
         </div>
         <div class="mode-info"><span id="mode-text"></span><span id="mode-elo"></span></div>
-      </div>
-      <div class="card">
-        <div class="wdl" aria-hidden="true"><i id="ev-w"></i><i id="ev-d"></i><i id="ev-b"></i></div>
-        <div class="wdl-l"><span>White <b id="ev-wt">–</b></span><span>Draw <b id="ev-dt">–</b></span><span>Black <b id="ev-bt">–</b></span></div>
-        <ol id="top" aria-label="The model's top moves"></ol>
-      </div>
-      <div class="group">
-        <h2 id="side-h">You play</h2>
-        <div class="seg" id="side" role="group" aria-labelledby="side-h">
-          <button data-v="w" aria-pressed="true">White</button>
-          <button data-v="b" aria-pressed="false">Black</button>
+        <div class="crow"><span id="side-h">You play</span>
+          <div class="row">
+            <div class="seg" id="side" role="group" aria-labelledby="side-h" style="flex:1 1 150px">
+              <button data-v="w" aria-pressed="true">White</button>
+              <button data-v="b" aria-pressed="false">Black</button>
+            </div>
+            <button class="btn" id="new">New game</button>
+            <button class="btn" id="undo" disabled>Take back</button>
+            <button class="btn" id="flip">Flip</button>
+          </div>
         </div>
-        <div class="row" style="margin-top:8px">
-          <button class="btn" id="new">New game</button>
-          <button class="btn" id="undo" disabled>Take back</button>
-          <button class="btn" id="flip">Flip</button>
-        </div>
-        <label class="check"><input type="checkbox" id="ideas" checked>Show the model's ideas on your turn</label>
       </div>
-      <div class="group">
-        <h2>Moves</h2>
+
+      <div class="card lensbox">
+        <div class="lenses" id="lenses" role="tablist" aria-label="Lenses"></div>
+        <div class="lens-in" role="tabpanel">
+          <p id="lens-note"></p>
+          <div id="lens-body" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div>
+        <p class="moves-h">Moves</p>
         <ol id="moves"></ol>
       </div>
     </div>
   </div>
 </section>
 
-<section id="inside" class="band">
+<section id="network" class="band">
   <div class="wrap">
-    <div class="ihead">
-      <h2 class="h2">Inside one move</h2>
-      <p class="lede">Everything here is computed live for the position on the board above. Make a move and it follows.</p>
-    </div>
-
-    <div class="lens-box">
-      <h3>How the choice forms, layer by layer</h3>
-      <div id="lens" class="lens" role="group" aria-label="Layers"></div>
-      <p id="lens-cap" class="cap"></p>
-      <p class="cap">Method: the final output head applied to each layer's state (a "logit lens"). It is a window into the network, not a separate decision it makes at each layer.</p>
-    </div>
-
-    <div class="igrid">
-      <div class="istage">
-        <div id="iboard"></div>
-      </div>
-      <div class="ipanel">
-        <div class="seg" id="iview" role="group" aria-label="What to show">
-          <button data-v="attn" aria-pressed="true">Where it looks<small>attention</small></button>
-          <button data-v="rel" aria-pressed="false">What it is told<small>piece relations</small></button>
-        </div>
-        <p id="isum" class="isum" aria-live="polite">Scroll here to run the model.</p>
-        <label class="ilayer"><span id="ilayer-t">Layer</span><input type="range" id="ilayer" min="1" max="13" value="13"></label>
-        <div id="heads" class="heads" role="group" aria-label="Attention heads"></div>
-        <div id="rels" class="chips" role="group" aria-label="Relations" hidden></div>
-        <p class="cap">Click any square on this board to see it from that square. The arrow is the move it prefers at the selected layer.</p>
-      </div>
-    </div>
-
-    <div class="arch-box">
-      <h3>The network <span id="arch-p" class="mute"></span></h3>
-      <ol id="arch" class="arch"></ol>
-      <p class="cap">Relation bias: before each attention step, every pair of squares gets a learned bonus for the exact relations between them (attacks, defends, clear lines, pins). That signal is shown under "What it is told" above. No search, no hand-written evaluation.</p>
-    </div>
+    <h2 class="h2">The network</h2>
+    <p class="mute" id="arch-p" style="margin:0"></p>
+    <ol id="arch" class="arch"></ol>
+    <p class="cap">Relation bias: before each attention step, every pair of squares gets a learned bonus for the exact relations between them: attacks, defences, clear lines, pins. The Relations lens shows that input. Trained on 254M positions from the Lichess evaluation database, with a 4M-parameter teacher's move choices mixed into Stockfish's (80/20). No hand-written evaluation.</p>
   </div>
 </section>
 
@@ -302,6 +291,6 @@ footer p{margin:0 0 6px;max-width:90ch}
 </footer>
 
 <script type="module" src="js/app.js"></script>
-<script type="module" src="js/inside.js"></script>
+<script type="module" src="js/lens.js"></script>
 </body>
 </html>

@@ -108,7 +108,7 @@ class Node {
  * material and the fifty-move rule are draws, checkmate a loss for the side to move.
  * onProgress(sims done, root) is called as the search runs.
  */
-export async function mcts(model, game, { sims = 128, cpuct = 2, fpu = 0.3, onProgress } = {}) {
+export async function mcts(model, game, { sims = 128, cpuct = 2, fpu = 0.3, onProgress, cancelled } = {}) {
   const g = clone(game);
   const counts = repetitionCounts(g);
   const root = new Node();
@@ -150,6 +150,7 @@ export async function mcts(model, game, { sims = 128, cpuct = 2, fpu = 0.3, onPr
   let done = 1;
   if (root.moves.length > 1) {
     for (; done < sims; done++) {
+      if (cancelled && cancelled()) break;
       let node = root, kid = null;
       const path = [];
       const pushed = [];
@@ -187,5 +188,19 @@ export async function mcts(model, game, { sims = 128, cpuct = 2, fpu = 0.3, onPr
   root.moves.forEach((_, i) => { if (root.N[i] + 1e-3 * root.P[i] > root.N[best] + 1e-3 * root.P[best]) best = i; });
   const visits = root.moves.map((m, i) => ({ m, n: root.N[i], p: root.P[i], q: root.N[i] ? root.W[i] / root.N[i] : null }))
     .sort((x, y) => y.n - x.n);
-  return { move: root.moves[best], analysis: a, visits, sims: done };
+  return { move: root.moves[best], analysis: a, visits, sims: done, root };
+}
+
+/** Principal variation: follow the most visited move down the tree. -> [chess.js moves] */
+export function principalVariation(root, max = 10) {
+  const pv = [];
+  let node = root;
+  while (node && node.moves && node.N && pv.length < max) {
+    let best = -1;
+    node.N.forEach((n, i) => { if (n > 0 && (best < 0 || n > node.N[best])) best = i; });
+    if (best < 0) break;
+    pv.push(node.moves[best]);
+    node = node.kids[best];
+  }
+  return pv;
 }

@@ -1,11 +1,11 @@
 // Runs the networks off the main thread with ONNX Runtime Web (WebGPU when available, else WebAssembly).
 // Messages in:  {type:"load", id, name, url, ortBase, wasmOnly}  {type:"run", id, name, boards:BigInt64Array, aux:BigInt64Array, n, inspect}
-// Messages out: {type:"progress", name, loaded, total}  {type:"loaded", id, name, backend}  {type:"result", id, policy, win, wdl}
+// Messages out: {type:"progress", name, loaded, total}  {type:"loaded", id, name, backend}  {type:"result", id, policy, win, wdl, ...}
 //               {type:"error", id, message}
+// Calls are queued and run one at a time: a session refuses a second run while one is in flight.
 
 let ort = null;
-const sessions = {};
-
+const sessions = {}; // name -> {s, backend, bytes}
 let gpu = !!self.navigator.gpu;
 
 async function getOrt(base) {
@@ -38,48 +38,78 @@ async function fetchBytes(name, url) {
   return out;
 }
 
-async function load({ id, name, url, ortBase, wasmOnly }) {
-  if (wasmOnly) gpu = false;
-  const o = await getOrt(ortBase);
-  const bytes = await fetchBytes(name, url);
-  let backend = "wasm";
-  let s = null;
-  if (gpu) {
-    try {
-      s = await o.InferenceSession.create(bytes, { executionProviders: ["webgpu"] });
-      backend = "webgpu";
-    } catch (e) { s = null; }
-  }
-  if (!s) s = await o.InferenceSession.create(bytes, { executionProviders: ["wasm"] });
-  // One silent run (empty board) so the first real move does not pay for warm-up.
-  await s.run({ boards: new o.Tensor("int64", new BigInt64Array(64), [1, 64]), aux: new o.Tensor("int64", new BigInt64Array(2), [1, 2]) });
-  sessions[name] = s;
-  postMessage({ type: "loaded", id, name, backend });
-}
-
 const PLAY = ["policy", "win", "wdl"];
 const ALL = ["policy", "win", "wdl", "layer_policy", "attn", "rel"];
 
+const warmup = (o, s) => s.run({ boards: new o.Tensor("int64", new BigInt64Array(64), [1, 64]), aux: new o.Tensor("int64", new BigInt64Array(2), [1, 2]) }, ALL);
+
+async function makeSession(o, bytes, ep) {
+  const s = await o.InferenceSession.create(bytes, { executionProviders: [ep] });
+  await warmup(o, s); // also proves every output works on this backend
+  return s;
+}
+
+async function timeRuns(o, s) {
+  const feeds = { boards: new o.Tensor("int64", new BigInt64Array(64), [1, 64]), aux: new o.Tensor("int64", new BigInt64Array(2), [1, 2]) };
+  const t = performance.now();
+  for (let i = 0; i < 3; i++) await s.run(feeds, PLAY);
+  return performance.now() - t;
+}
+
+async function load({ id, name, ortBase, wasmOnly }, download) {
+  if (wasmOnly) gpu = false;
+  const o = await getOrt(ortBase);
+  const bytes = await download;
+  let s = await makeSession(o, bytes, "wasm"), backend = "wasm";
+  if (gpu) {
+    // For one small position at a time WebGPU is not always faster than WebAssembly: time both, keep the faster.
+    try {
+      const g = await makeSession(o, bytes, "webgpu");
+      if (await timeRuns(o, g) < await timeRuns(o, s)) { s = g; backend = "webgpu"; }
+    } catch (e) { /* no usable WebGPU: stay on WebAssembly */ }
+  }
+  sessions[name] = { s, backend, bytes };
+  postMessage({ type: "loaded", id, name, backend });
+}
+
+async function runOnce(entry, feeds, names) {
+  return entry.s.run(feeds, names);
+}
+
 // inspect: also return every layer's policy, the attention maps and the piece relations.
 async function run({ id, name, boards, aux, n, inspect }) {
-  const s = sessions[name];
+  const e = sessions[name];
   const names = inspect ? ALL : PLAY;
-  const out = await s.run({
-    boards: new ort.Tensor("int64", boards, [n, 64]),
-    aux: new ort.Tensor("int64", aux, [n, 2]),
-  }, names);
+  const feeds = { boards: new ort.Tensor("int64", boards, [n, 64]), aux: new ort.Tensor("int64", aux, [n, 2]) };
+  let out;
+  try {
+    out = await runOnce(e, feeds, names);
+  } catch (err) {
+    if (e.backend !== "webgpu") throw err;
+    // WebGPU failed on this device: carry on with WebAssembly for this model.
+    e.s = await makeSession(ort, e.bytes, "wasm");
+    e.backend = "wasm";
+    postMessage({ type: "loaded", id: 0, name, backend: "wasm" });
+    out = await runOnce(e, feeds, names);
+  }
   // Copies, so the transferred buffers never belong to the runtime.
   const msg = { type: "result", id }, bufs = [];
   for (const k of names) { msg[k] = out[k].data.slice(); msg[k + "_dims"] = out[k].dims; bufs.push(msg[k].buffer); }
   postMessage(msg, bufs);
 }
 
-onmessage = async (e) => {
+let queue = Promise.resolve();
+onmessage = (e) => {
   const m = e.data;
-  try {
-    if (m.type === "load") await load(m);
-    else if (m.type === "run") await run(m);
-  } catch (err) {
-    postMessage({ type: "error", id: m.id, message: String(err && err.message || err) });
-  }
+  // Downloads start at once; creating sessions and running them waits its turn.
+  const download = m.type === "load" ? fetchBytes(m.name, m.url) : null;
+  if (download) download.catch(() => {});
+  queue = queue.then(async () => {
+    try {
+      if (m.type === "load") await load(m, download);
+      else if (m.type === "run") await run(m);
+    } catch (err) {
+      postMessage({ type: "error", id: m.id, message: String(err && err.message || err) });
+    }
+  });
 };

@@ -65,8 +65,17 @@ def relations_onnx(boards, geom):
     pawn = (o & pawn_up) | (~o & pawn_down)
     att = (T(1) & knight) | (T(5) & king) | (T(2) & dv) | (T(3) & ov) | (T(4) & (ov | dv)) | (T(0) & pawn)
     e = lambda m: m.expand(B, 64, 64)
-    return torch.stack([ov, dv, orth & x_own, orth & x_opp, diag & x_own, diag & x_opp,
-                        e(knight), e(king), att, att.transpose(1, 2)], 1)
+    return stack([ov, dv, orth & x_own, orth & x_opp, diag & x_own, diag & x_opp,
+                  e(knight), e(king), att, att.transpose(1, 2)], 1)
+
+
+def stack(ts, dim):
+    """torch.stack as a tree of small concatenations: WebGPU kernels take at most 8 storage buffers, so an
+    ONNX Concat of 10+ inputs fails there."""
+    ts = [t.unsqueeze(dim) for t in ts]
+    while len(ts) > 1:
+        ts = [torch.cat(ts[i:i + 4], dim) if len(ts[i:i + 4]) > 1 else ts[i] for i in range(0, len(ts), 4)]
+    return ts[0]
 
 
 def logaddexp(a, b):
@@ -124,7 +133,7 @@ class Wrap(torch.nn.Module):
         else:
             win = torch.sigmoid(vo.squeeze(-1))
             wdl = torch.stack([win, torch.zeros_like(win), 1 - win], -1)
-        out = (pol, win, wdl, torch.stack(lpols, 1), torch.stack(attns, 1))
+        out = (pol, win, wdl, stack(lpols, 1), stack(attns, 1))
         rel_u8 = rel.to(torch.uint8) if rel is not None else torch.zeros(B, 10, 64, 64, dtype=torch.uint8)
         return out + (rel_u8,)
 
@@ -141,6 +150,35 @@ class Ref(torch.nn.Module):
         win = torch.sigmoid(out[1])
         wdl = torch.softmax(out[2], -1) if self.m.cfg.wdl else torch.stack([win, torch.zeros_like(win), 1 - win], -1)
         return out[0], win, wdl
+
+
+def split_concats(model: onnx.ModelProto, k: int = 4) -> onnx.ModelProto:
+    """Rewrite every Concat of more than k inputs as a tree of Concats of at most k. WebGPU kernels take at
+    most 8 storage buffers, and the exporter merges nested concatenations back into one node."""
+    g = model.graph
+    nodes, n_new = [], 0
+    for n in g.node:
+        if n.op_type != "Concat" or len(n.input) <= k:
+            nodes.append(n)
+            continue
+        axis = next(a.i for a in n.attribute if a.name == "axis")
+        ins = list(n.input)
+        while len(ins) > k:
+            nxt = []
+            for i in range(0, len(ins), k):
+                part = ins[i:i + k]
+                if len(part) == 1:
+                    nxt.append(part[0])
+                    continue
+                out = f"{n.name}_part{n_new}"
+                n_new += 1
+                nodes.append(helper.make_node("Concat", part, [out], axis=axis, name=out))
+                nxt.append(out)
+            ins = nxt
+        nodes.append(helper.make_node("Concat", ins, list(n.output), axis=axis, name=n.name))
+    del g.node[:]
+    g.node.extend(nodes)
+    return model
 
 
 def to_fp16_weights(model: onnx.ModelProto) -> onnx.ModelProto:
@@ -192,8 +230,10 @@ def main():
                       dynamic_axes={k: {0: "B"} for k in ["boards", "aux", "policy", "win", "wdl", "layer_policy", "attn", "rel"]},
                       opset_version=18, dynamo=False)
     pt.model.relations, torch.logaddexp = rel0, lae0
-    model = to_fp16_weights(onnx.load(dst))
+    model = split_concats(to_fp16_weights(onnx.load(dst)))
     onnx.checker.check_model(model)
+    wide = [n.name for n in model.graph.node if n.op_type == "Concat" and len(n.input) > 7]
+    assert not wide, f"Concat nodes too wide for WebGPU: {wide}"
     onnx.save(model, dst)
 
     import onnxruntime as ort

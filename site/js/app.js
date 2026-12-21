@@ -1,27 +1,28 @@
-// Play section: wires the shared position, the board, the models and the controls.
+// The game: board input, the model's replies, controls, status and the move list.
+// Everything drawn over the board (arrows, heat) belongs to the lenses (lens.js).
 import { Board } from "./board.js";
 import { MODELS, net } from "./net.js";
 import { analyse, lookahead, mcts, onePass } from "./search.js";
 import { store } from "./store.js";
 
 const $ = (id) => document.getElementById(id);
-const ELO = { n9: { pass: 2459, look: 2574, mcts: 2912 }, m1: { pass: 2347, look: 2454, mcts: 2819 } };
+export const ELO = { n9: { pass: 2459, look: 2574, mcts: 2912 }, m1: { pass: 2347, look: 2454, mcts: 2819 } };
 const MODE_TEXT = {
-  pass: "One forward pass, then the most likely legal move. No search at all.",
-  look: "Looks one move deeper at its top 5 ideas with the value head: 6 passes per move.",
-  mcts: "Tree search guided by the network: 128 evaluations per move.",
+  pass: "One forward pass, then its most likely legal move.",
+  look: "Checks its top 5 moves one move deeper: 6 passes per move.",
+  mcts: "Tree search guided by the network: 128 passes per move.",
 };
-const pct = (x) => `${Math.round(x * 100)}%`;
 
 let token = 0; // bumps whenever the position or settings change, so stale work is dropped
-let thinking = false;
+export const state = { thinking: false };
 
-const board = new Board($("board"), {
+export const board = new Board($("board"), {
   onMove: (from, to) => humanMove(from, to),
   legalFrom: (sq) => {
-    if (thinking || store.game.isGameOver() || store.game.turn() !== store.human) return [];
+    if (state.thinking || store.game.isGameOver() || store.game.turn() !== store.human) return [];
     return [...new Set(store.game.moves({ square: sq, verbose: true }).map((m) => m.to))];
   },
+  onSquare: (sq) => store.emit("square", sq),
 });
 
 function humanMove(from, to) {
@@ -30,31 +31,7 @@ function humanMove(from, to) {
   store.move({ from, to, promotion: m.promotion ? "q" : undefined });
 }
 
-// ---------- panel rendering
-
-function setStatus(text) { $("status").textContent = text; }
-
-function renderEval(a) {
-  // Shown from White's side: the model reports for the side to move.
-  const [w, d, l] = a.flip ? [a.wdl[2], a.wdl[1], a.wdl[0]] : a.wdl;
-  $("ev-w").style.width = pct(w);
-  $("ev-d").style.width = pct(d);
-  $("ev-b").style.width = pct(l);
-  $("ev-wt").textContent = pct(w);
-  $("ev-dt").textContent = pct(d);
-  $("ev-bt").textContent = pct(l);
-}
-
-function renderTop(a, extra) {
-  const rows = (extra || a.moves.slice(0, 5).map((x) => ({ san: x.m.san, v: x.p, label: pct(x.p) })));
-  $("top").innerHTML = rows.map((r, i) =>
-    `<li data-i="${i}"><span class="san">${r.san}</span><span class="bar"><i style="width:${Math.max(2, r.v * 100)}%"></i></span><span class="num">${r.label}</span></li>`).join("");
-}
-
-function arrowsFrom(list) {
-  const max = Math.max(...list.map((x) => x.v), 1e-9);
-  return list.filter((x) => x.v / max > 0.08).slice(0, 5).map((x, i) => ({ from: x.m.from, to: x.m.to, w: x.v / max, cls: i === 0 ? "top" : "" }));
-}
+export function setStatus(text) { $("status").textContent = text; }
 
 function renderMoves() {
   const h = store.game.history();
@@ -73,34 +50,32 @@ function resultText(g) {
   return "";
 }
 
-// ---------- the loop: analyse every position, move when it is the model's turn
-
+// Analyse every position; move when it is the model's turn.
 async function refresh() {
   const my = ++token;
   const g = store.game;
+  store.analysis = null;
   renderMoves();
   $("undo").disabled = !g.history().length;
   const over = resultText(g);
   $("result").textContent = over;
   $("result").hidden = !over;
-  if (over) { board.renderArrows([]); setStatus("Game over"); return; }
+  if (over) { setStatus("Game over"); store.emit("analysis", null); return; }
   const model = store.model;
   setStatus(net.backend[model] ? "Thinking" : `Loading the ${MODELS[model].label} model`);
   let a;
   try { a = await analyse(model, g); } catch (e) { setStatus("Could not run the model: " + e.message); return; }
   if (my !== token) return;
-  renderEval(a);
-  renderTop(a);
-  if ($("ideas").checked || g.turn() !== store.human) board.renderArrows(arrowsFrom(a.moves.map((x) => ({ m: x.m, v: x.p }))));
-  else board.renderArrows([]);
   const be = net.backend[model] === "webgpu" ? "WebGPU" : "WebAssembly";
   setStatus(`${MODELS[model].label} model · one pass ${a.ms.toFixed(0)} ms · ${be}`);
-  store.emit("analysis", a);
+  store.analysis = { ...a, fen: g.fen(), model };
+  store.emit("analysis", store.analysis);
   if (g.turn() !== store.human) engineMove(my, a);
 }
 
 async function engineMove(my, a) {
-  thinking = true;
+  state.thinking = true;
+  store.emit("thinking", true);
   const model = store.model, g = store.game, t0 = performance.now();
   try {
     let r;
@@ -108,47 +83,41 @@ async function engineMove(my, a) {
     else if (store.mode === "look") {
       setStatus("Looking one move deeper at its top 5");
       r = await lookahead(model, g, 5, 2, a);
-      if (my !== token) return;
-      renderTop(a, [...r.candidates].sort((x, y) => y.score - x.score).map((c) => ({ san: c.m.san, v: c.win, label: `${pct(c.win)} win` })));
     } else {
       r = await mcts(model, g, {
         sims: 128,
+        cancelled: () => my !== token,
         onProgress: (n, root) => {
           if (my !== token) return;
           setStatus(`Searching · ${n} of 128 simulations`);
-          const tot = root.N.reduce((s, x) => s + x, 0) || 1;
-          board.renderArrows(arrowsFrom(root.moves.map((m, i) => ({ m, v: root.N[i] / tot }))));
+          store.emit("search-progress", root);
         },
       });
-      if (my !== token) return;
-      const tot = r.visits.reduce((s, x) => s + x.n, 0) || 1;
-      renderTop(a, r.visits.slice(0, 5).map((v) => ({ san: v.m.san, v: v.n / tot, label: `${v.n} visits` })));
     }
     if (my !== token) return;
     const wait = 350 - (performance.now() - t0);
     if (wait > 0) await new Promise((res) => setTimeout(res, wait));
     if (my !== token) return;
-    thinking = false;
+    state.thinking = false;
     store.move({ from: r.move.from, to: r.move.to, promotion: r.move.promotion });
   } catch (e) {
     setStatus("Could not run the model: " + e.message);
   } finally {
-    if (my === token) thinking = false;
+    if (my === token) { state.thinking = false; store.emit("thinking", false); }
   }
 }
 
-store.on("position", ({ game, last }) => { thinking = false; board.setPosition(game, last); refresh(); });
+store.on("position", ({ game, last }) => { state.thinking = false; board.setPosition(game, last); refresh(); });
 
 // ---------- controls
 
-function segmented(id, key, after) {
+export function segmented(id, onPick) {
   const el = $(id);
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b || b.getAttribute("aria-pressed") === "true") return;
     for (const x of el.querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
-    store.set(key, b.dataset.v);
-    if (after) after(b.dataset.v);
+    onPick(b.dataset.v);
   });
 }
 
@@ -157,11 +126,13 @@ function renderModeInfo() {
   $("mode-elo").textContent = `${ELO[store.model][store.mode]} Elo`;
 }
 
-segmented("model", "model", () => { renderModeInfo(); token++; thinking = false; refresh(); });
-segmented("mode", "mode", () => { renderModeInfo(); if (store.game.turn() !== store.human) { token++; thinking = false; refresh(); } });
-segmented("side", "human", (v) => {
+const restart = () => { token++; state.thinking = false; refresh(); };
+segmented("model", (v) => { store.set("model", v); renderModeInfo(); restart(); });
+segmented("mode", (v) => { store.set("mode", v); renderModeInfo(); if (store.game.turn() !== store.human) restart(); });
+segmented("side", (v) => {
+  store.set("human", v);
   if ((v === "w") !== board.white) board.flip();
-  token++; thinking = false; refresh();
+  restart();
 });
 $("new").addEventListener("click", () => { token++; store.reset(); });
 $("undo").addEventListener("click", () => {
@@ -171,7 +142,6 @@ $("undo").addEventListener("click", () => {
   store.undo(Math.min(n, store.game.history().length));
 });
 $("flip").addEventListener("click", () => board.flip());
-$("ideas").addEventListener("change", () => { token++; refresh(); });
 
 net.onProgress((m) => {
   if (m.name !== store.model || net.backend[m.name]) return;
