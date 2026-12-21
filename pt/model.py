@@ -1,6 +1,9 @@
-"""Pawn in PyTorch: the same architecture as pawn/model.py (MLX), plus experiment options.
+"""The chess-nn model in PyTorch.
 
-Parameter names match the MLX model, so weights convert both ways through safetensors.
+Started as a port of Pawn's MLX model by Deven Joshi (https://github.com/d3xvn/pawn, MIT): 64 square
+tokens, GAB attention bias, SwiGLU, bilinear policy head. Parameter names still match that model.
+Everything else here (relation-bias graphs, recurrence and line refinement, q and WDL heads) was
+added for this project.
 """
 
 import json

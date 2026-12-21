@@ -95,6 +95,8 @@ per level:
 
 ## Phase 5: MLX hand-off
 
+*The MLX export tool and patch were later removed from the repo along with the original MLX code.*
+
 `pt/export_mlx.py` writes weights the original MLX code loads once a 12-line patch adds the relative-position
 bias option (it drops the unused q-head weights). MLX and PyTorch outputs agree to about 2e-5 on 256 random positions, with the same best
 move on every one. The Phase 4 model scores exactly 72.65% on the first 2,000 puzzles in both engines.

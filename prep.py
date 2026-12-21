@@ -1,7 +1,9 @@
 """Stream the Lichess evaluation dump from stdin and write training shards.
 
+Adapted from Pawn by Deven Joshi (https://github.com/d3xvn/pawn, MIT).
+
     curl -s https://database.lichess.org/lichess_db_eval.jsonl.zst \
-      | zstd -dc | uv run prep.py --max 180000000
+      | zstd -dc | python prep.py --max 180000000
 
 Per position we store the board, every legal move (up to K_LEGAL from/to slots, Stockfish's
 multi-PV moves first), a soft policy target over those moves (non-zero only for the multi-PV moves),

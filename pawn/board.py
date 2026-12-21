@@ -1,5 +1,7 @@
 """Board encoding shared by data prep, training and inference.
 
+From Pawn by Deven Joshi (https://github.com/d3xvn/pawn, MIT), unchanged.
+
 Everything is seen from the side to move: if black is to move, ranks are
 mirrored (sq ^ 56) and colours swapped, so the model always plays "up the board".
 Squares are indexed a1=0 .. h8=63.

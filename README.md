@@ -1,182 +1,74 @@
 # chess-nn
 
-A fork of [d3xvn/pawn](https://github.com/d3xvn/pawn) (MIT): the 1M-parameter searchless chess
-transformer, ported to PyTorch and retrained from scratch on AWS. The improved model solves 76.4% of
-the 10K Lichess puzzle set (released: 74.6%) and the DAgger fine-tune rates about 2159 Elo (± 15–20) against Stockfish 19.
+Searchless chess transformers: each move comes from one forward pass over the board, with no tree
+search. Two final models, measured against Stockfish 19:
 
-- `pt/`: PyTorch model, training, evaluation, DAgger data generation, MLX export
-- `infra/aws/`: spot-instance runners and each batch's command file
-- `experiments/`: run registry, Elo matches, experiment cards, dashboard. **How tracking works: [EXPERIMENTS.md](EXPERIMENTS.md)**
-- `docs/report.md`: write-up of Phases 1-6; `docs/improvements.md`: backlog; `docs/ray_attention_plan.md`: next batch
+| Model | Parameters | One pass | Top-5 lookahead | MCTS, 128 simulations |
+|---|---|---|---|---|
+| `n9_full_ema` | 8,661,747 | **2459** (2430–2488) | 2574 (2541–2607) | 2912 (2879–2947) |
+| `l1long_d14_ema` | 981,889 | **2347** (2319–2375) | 2454 (2425–2484) | 2819 (2788–2850) |
+| DeepMind 9M ([searchless_chess](https://github.com/google-deepmind/searchless_chess)), same protocol | 8,954,240 | 2474 | — | — |
 
-The original Pawn README follows.
+Elo is on Stockfish's limited-strength scale (levels 1900/2200/2500, plus 2800 for MCTS; 50 ms per
+move; 150 book openings × both colours; maximum-likelihood fit with 95% intervals). Head-to-head over
+300 games, the 9M model loses to DeepMind's 9M by 33 Elo (−55 to −10) with one pass each, and beats it
+by 58 (+35 to +83) with top-5 lookahead.
 
----
+## What is in the models
 
-# Pawn
+- **Input:** 64 square tokens from the side to move's view, plus castling and en-passant.
+- **Body:** pre-norm transformer with SwiGLU; attention bias from piece relations on the board
+  (`--rel-graph keys`).
+- **Heads:** bilinear from-to policy (4,096 logits); value head. The 9M model predicts win/draw/loss.
+- **Training:** Lichess's Stockfish evaluations (254M positions), Muon + AdamW, EMA weights, and
+  knowledge distillation from a 4M teacher (80% teacher / 20% Stockfish move targets).
+- **9M:** 13 layers × 256, picked by a pre-registered pilot of five variants at 20M positions each.
+- **1M:** 14 layers × 80, the best of a $150 search over depth, width, distillation and data reuse.
 
-A **0.94M-parameter** chess transformer that plays without search: one forward pass per move,
-no tree search, no lookahead. It solves **74.6%** of DeepMind's 10,000-puzzle benchmark, where
-DeepMind's 9M-parameter searchless model solves 85.5%, and plays at roughly 2000-level strength.
+Full records: [`experiments/n9/LEDGER.md`](experiments/n9/LEDGER.md) (9M) and
+[`experiments/goal150/LEDGER.md`](experiments/goal150/LEDGER.md) (1M).
 
-It was trained from scratch on a single MacBook (M4 Pro) in about 10 hours, using Stockfish
-evaluations from the public [Lichess evaluation database](https://database.lichess.org/#evals).
+## Use
 
-![Pawn checkmating Stockfish 19 at its 2500 Elo setting](assets/pawn-vs-stockfish.gif)
+```bash
+pip install torch numpy python-chess safetensors
+```
 
-*One of Pawn's wins against Stockfish 19 at its limited-strength 2500 Elo setting.*
+```bash
+PYTHONPATH=. python -m pt.play weights/n9_full_ema --levels 1900 --games 10 --stockfish /path/to/stockfish
+```
 
-## Results
+Add `--lookahead 5` for top-5 lookahead or `--mcts 128` for tree search. Weights and their configs are
+in [`weights/`](weights/README.md).
 
-| Metric | Pawn (0.94M) |
+## Layout
+
+| Path | What |
 |---|---|
-| DeepMind puzzle set (10,000 Lichess puzzles, exact-sequence match) | **74.6%** |
-| Matches Stockfish's best move on held-out positions | 53.9% |
-| Elo vs Stockfish 19 at fixed strength (600 games, see caveats) | ~2109 |
+| `pt/` | Model, training, engines (one pass, lookahead, MCTS), matches, data tools |
+| `pawn/board.py`, `prep.py` | Board encoding and Lichess data prep |
+| `weights/` | Final checkpoints |
+| `experiments/` | Ledgers, run registry, results and budget |
+| `infra/aws/` | Spot-instance launchers and the command file of every batch |
+| `tools/` | Launch, monitoring and analysis scripts |
+| `docs/` | Earlier write-ups and plans |
 
-Puzzle accuracy by puzzle rating:
+## Credits
 
-| Rating | 400–799 | 800–1199 | 1200–1599 | 1600–1999 | 2000–2399 | 2400–2799 |
-|---|---|---|---|---|---|---|
-| Solved | 98.1% | 94.1% | 84.5% | 64.6% | 37.0% | 12.7% |
-
-Puzzle scoring follows DeepMind's protocol exactly: the model must reproduce the full solution
-line, except that any checkmating move also counts. Every position from the puzzle set was
-removed from the training data. Match details and raw training logs are in [`results/`](results).
-
-### How it compares
-
-Only the DeepMind puzzle comparison is like-for-like. The other projects measure strength in
-different ways, so treat the rest as rough placement.
-
-| Model | Params | Reported result | Comparable? |
-|---|---|---|---|
-| **Pawn** | **0.94M** | 74.6% DeepMind puzzles; ~2109 vs fixed-strength Stockfish | — |
-| [DeepMind searchless chess](https://arxiv.org/abs/2402.04494) | 9M | 85.5% DeepMind puzzles; 2054 Lichess blitz (mostly vs bots) | Puzzles: yes |
-| [searchless-chess ViT-Small](https://github.com/mateuszgrzyb-pl/searchless-chess) | 2.64M | ~1817 estimated from puzzles | Same method, different puzzles |
-| [searchless-chess ViT-Medium](https://github.com/mateuszgrzyb-pl/searchless-chess) | 9.5M | ~1960 estimated from puzzles | Same method, different puzzles |
-| [chess-lm XS](https://huggingface.co/sinha/chess-lm) (move-list LLM) | 5.2M | ~1182 vs fixed-strength Stockfish | Similar scale, different settings |
-| [Chessformer GAB-2.5M](https://arxiv.org/abs/2605.19091) | 2.5M | 61.5% puzzles | Different puzzle set |
-
-Using the same "puzzle rating solved half the time" estimate as searchless-chess, Pawn lands
-at roughly 1880–1960. We are not aware of a published searchless model under 1M parameters
-that reports stronger results, but small Leela Chess Zero networks and Maia-1 have not yet been
-measured under the same settings.
-
-### Caveats
-
-- **The Stockfish Elo is inflated.** Most draws are threefold repetitions in positions where
-  *the model is losing* and limited-strength Stockfish fails to convert. The analysis is in
-  [`results/matches.md`](results/matches.md). The number is useful for comparing our own models,
-  not as a human rating.
-- **No game history.** The model sees only the current position, so it can't detect
-  repetitions or the fifty-move rule. An optional filter (`--avoid-repetition`) skips moves that
-  repeat a position whenever the value head thinks it's winning.
-- **Pawns always promote to a queen.** The move head scores from-square/to-square pairs, so
-  under-promotions share a slot with queen promotion.
-
-## Architecture
-
-An encoder-only transformer over the 64 squares, always seen from the side to move.
-
-- **Input:** one token per square (13 piece types, board mirrored when Black is to move),
-  plus learned castling-rights and en-passant embeddings added to every token.
-- **Body:** 8 pre-norm blocks, width 96, 4 heads, QK-norm, SwiGLU MLP.
-- **Geometric Attention Bias (GAB)** from [Chessformer](https://arxiv.org/abs/2605.19091):
-  each layer compresses the board into a small vector and uses it to mix a bank of 16 learned
-  64×64 attention-bias templates, so attention can follow chess geometry (diagonals, knight
-  jumps) that changes with the position. The template bank is shared across layers to fit the
-  parameter budget.
-- **Move head:** a bilinear from-square/to-square score, giving 4096 logits for about 6K
-  parameters. Illegal moves are masked at inference.
-- **Value head:** predicts the side to move's win probability. It's trained as an auxiliary
-  loss and used only by the repetition filter.
-
-Ablations, each trained on the same 2M positions:
-
-| Config | Params | Puzzles | Best-move accuracy |
-|---|---|---|---|
-| Width 128, 5 layers, no GAB | 876K | 39.9% | 40.5% |
-| Width 128, 5 layers, GAB | 998K | 50.6% | 44.3% |
-| Width 96, 8 layers, GAB (final) | 942K | 52.3% | 45.2% |
-
-## Training
-
-- **Data:** the first 180M positions of the Lichess evaluation database, which stores
-  Stockfish's top lines (up to 5) for each position. The move target is a soft distribution over
-  those lines, weighted by win probability with temperature 0.02. The value target is the best
-  line's win probability.
-- **Optimizers:** [Muon](https://kellerjordan.github.io/posts/muon/) (lr 0.02) for the
-  transformer's weight matrices; AdamW (lr 3e-3) for embeddings, norms and heads.
-- **Schedule:** batch size 1024, one pass over the data, 500 warmup steps, constant learning
-  rate, then linear decay over the final 25%. Loss = move cross-entropy + 0.5 × value loss.
-- **Precision:** transformer blocks in bfloat16, embeddings and heads in float32. Move logits
-  grow past 100, where bfloat16 can only represent whole numbers, so running the heads in
-  bfloat16 quietly ruins training. The failed run is in
-  [`results/train_60m_bf16_failed.jsonl`](results/train_60m_bf16_failed.jsonl).
-- **Hardware:** a MacBook Pro (M4 Pro, 48GB) with [MLX](https://github.com/ml-explore/mlx),
-  at about 5,000 positions per second, about 10 hours in total.
-
-Going from 60M to 180M positions raised puzzle accuracy from 71.9% to 74.6% and gained about
-36 Elo against Stockfish. Validation loss was still falling at the end of the run.
-
-## Usage
-
-Requires macOS on Apple silicon (MLX), [uv](https://docs.astral.sh/uv/), and for matches and
-data prep, `stockfish` and `zstd` (`brew install stockfish zstd`).
-
-**Play in the browser:**
-
-```bash
-uv run demo.py            # http://localhost:8000
-```
-
-**Score puzzles:**
-
-```bash
-curl -L -o data/puzzles.csv https://storage.googleapis.com/searchless_chess/data/puzzles.csv
-uv run python -c "from pawn.engine import Engine, puzzle_accuracy; from pawn.model import load; print(puzzle_accuracy(Engine(load('weights/pawn-1m'))))"
-```
-
-**Play matches against Stockfish:**
-
-```bash
-uv run play.py weights/pawn-1m --levels 1600 1900 2200 --games 200 --avoid-repetition
-```
-
-**Reproduce training:**
-
-```bash
-mkdir -p data
-curl -L -o data/puzzles.csv https://storage.googleapis.com/searchless_chess/data/puzzles.csv
-curl -s https://database.lichess.org/lichess_db_eval.jsonl.zst | zstd -dc | uv run prep.py   # ~15GB of shards
-uv run train.py --name pawn1m_180m                                                           # ~10 hours on an M4 Pro
-```
-
-`prep.py` drops every position from the puzzle set before writing training data, and holds out
-the first ~120K positions of the dump as a validation set.
-
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `pawn/board.py` | Board encoding, move indexing, centipawn-to-win-probability conversion |
-| `pawn/model.py` | The model, plus saving and loading |
-| `pawn/engine.py` | Batched move selection with legal-move masking; puzzle scoring |
-| `prep.py` | Streams the Lichess dump into training shards |
-| `train.py` | Training loop with validation and puzzle checkpoints |
-| `play.py` | Matches against Stockfish with Elo estimation |
-| `demo.py`, `pawn/demo.html` | Browser demo |
-| `weights/` | Final model (2MB) |
-| `results/` | Training logs, ablations and match results |
-
-## Acknowledgements
-
-Built on ideas from [Grandmaster-Level Chess Without Search](https://arxiv.org/abs/2402.04494)
-(Ruoss et al.), whose puzzle set we use for evaluation, and
-[Chessformer](https://arxiv.org/abs/2605.19091) (Leela Chess Zero / Maia), whose Geometric
-Attention Bias the model uses. Training data comes from the Lichess evaluation database (CC0).
+- **[Pawn](https://github.com/d3xvn/pawn)** by Deven Joshi (MIT): this project began as a fork. The
+  board encoding (`pawn/board.py`, unchanged), the data prep (`prep.py`, extended), the core
+  architecture and the training recipe come from it. Its license is kept in [`LICENSE`](LICENSE).
+- **[Grandmaster-Level Chess Without Search](https://arxiv.org/abs/2402.04494)** (Ruoss et al.,
+  DeepMind): the puzzle benchmark, the ChessBench data used in early phases, and the 9M model used
+  as an opponent.
+- **[Chessformer](https://arxiv.org/abs/2605.19091)** (Leela Chess Zero / Maia): the Geometric
+  Attention Bias in the original architecture and the 4M teacher. The final 1M and 9M models
+  dropped it after ablations.
+- **[Lichess evaluation database](https://database.lichess.org/#evals)** (CC0): all training
+  positions.
+- **[Stockfish](https://stockfishchess.org/)**: the evaluations behind the data, and the opponent in
+  every rating.
 
 ## License
 
-MIT
+MIT; see [`LICENSE`](LICENSE).

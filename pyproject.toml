@@ -1,14 +1,16 @@
 [project]
-name = "pawn"
-version = "0.1.0"
-description = "A 0.94M-parameter chess transformer that plays without search"
-authors = [
-    { name = "Deven Joshi", email = "deven9852@gmail.com" }
-]
+name = "chess-nn"
+version = "0.2.0"
+description = "Searchless chess transformers (1M and 9M parameters) trained on Lichess Stockfish evaluations"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
-    "mlx>=0.32",
-    "numpy>=2.5.5",
-    "python-chess>=1.999",
+    "torch>=2.5",
+    "numpy>=2.0",
+    "python-chess>=1.11",
+    "safetensors>=0.4",
+    "zstandard>=0.22",
 ]
+
+[project.optional-dependencies]
+aws = ["boto3"]

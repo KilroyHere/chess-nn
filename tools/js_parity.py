@@ -11,7 +11,7 @@ while len(fens) < 40:
         b.push(ms[int(rng.integers(len(ms)))])
     if not b.is_game_over(): fens.append(b.fen())
 out = {}
-for name, path in [("phase4", "res/p4m/out/final"), ("released", "work/pawn/weights/pawn-1m")]:
+for name, path in [("phase4", "res/p4m/out/final")]:
     m = load(path); e = [encode_fen(f) for f in fens]
     with torch.no_grad():
         p, v = m(torch.tensor(np.stack([x[0] for x in e])).long(), torch.tensor([[x[1], x[2]] for x in e]).long())
