@@ -268,6 +268,12 @@ def score(pol, mask, tgt):
     return agree, ce
 
 
+def puzzle_split(pid):
+    """Fixed split of DeepMind's puzzles by a hash of the Lichess PuzzleId: 'dev' or 'test', about half each."""
+    import hashlib
+    return "dev" if int(hashlib.sha1(pid.encode()).hexdigest(), 16) % 2 == 0 else "test"
+
+
 def splits(n_total, seed=2026):
     """Fixed held-out splits of the validation file shared by every Phase A/B experiment:
     'dev' 20,000 rows (fitting probes, lenses, dictionaries), 'test' 10,000 (held-out scoring), 'reserve' the
