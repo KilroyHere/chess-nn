@@ -1,15 +1,17 @@
 // Runs the networks off the main thread with ONNX Runtime Web (WebGPU when available, else WebAssembly).
-// Messages in:  {type:"load", id, name, url, ortBase}  {type:"run", id, name, boards:BigInt64Array, aux:BigInt64Array, n}
+// Messages in:  {type:"load", id, name, url, ortBase, wasmOnly}  {type:"run", id, name, boards:BigInt64Array, aux:BigInt64Array, n}
 // Messages out: {type:"progress", name, loaded, total}  {type:"loaded", id, name, backend}  {type:"result", id, policy, win, wdl}
 //               {type:"error", id, message}
 
 let ort = null;
 const sessions = {};
 
+let gpu = !!self.navigator.gpu;
+
 async function getOrt(base) {
   if (ort) return ort;
   // The WebGPU build also carries the WebAssembly backend; without WebGPU the smaller wasm-only build is enough.
-  ort = await import(base + (self.navigator.gpu ? "ort.webgpu.min.mjs" : "ort.wasm.min.mjs"));
+  ort = await import(base + (gpu ? "ort.webgpu.min.mjs" : "ort.wasm.min.mjs"));
   ort.env.wasm.wasmPaths = base;
   // Threads need cross-origin isolation, which static hosting (GitHub Pages) does not give.
   ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, self.navigator.hardwareConcurrency || 1) : 1;
@@ -36,12 +38,13 @@ async function fetchBytes(name, url) {
   return out;
 }
 
-async function load({ id, name, url, ortBase }) {
+async function load({ id, name, url, ortBase, wasmOnly }) {
+  if (wasmOnly) gpu = false;
   const o = await getOrt(ortBase);
   const bytes = await fetchBytes(name, url);
   let backend = "wasm";
   let s = null;
-  if (self.navigator.gpu) {
+  if (gpu) {
     try {
       s = await o.InferenceSession.create(bytes, { executionProviders: ["webgpu"] });
       backend = "webgpu";

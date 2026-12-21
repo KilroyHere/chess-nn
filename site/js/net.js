@@ -5,7 +5,11 @@ export const MODELS = {
   m1: { file: "models/m1.onnx", label: "1M", params: "981,889" },
   n9: { file: "models/n9.onnx", label: "9M", params: "8,661,747" },
 };
-export const ORT_BASE = globalThis.ORT_BASE || "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+// Where ONNX Runtime Web loads from. A host that blocks other origins can serve its own copy:
+// set globalThis.ORT_BASE (relative to the page) before the app loads, and ORT_WASM_ONLY to skip WebGPU.
+export const ORT_BASE = globalThis.ORT_BASE ? new URL(globalThis.ORT_BASE, location.href).href
+  : "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+const WASM_ONLY = !!globalThis.ORT_WASM_ONLY;
 
 const PIECES = "pnbrqk";
 
@@ -83,7 +87,7 @@ class Net {
   load(name) {
     if (!this.loading.has(name)) {
       const url = new URL("../" + MODELS[name].file, import.meta.url).href;
-      this.loading.set(name, this.call({ type: "load", name, url, ortBase: ORT_BASE }).then((m) => {
+      this.loading.set(name, this.call({ type: "load", name, url, ortBase: ORT_BASE, wasmOnly: WASM_ONLY }).then((m) => {
         this.backend[name] = m.backend;
         return m;
       }));
