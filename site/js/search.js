@@ -47,7 +47,8 @@ export async function analyse(model, game) {
   const logits = legal.map((x) => r.policy[x.idx]);
   const ps = legal.length ? softmax(logits) : [];
   const moves = legal.map((x, i) => ({ ...x, logit: logits[i], p: ps[i] })).sort((a, b) => b.p - a.p);
-  return { moves, win: r.win, wdl: r.wdl, flip: e.flip, ms: performance.now() - t0 };
+  // policy: all 4,096 from-to scores (side-to-move frame), illegal pairs included.
+  return { moves, win: r.win, wdl: r.wdl, flip: e.flip, policy: r.policy, ms: performance.now() - t0 };
 }
 
 /** pt/engine.py's repetition filter: when winning (> 0.6), skip moves that repeat a position. */

@@ -89,6 +89,12 @@ h1{font:700 clamp(28px,2.9vw,38px)/1.08 "Inter Tight",Inter,sans-serif;margin:0 
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .btn{flex:1 1 auto;min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:500}
 .btn:hover:not(:disabled){border-color:var(--mute)}.btn:disabled{opacity:.45;cursor:default}
+.sel{flex:1 1 190px;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;font-size:15px}
+.fen{display:flex;gap:6px;flex:2 1 240px;margin:0}
+.fen input{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px}
+.fen .btn{flex:none}
+.err{color:light-dark(#b42318,#ff8a80);margin:0;font-size:14px}
+.pos-note{margin:0;padding:10px 12px;border-radius:10px;background:light-dark(#fff4ef,#2a1b15);border:1px solid light-dark(#f6c9b8,#5a2f22);font-size:15px}
 
 /* the network diagram (the lens selector) */
 .lensbox{padding:0;overflow:hidden}
@@ -270,6 +276,15 @@ footer p{margin:0 0 6px;max-width:90ch}
             <button class="btn" id="flip">Flip</button>
           </div>
         </div>
+        <div class="crow"><span id="pos-h">Position</span>
+          <div class="row" role="group" aria-labelledby="pos-h">
+            <select id="examples" class="sel" aria-label="Example positions"></select>
+            <form id="fen-form" class="fen"><input id="fen" placeholder="Paste a FEN" aria-label="Position as FEN" autocomplete="off" spellcheck="false"><button class="btn" type="submit">Load</button></form>
+            <button class="btn" id="copy-fen" type="button">Copy FEN</button>
+          </div>
+        </div>
+        <p id="fen-err" class="err" hidden></p>
+        <p id="pos-note" class="pos-note" hidden></p>
       </div>
 
       <div class="card lensbox">

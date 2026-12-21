@@ -39,7 +39,12 @@ const RELS = [
 const REL_NAMES = ["clear rank or file", "clear diagonal", "through your piece (rank/file)", "through their piece (rank/file)", "through your piece (diagonal)", "through their piece (diagonal)", "knight's jump", "king's step", "attacks or defends", "attacked or defended by"];
 const ARCH = { n9: { d: 256, L: 13, hid: 512 }, m1: { d: 80, L: 14, hid: 160 } };
 
-const L = { tok: 0, insp: null, srch: null, cmp: null, kids: null, q: null, layer: -1, head: -1, rel: "att", ideas: true, sub: "attention" };
+const L = { tok: 0, stok: 0, anim: 0, insp: null, srch: null, cmp: null, kids: null, q: null, layer: -1, head: -1, rel: "att", ideas: true, sub: "attention",
+  psub: "moves", temp: 1, from: null, illegal: false, sims: 128 };
+const PSUB_NOTE = {
+  moves: "The policy head scores every from-square to to-square pair; these are its candidate moves. Hover a piece to see its moves, or a move to find it on the board.",
+  fromto: "Policy as two steps: which piece it wants to move (heat on its pieces), then where. Click a piece to pick it.",
+};
 
 const fenNow = () => store.game.fen();
 const ctxOk = (x) => x && x.fen === fenNow() && x.model === store.model;
@@ -96,17 +101,19 @@ async function getKids(a) {
 }
 
 async function runSearch() {
-  if (ctxOk(L.srch) || (L.srch && L.srch.running && L.srch.fen === fenNow())) return;
-  const my = L.tok, model = store.model, fen = fenNow();
-  L.srch = { fen, model, running: true, n: 0, root: null };
+  const same = L.srch && L.srch.fen === fenNow() && L.srch.model === store.model && L.srch.sims === L.sims;
+  if (same) return;
+  const my = L.tok, st = ++L.stok, model = store.model, fen = fenNow(), sims = L.sims;
+  const live = () => my === L.tok && st === L.stok;
+  L.srch = { fen, model, sims, running: true, n: 0, root: null };
   render();
   const r = await mcts(model, store.game, {
-    sims: 128,
-    cancelled: () => my !== L.tok,
-    onProgress: (n, root) => { if (my === L.tok) { L.srch.n = n; L.srch.root = root; render(); } },
+    sims,
+    cancelled: () => !live(),
+    onProgress: (n, root) => { if (live()) { L.srch.n = n; L.srch.root = root; render(); } },
   });
-  if (my !== L.tok) return;
-  L.srch = { fen, model, running: false, n: r.sims, root: r.root };
+  if (!live()) return;
+  L.srch = { fen, model, sims, running: false, n: r.sims, root: r.root };
   render();
 }
 
@@ -182,7 +189,7 @@ function renderDiagram() {
     node("policy", `<span class="nv">${top ? esc(top.m.san) : "\u2013"}</span><span class="ns">${top ? pct(top.p) : "its move"}</span>`) +
     node("value", `<span class="vb"><i style="width:${w === null ? 50 : w * 100}%"></i></span><span class="ns">${w === null ? "verdict" : `White ${pct(w)}`}</span>`) +
     `</span>` +
-    node("search", `<span class="nv">${sBest ? esc(sBest) : "\u25b8"}</span><span class="ns">${sr ? (L.srch.running ? `${L.srch.n}/128` : "128 sims") : "run it"}</span>`) +
+    node("search", `<span class="nv">${sBest ? esc(sBest) : "\u25b8"}</span><span class="ns">${sr ? (L.srch.running ? `${L.srch.n}/${L.srch.sims}` : `${L.srch.sims} sim${L.srch.sims > 1 ? "s" : ""}`) : "run it"}</span>`) +
     node("compare", `<span class="nv"><b class="o">9M</b> <b class="b">1M</b></span><span class="ns">side by side</span>`, " side");
 }
 
@@ -192,8 +199,9 @@ let busy = 0;
 async function render() {
   renderDiagram();
   const lens = store.lens, game = store.game;
-  $("lens-title").textContent = lens === "layers" ? "Layers" : `${STAGES[lens].name} \u00b7 ${STAGES[lens].sub}`;
-  $("lens-note").textContent = lens === "layers" ? LAYER_NOTE[L.sub] : STAGES[lens].note;
+  const sub = lens === "search" ? `MCTS ${L.sims}` : STAGES[lens].sub;
+  $("lens-title").textContent = lens === "layers" ? "Layers" : `${STAGES[lens].name} \u00b7 ${sub}`;
+  $("lens-note").textContent = lens === "layers" ? LAYER_NOTE[L.sub] : lens === "policy" ? PSUB_NOTE[L.psub] : STAGES[lens].note;
   const body = $("lens-body");
   if (game.isGameOver()) { board.renderArrows([]); board.setHeat([]); body.innerHTML = `<p class="empty">The game is over. Start a new one, or take a move back.</p>`; return; }
   const my = ++busy;
@@ -230,15 +238,76 @@ async function render() {
   }
 }
 
+function policyTabs() {
+  return `<div class="seg sub" id="psub" role="group" aria-label="Policy view"><button data-s="moves" aria-pressed="${L.psub === "moves"}">Candidate moves</button><button data-s="fromto" aria-pressed="${L.psub === "fromto"}">From \u2192 to</button></div>`;
+}
+
+/** The legal moves' probabilities at temperature T (the model plays the top one whatever T is). */
+function tempered(a, T) {
+  const ls = a.moves.map((x) => x.logit / T), m = Math.max(...ls), ex = ls.map((x) => Math.exp(x - m)), s = ex.reduce((x, y) => x + y, 0);
+  return a.moves.map((x, i) => ({ m: x.m, v: ex[i] / s }));
+}
+
+/** Probability mass per from-square (legal moves only). */
+function fromMass(a) {
+  const mass = {};
+  for (const x of a.moves) mass[x.m.from] = (mass[x.m.from] || 0) + x.p;
+  return mass;
+}
+
+/** Where the piece on L.from would go: legal moves (share of that piece's mass), or all 64 raw scores. */
+function toRow(a) {
+  const f = sqIndex(L.from) ^ (a.flip ? 56 : 0);
+  if (L.illegal) {
+    const xs = Array.from({ length: 64 }, (_, t) => a.policy[f * 64 + t]), m = Math.max(...xs), ex = xs.map((x) => Math.exp(x - m)), s = ex.reduce((x, y) => x + y, 0);
+    const legalTo = new Set(a.moves.filter((x) => x.m.from === L.from).map((x) => x.m.to));
+    const cells = ex.map((x, t) => ({ sq: sqName(t ^ (a.flip ? 56 : 0)), v: x / s }));
+    return { cells, legalShare: cells.filter((c) => legalTo.has(c.sq)).reduce((x, c) => x + c.v, 0), legalTo };
+  }
+  const ms = a.moves.filter((x) => x.m.from === L.from), tot = ms.reduce((x, y) => x + y.p, 0) || 1;
+  return { cells: ms.map((x) => ({ sq: x.m.to, v: x.p / tot, m: x.m })), legalTo: new Set(ms.map((x) => x.m.to)) };
+}
+
 function renderPolicy() {
   board.setHeat([]);
   const body = $("lens-body"), a = store.analysis;
   if (!a || a.fen !== fenNow()) { body.classList.add("dim"); return; }
   body.classList.remove("dim");
+  if (L.psub === "fromto") return renderFromTo(a);
   const mine = store.game.turn() === store.human;
-  board.renderArrows(L.ideas || !mine ? moveArrows(a.moves.map((x) => ({ m: x.m, v: x.p }))) : []);
-  body.innerHTML = rows(a.moves.slice(0, 6).map((x) => ({ m: x.m, v: x.p, label: pct(x.p) }))) +
-    `<label class="check"><input type="checkbox" id="ideas"${L.ideas ? " checked" : ""}>Show its ideas on your turn</label>`;
+  const ps = tempered(a, L.temp);
+  board.renderArrows(L.ideas || !mine ? moveArrows(ps) : []);
+  const T = L.temp;
+  body.innerHTML = policyTabs() + rows(ps.slice(0, 6).map((x) => ({ m: x.m, v: x.v, label: pct(x.v) }))) +
+    `<label class="slider"><span>Temperature <b>${T.toFixed(1)}</b>${T === 1 ? " (as trained)" : T < 1 ? ": sharper, as if more sure" : ": flatter, as if less sure"}</span><input type="range" id="ptemp" min="0.2" max="3" step="0.1" value="${T}"></label>
+    <p class="small">Temperature rescales its scores before they become probabilities. It plays its top move either way.</p>
+    <label class="check"><input type="checkbox" id="ideas"${L.ideas ? " checked" : ""}>Show its ideas on your turn</label>`;
+}
+
+function renderFromTo(a) {
+  const mass = fromMass(a);
+  const fromSqs = Object.keys(mass).sort((x, y) => mass[y] - mass[x]);
+  if (L.from && !mass[L.from] && !L.illegal) L.from = null;
+  let verdict;
+  if (!L.from) {
+    board.setHeat(fromSqs.map((sq) => ({ sq, a: Math.min(0.85, 0.15 + mass[sq] * 0.9), label: mass[sq] >= 0.03 ? pct(mass[sq]) : "" })));
+    board.renderArrows([]);
+    verdict = `It wants to move ${fromSqs.slice(0, 3).map((sq) => `${describe(store.game, sq).replace(/^the /, "the ")} (${pct(mass[sq])})`).join(", ")}. Click a piece to see where.`;
+  } else {
+    const r = toRow(a);
+    const max = Math.max(...r.cells.map((c) => c.v), 1e-9);
+    const top = [...r.cells].sort((x, y) => y.v - x.v);
+    const lab = new Set(top.slice(0, 3).map((c) => c.sq));
+    board.setHeat(r.cells.map((c) => ({ sq: c.sq, a: Math.pow(c.v / max, 0.7) * 0.8, label: lab.has(c.sq) && c.v >= 0.01 ? pct(c.v) : "" })), L.from);
+    const best = a.moves.find((x) => x.m.from === L.from);
+    board.renderArrows(best ? [{ from: best.m.from, to: best.m.to, w: 0.7 }] : []);
+    const who = describe(store.game, L.from);
+    if (L.illegal) verdict = `Over all 64 squares, ${pct(r.legalShare)} of the raw scores for ${who} fall on its ${r.legalTo.size} legal move${r.legalTo.size === 1 ? "" : "s"}. Illegal moves were masked out in training, so these scores were never trained directly.`;
+    else verdict = `If it moves ${who} (${pct(mass[L.from] || 0)} of its choice): ${top.slice(0, 3).map((c) => `${c.m.san} ${pct(c.v)}`).join(", ")}.`;
+  }
+  $("lens-body").innerHTML = policyTabs() + `<p class="verdict">${verdict}</p>
+    <label class="check"><input type="checkbox" id="pill"${L.illegal ? " checked" : ""}>Include illegal squares (the raw scores for all 64)</label>
+    ${L.from ? `<button class="btn" id="pclear" style="justify-self:start;flex:none">Back to all pieces</button>` : ""}`;
 }
 
 function renderValue(a, k) {
@@ -251,27 +320,36 @@ function renderValue(a, k) {
     `<p class="small">${side}'s expected score after each of its top 5 moves, and the change from now: the network's verdict on the position after the move, for the other side, flipped. This is what the lookahead mode uses.</p>`;
 }
 
+function simsKnob() {
+  return `<div class="seg sub" id="ssims" role="group" aria-label="Simulations">${[1, 8, 32, 128, 512].map((n) => `<button data-n="${n}" aria-pressed="${n === L.sims}">${n}</button>`).join("")}</div>
+    <p class="small">Simulations per move. 1 is a single pass of the network; it plays at 2912 Elo with 128. Larger runs take longer on slow devices.</p>`;
+}
+
 function renderSearch() {
   board.setHeat([]);
   const body = $("lens-body"), s = L.srch;
   if (!s || s.fen !== fenNow()) {
-    body.innerHTML = `<p class="empty">${store.game.turn() === store.human ? "Starting the search\u2026" : "The search runs on your turn, after the model has moved."}</p>`;
+    body.innerHTML = simsKnob() + `<p class="empty">${store.game.turn() === store.human ? "Starting the search\u2026" : "The search runs on your turn, after the model has moved."}</p>`;
     return;
   }
   const root = s.root;
-  if (!root) { body.innerHTML = `<p class="empty">Searching\u2026</p>`; return; }
-  const tot = root.N.reduce((x, y) => x + y, 0) || 1;
-  const vis = root.moves.map((m, i) => ({ m, n: root.N[i], q: root.N[i] ? root.W[i] / root.N[i] : null })).sort((x, y) => y.n - x.n);
-  board.renderArrows(moveArrows(vis.map((v) => ({ m: v.m, v: v.n / tot }))));
+  if (!root) { body.innerHTML = simsKnob() + `<p class="empty">Searching\u2026</p>`; return; }
+  const visits = root.N.reduce((x, y) => x + y, 0);
+  // With 1 simulation nothing below the root is visited: show the network's prior instead.
+  const tot = visits || 1;
+  const vis = root.moves.map((m, i) => ({ m, n: root.N[i], p: root.P[i], q: root.N[i] ? root.W[i] / root.N[i] : null }))
+    .sort((x, y) => (visits ? y.n - x.n : y.p - x.p));
+  const share = (v) => (visits ? v.n / tot : v.p);
+  board.renderArrows(moveArrows(vis.map((v) => ({ m: v.m, v: share(v) }))));
   const pv = principalVariation(root, 8);
   const a = store.analysis;
   const one = a && a.fen === fenNow() ? a.moves[0].m.san : null;
   const best = vis[0].m.san;
-  const verdict = s.running ? `Searching: ${s.n} of 128` :
-    one === null ? "" : one === best ? `Search agrees with the one-pass move, ${esc(best)}.` : `Search changes the move: one pass plays ${esc(one)}, search plays ${esc(best)}.`;
-  body.innerHTML = `<p class="verdict${s.running ? " run" : ""}">${verdict}</p>` +
-    rows(vis.slice(0, 5).map((v) => ({ m: v.m, v: v.n / tot, label: `${v.n} \u00b7 ${v.q === null ? "\u2013" : pct((v.q + 1) / 2)}` }))) +
-    `<p class="small">Visits \u00b7 expected score after the move, for the side to move.</p>` +
+  const verdict = s.running ? `Searching: ${s.n} of ${s.sims}` :
+    one === null ? "" : one === best ? `With ${s.sims} simulation${s.sims > 1 ? "s" : ""}, search agrees with the one-pass move, ${esc(best)}.` : `With ${s.sims} simulations, search changes the move: one pass plays ${esc(one)}, search plays ${esc(best)}.`;
+  body.innerHTML = simsKnob() + `<p class="verdict${s.running ? " run" : ""}">${verdict}</p>` +
+    rows(vis.slice(0, 5).map((v) => ({ m: v.m, v: share(v), label: visits ? `${v.n} \u00b7 ${v.q === null ? "\u2013" : pct((v.q + 1) / 2)}` : `prior ${pct(v.p)}` }))) +
+    `<p class="small">${visits ? "Visits \u00b7 expected score after the move, for the side to move." : "One simulation evaluates only the current position: the move comes straight from the policy."}</p>` +
     (pv.length ? `<p class="line"><b>Main line</b> ${esc(formatLine(store.game, pv))}</p>` : "");
 }
 
@@ -334,7 +412,7 @@ function renderAttention(d) {
     <div class="heads" role="group" aria-label="Attention heads">${thumbs}</div>`;
 }
 
-const choiceText = (d, l, top, pTop, fm, first) => `Layer ${l + 1} of ${d.L} favours <b>${esc(top.san)}</b> (${pct(pTop)}). ${first === 0 ? `It plays ${esc(fm.san)} from the first layer on.` : `Its final move, ${esc(fm.san)}, takes the lead at layer ${first + 1}.`}`;
+const choiceText = (d, l, top, pTop, fm, first) => `Layer ${l + 1} of ${d.L} favours <b>${esc(top.san)}</b> (${pct(pTop)}). ${first === 0 ? `It plays ${esc(fm.san)} from the first layer on.` : `It settles on its final move, ${esc(fm.san)}, from layer ${first + 1} on.`}`;
 
 function renderChoice(d, preview = null) {
   const fm = d.legal[d.final].m;
@@ -349,8 +427,20 @@ function renderChoice(d, preview = null) {
     const t = argmax(p);
     return `<button class="lc${t === d.final ? " hit" : ""}" data-l="${k}" aria-pressed="${k === L.layer}" aria-label="Layer ${k + 1}: ${esc(d.legal[t].m.san)}"><span class="lb"><i style="height:${Math.max(3, p[d.final] * 100)}%"></i></span><span class="lm">${esc(d.legal[t].m.san)}</span><span class="ln">${k + 1}</span></button>`;
   }).join("")}</div>
+    <button class="btn" id="lplay" style="justify-self:start;flex:none">\u25b6 Play through the layers</button>
     <p class="verdict" id="lverdict">${choiceText(d, l, top, pTop, fm, first)}</p>
     <p class="small">Bars: the chance it gives its final move, ${esc(fm.san)}, at each depth. Orange: layers where it is already the favourite. Dark arrow: the final move.</p>`;
+}
+
+async function playLayers(d) {
+  const my = ++L.anim, tok = L.tok;
+  for (let l = 0; l < d.L; l++) {
+    if (my !== L.anim || tok !== L.tok || store.lens !== "layers" || L.sub !== "choice") return;
+    L.layer = l;
+    for (const b of document.querySelectorAll(".lc")) b.setAttribute("aria-pressed", String(+b.dataset.l === l));
+    renderChoice(d, l);
+    await new Promise((r) => setTimeout(r, 420));
+  }
 }
 
 function renderCompare(c) {
@@ -365,6 +455,14 @@ function renderCompare(c) {
 function hoverSquare(sq) {
   board.tip(null);
   const lens = store.lens;
+  if (lens === "policy" && L.psub === "fromto") {
+    const a = store.analysis;
+    if (!sq || !a || a.fen !== fenNow()) return;
+    if (!L.from) { const m = fromMass(a)[sq]; if (m) board.tip(sq, `${pct(m)} of its choice moves this piece`); return; }
+    const c = toRow(a).cells.find((x) => x.sq === sq);
+    if (c) board.tip(sq, L.illegal ? `${pct(c.v)} of ${L.from}'s scores${toRow(a).legalTo.has(sq) ? "" : " (illegal)"}` : `${c.m.san}: ${pct(c.v)} of this piece's moves`);
+    return;
+  }
   if (lens === "policy") {
     const a = store.analysis;
     const ms = sq && a && a.fen === fenNow() ? a.moves.filter((x) => x.m.from === sq) : [];
@@ -404,13 +502,40 @@ $("diagram").addEventListener("click", (e) => { const b = e.target.closest(".nod
 const body = $("lens-body");
 body.addEventListener("click", (e) => {
   const lc = e.target.closest(".lc"), hd = e.target.closest(".hd"), ch = e.target.closest(".chips button"), sb = e.target.closest("#lsub button");
-  if (lc) { L.layer = +lc.dataset.l; render(); }
+  const ps = e.target.closest("#psub button"), sn = e.target.closest("#ssims button");
+  if (ps) { L.psub = ps.dataset.s; L.from = null; render(); return; }
+  if (sn) { L.sims = +sn.dataset.n; L.srch = null; if (!state.thinking && store.game.turn() === store.human) runSearch().catch(() => {}); render(); return; }
+  if (e.target.closest("#pclear")) { L.from = null; render(); return; }
+  if (e.target.closest("#lplay")) { const d = ctxOk(L.insp) ? L.insp : null; if (d) playLayers(d); return; }
+  if (lc) { L.anim++; L.layer = +lc.dataset.l; render(); }
   else if (hd) { L.head = +hd.dataset.h; render(); }
   else if (ch) { L.rel = ch.dataset.r; render(); }
   else if (sb) { L.sub = sb.dataset.s; render(); }
 });
-body.addEventListener("input", (e) => { if (e.target.id === "ilayer") { L.layer = +e.target.value - 1; render(); } });
-body.addEventListener("change", (e) => { if (e.target.id === "ideas") { L.ideas = e.target.checked; render(); } });
+body.addEventListener("input", (e) => {
+  if (e.target.id === "ilayer") { L.layer = +e.target.value - 1; render(); }
+  if (e.target.id === "ptemp") {
+    // Update the arrows, bars and label in place, so the slider keeps its grip while dragged.
+    L.temp = +e.target.value;
+    const a = store.analysis;
+    if (!a || a.fen !== fenNow()) return;
+    const ps = tempered(a, L.temp);
+    const mine = store.game.turn() === store.human;
+    board.renderArrows(L.ideas || !mine ? moveArrows(ps) : []);
+    const byMove = new Map(ps.map((x) => [x.m.from + x.m.to, x.v]));
+    for (const li of body.querySelectorAll(".rows li")) {
+      const v = byMove.get(li.dataset.f + li.dataset.t) || 0;
+      li.querySelector(".bar i").style.width = `${Math.max(2, v * 100)}%`;
+      li.querySelector(".num").textContent = pct(v);
+    }
+    const T = L.temp;
+    e.target.previousElementSibling.innerHTML = `Temperature <b>${T.toFixed(1)}</b>${T === 1 ? " (as trained)" : T < 1 ? ": sharper, as if more sure" : ": flatter, as if less sure"}`;
+  }
+});
+body.addEventListener("change", (e) => {
+  if (e.target.id === "ideas") { L.ideas = e.target.checked; render(); }
+  if (e.target.id === "pill") { L.illegal = e.target.checked; render(); }
+});
 
 // Hovering a move row lights up its arrow; a layer bar previews its move; a head previews its heat.
 function hoverIn(e) {
@@ -438,6 +563,8 @@ store.on("position", () => {
   L.q = null;
   L.srch = null;
   L.kids = null;
+  L.from = null;
+  L.anim++;
   board.emphasize(null);
   board.tip(null);
   board.setHeat([]);
@@ -457,6 +584,11 @@ store.on("search-progress", (root) => {
   board.renderArrows(moveArrows(root.moves.map((m, i) => ({ m, v: root.N[i] / tot }))));
 });
 store.on("square", (sq) => {
+  if (store.lens === "policy" && L.psub === "fromto") {
+    const a = store.analysis;
+    if (a && a.fen === fenNow() && (a.moves.some((x) => x.m.from === sq) || L.illegal)) { L.from = sq; render(); }
+    return;
+  }
   if (!(store.lens === "relations" || (store.lens === "layers" && L.sub === "attention"))) return;
   L.q = sq;
   render();

@@ -4,6 +4,7 @@ import { Board } from "./board.js";
 import { MODELS, net } from "./net.js";
 import { analyse, lookahead, mcts, onePass } from "./search.js";
 import { store } from "./store.js";
+import { Chess } from "./vendor/chess.js";
 
 const $ = (id) => document.getElementById(id);
 export const ELO = { n9: { pass: 2459, look: 2574, mcts: 2912 }, m1: { pass: 2347, look: 2454, mcts: 2819 } };
@@ -135,7 +136,7 @@ segmented("side", (v) => {
   if ((v === "w") !== board.white) board.flip();
   restart();
 });
-$("new").addEventListener("click", () => { token++; store.reset(); });
+$("new").addEventListener("click", () => { token++; $("examples").value = ""; $("pos-note").hidden = true; store.reset(); });
 $("undo").addEventListener("click", () => {
   token++;
   // Take back to the last position where it is your move.
@@ -143,6 +144,66 @@ $("undo").addEventListener("click", () => {
   store.undo(Math.min(n, store.game.history().length));
 });
 $("flip").addEventListener("click", () => board.flip());
+
+// ---------- positions: curated examples and pasted FEN
+
+export const EXAMPLES = [
+  { id: "start", name: "Starting position", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    note: "The opening position." },
+  { id: "legal", name: "L\u00e9gal's trap: a queen sacrifice", fen: "rn1qkbnr/ppp2p1p/3p2p1/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",
+    note: "White to move. Nxe5! gives up the queen: after Bxd1, Bxf7+ Ke7 Nd5 is mate. In our tests one pass plays d4 and 128-simulation search finds Nxe5. Try the Search stage." },
+  { id: "opera", name: "Morphy's Opera Game, 1858", fen: "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 0 16",
+    note: "White to move. Morphy played Qb8+!, and after Nxb8, Rd8 was mate. The 9M model finds Qb8+ in one pass." },
+  { id: "backrank", name: "Back-rank mate in one", fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+    note: "White to move: the king is shut in by its own pawns." },
+  { id: "scholar", name: "Defending against Scholar's mate", fen: "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+    note: "Black to move: queen and bishop both aim at f7. Look at f7 in the Relations stage." },
+  { id: "pin", name: "A pin: Queen's Gambit, Bg5", fen: "rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4",
+    note: "Black to move: the bishop on g5 pins the f6 knight to the queen. In Relations, pick g5 and \u201cThrough their piece\u201d." },
+  { id: "lucena", name: "Lucena position (rook endgame)", fen: "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+    note: "White to move: the classic winning method in rook endgames." },
+  { id: "kp", name: "King and pawn endgame", fen: "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1",
+    note: "White to move: a lone pawn and the kings." },
+];
+
+/** Set up a position for exploring: you get the side to move, so the model waits for you. */
+export function loadPosition(fen, note = "") {
+  const side = fen.split(" ")[1] === "b" ? "b" : "w";
+  token++;
+  state.thinking = false;
+  store.human = side;
+  for (const x of $("side").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x.dataset.v === side));
+  if ((side === "w") !== board.white) board.flip();
+  $("pos-note").textContent = note;
+  $("pos-note").hidden = !note;
+  store.reset(fen);
+  store.emit("settings", { key: "human", value: side });
+}
+
+$("examples").innerHTML = `<option value="">Examples\u2026</option>` + EXAMPLES.map((x) => `<option value="${x.id}">${x.name}</option>`).join("");
+$("examples").addEventListener("change", (e) => {
+  const x = EXAMPLES.find((y) => y.id === e.target.value);
+  if (x) loadPosition(x.fen, x.note);
+});
+$("fen-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const fen = $("fen").value.trim();
+  if (!fen) return;
+  try {
+    new Chess(fen); // throws on an invalid position
+    $("fen-err").hidden = true;
+    $("examples").value = "";
+    loadPosition(fen, "");
+  } catch (err) {
+    $("fen-err").textContent = "That is not a valid position (FEN).";
+    $("fen-err").hidden = false;
+  }
+});
+$("copy-fen").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(store.game.fen()); $("copy-fen").textContent = "Copied"; }
+  catch (e) { $("fen").value = store.game.fen(); $("copy-fen").textContent = "In the box"; }
+  setTimeout(() => { $("copy-fen").textContent = "Copy FEN"; }, 1500);
+});
 
 net.onProgress((m) => {
   if (m.name !== store.model || net.backend[m.name]) return;
