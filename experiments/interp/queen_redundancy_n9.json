@@ -1,0 +1,53 @@
+{
+ "model": "weights/n9_full_ema",
+ "queen attacked": {
+  "n": 326,
+  "intact": {
+   "agreement": 0.6809815764427185,
+   "mass on queen moves": 0.6438905000686646
+  },
+  "L13.5 ablated": {
+   "agreement": 0.6625766754150391,
+   "kl": 0.10207801312208176,
+   "mass on queen moves": 0.5769426226615906,
+   "top move changes": 0.11349692940711975
+  },
+  "L11.7 ablated": {
+   "agreement": 0.6779140830039978,
+   "kl": 0.001545526902191341,
+   "mass on queen moves": 0.6442966461181641,
+   "top move changes": 0.02760736271739006
+  },
+  "both ablated": {
+   "agreement": 0.6656441688537598,
+   "kl": 0.11527147889137268,
+   "mass on queen moves": 0.5731640458106995,
+   "top move changes": 0.12576687335968018
+  }
+ },
+ "queen present, safe (first 600)": {
+  "n": 600,
+  "intact": {
+   "agreement": 0.57833331823349,
+   "mass on queen moves": 0.15074656903743744
+  },
+  "L13.5 ablated": {
+   "agreement": 0.5699999928474426,
+   "kl": 0.01980546861886978,
+   "mass on queen moves": 0.154224693775177,
+   "top move changes": 0.04833333194255829
+  },
+  "L11.7 ablated": {
+   "agreement": 0.5766666531562805,
+   "kl": 0.0012141914339736104,
+   "mass on queen moves": 0.15122558176517487,
+   "top move changes": 0.013333333656191826
+  },
+  "both ablated": {
+   "agreement": 0.5716666579246521,
+   "kl": 0.024578800424933434,
+   "mass on queen moves": 0.15481823682785034,
+   "top move changes": 0.05833333358168602
+  }
+ }
+}
