@@ -1,0 +1,51 @@
+{
+ "model": "weights/n9_full_ema",
+ "val mistakes": {
+  "right move ends at rank 2": {
+   "n": 140,
+   "right move top-1 at a middle layer": 0.5714285714285714
+  },
+  "right move ends at rank 3": {
+   "n": 57,
+   "right move top-1 at a middle layer": 0.3333333333333333
+  },
+  "right move ends at rank 4 or lower": {
+   "n": 85,
+   "right move top-1 at a middle layer": 0.21176470588235294
+  }
+ },
+ "val correct (control)": {
+  "final rank-2 move top-1 at a middle layer": {
+   "share": 0.4309623430962343,
+   "n": 956
+  },
+  "final rank-3 move top-1 at a middle layer": {
+   "share": 0.2219804134929271,
+   "n": 919
+  }
+ },
+ "puzzle first-move failures": {
+  "right move ends at rank 2": {
+   "n": 610,
+   "right move top-1 at a middle layer": 0.7016393442622951
+  },
+  "right move ends at rank 3": {
+   "n": 175,
+   "right move top-1 at a middle layer": 0.5371428571428571
+  },
+  "right move ends at rank 4 or lower": {
+   "n": 142,
+   "right move top-1 at a middle layer": 0.39436619718309857
+  }
+ },
+ "puzzle first-move successes": {
+  "final rank-2 move top-1 at a middle layer": {
+   "share": 0.37066666666666664,
+   "n": 1500
+  },
+  "final rank-3 move top-1 at a middle layer": {
+   "share": 0.17160161507402422,
+   "n": 1486
+  }
+ }
+}

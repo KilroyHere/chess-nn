@@ -1,0 +1,508 @@
+{
+ "val": {
+  "positions": 10000,
+  "agreement with Stockfish's best": 0.6012,
+  "class shares": {
+   "ok": 0.8977,
+   "inaccuracy": 0.0741,
+   "mistake": 0.0282
+  },
+  "loss source": {
+   "lichess cloud": 0.1351,
+   "stockfish 16 depth 12": 0.2637,
+   "same move": 0.6012
+  }
+ },
+ "val_mistake_rate_by": {
+  "phase": {
+   "opening/middlegame": {
+    "mistake rate": 0.031551835157759174,
+    "n": 7765
+   },
+   "endgame": {
+    "mistake rate": 0.016554809843400447,
+    "n": 2235
+   }
+  },
+  "Stockfish's best move is a": {
+   "quiet": {
+    "mistake rate": 0.02953353574385868,
+    "n": 7246
+   },
+   "capture": {
+    "mistake rate": 0.023822714681440444,
+    "n": 1805
+   },
+   "check": {
+    "mistake rate": 0.026343519494204427,
+    "n": 949
+   }
+  },
+  "the model's move is a": {
+   "quiet": {
+    "mistake rate": 0.025858290723155587,
+    "n": 6845
+   },
+   "capture": {
+    "mistake rate": 0.03512993262752647,
+    "n": 2078
+   },
+   "check": {
+    "mistake rate": 0.029712163416898793,
+    "n": 1077
+   }
+  },
+  "in check": {
+   "no": {
+    "mistake rate": 0.02956843135123383,
+    "n": 9199
+   },
+   "yes": {
+    "mistake rate": 0.012484394506866416,
+    "n": 801
+   }
+  },
+  "Stockfish's evaluation": {
+   "balanced (0.2-0.8)": {
+    "mistake rate": 0.03141437755698422,
+    "n": 6844
+   },
+   "winning (>0.8)": {
+    "mistake rate": 0.030201342281879196,
+    "n": 1788
+   },
+   "losing (<0.2)": {
+    "mistake rate": 0.009502923976608187,
+    "n": 1368
+   }
+  }
+ },
+ "puzzles": {
+  "solved (DeepMind protocol)": 0.8553,
+  "first move right": 0.9073,
+  "by rating": {
+   "0-399": {
+    "solved": 1.0,
+    "n": 1
+   },
+   "400-799": {
+    "solved": 0.9976470588235294,
+    "n": 850
+   },
+   "800-1199": {
+    "solved": 0.9760914760914761,
+    "n": 2886
+   },
+   "1200-1599": {
+    "solved": 0.9364185110663984,
+    "n": 2485
+   },
+   "1600-1999": {
+    "solved": 0.8387935517420697,
+    "n": 1923
+   },
+   "2000-2399": {
+    "solved": 0.597667638483965,
+    "n": 1372
+   },
+   "2400-2799": {
+    "solved": 0.2651356993736952,
+    "n": 479
+   },
+   "2800-3199": {
+    "solved": 0.0,
+    "n": 4
+   }
+  },
+  "first-move failure by theme (n >= 100)": {
+   "clearance": {
+    "failure rate": 0.2647058823529412,
+    "n": 136,
+    "mean rating": 1826.0294117647059
+   },
+   "sacrifice": {
+    "failure rate": 0.24346629986244842,
+    "n": 727,
+    "mean rating": 1718.1320495185694
+   },
+   "attraction": {
+    "failure rate": 0.22340425531914893,
+    "n": 376,
+    "mean rating": 1699.093085106383
+   },
+   "veryLong": {
+    "failure rate": 0.19301848049281314,
+    "n": 974,
+    "mean rating": 1971.2751540041068
+   },
+   "quietMove": {
+    "failure rate": 0.16829745596868884,
+    "n": 511,
+    "mean rating": 1964.1389432485323
+   },
+   "long": {
+    "failure rate": 0.16310257339615802,
+    "n": 2759,
+    "mean rating": 1726.0065241029358
+   },
+   "queenEndgame": {
+    "failure rate": 0.16058394160583941,
+    "n": 137,
+    "mean rating": 1511.941605839416
+   },
+   "intermezzo": {
+    "failure rate": 0.16037735849056603,
+    "n": 106,
+    "mean rating": 1707.5377358490566
+   },
+   "exposedKing": {
+    "failure rate": 0.15987460815047022,
+    "n": 319,
+    "mean rating": 1806.6614420062697
+   },
+   "defensiveMove": {
+    "failure rate": 0.1548872180451128,
+    "n": 665,
+    "mean rating": 1985.7609022556392
+   },
+   "pin": {
+    "failure rate": 0.15437392795883362,
+    "n": 583,
+    "mean rating": 1671.8833619210977
+   },
+   "discoveredCheck": {
+    "failure rate": 0.14871794871794872,
+    "n": 195,
+    "mean rating": 1715.425641025641
+   },
+   "zugzwang": {
+    "failure rate": 0.1450381679389313,
+    "n": 131,
+    "mean rating": 1938.175572519084
+   },
+   "crushing": {
+    "failure rate": 0.1340909090909091,
+    "n": 3520,
+    "mean rating": 1667.7514204545455
+   },
+   "discoveredAttack": {
+    "failure rate": 0.1337719298245614,
+    "n": 456,
+    "mean rating": 1524.3662280701753
+   },
+   "bishopEndgame": {
+    "failure rate": 0.13227513227513227,
+    "n": 189,
+    "mean rating": 1794.989417989418
+   },
+   "advantage": {
+    "failure rate": 0.12664196699225327,
+    "n": 2969,
+    "mean rating": 1637.7793869989896
+   },
+   "advancedPawn": {
+    "failure rate": 0.12605042016806722,
+    "n": 714,
+    "mean rating": 1630.9243697478992
+   },
+   "promotion": {
+    "failure rate": 0.12418300653594772,
+    "n": 306,
+    "mean rating": 1513.111111111111
+   },
+   "deflection": {
+    "failure rate": 0.12387387387387387,
+    "n": 444,
+    "mean rating": 1597.1216216216217
+   },
+   "pawnEndgame": {
+    "failure rate": 0.12164948453608247,
+    "n": 485,
+    "mean rating": 1775.5711340206185
+   },
+   "skewer": {
+    "failure rate": 0.12017167381974249,
+    "n": 233,
+    "mean rating": 1430.9270386266094
+   },
+   "mateIn3": {
+    "failure rate": 0.11888111888111888,
+    "n": 286,
+    "mean rating": 1383.6258741258741
+   },
+   "rookEndgame": {
+    "failure rate": 0.10969793322734499,
+    "n": 629,
+    "mean rating": 1503.0476947535772
+   },
+   "endgame": {
+    "failure rate": 0.10153903903903903,
+    "n": 5328,
+    "mean rating": 1476.7787162162163
+   },
+   "masterVsMaster": {
+    "failure rate": 0.09956709956709957,
+    "n": 231,
+    "mean rating": 1482.1515151515152
+   },
+   "master": {
+    "failure rate": 0.0994912379875636,
+    "n": 1769,
+    "mean rating": 1468.1000565291124
+   },
+   "middlegame": {
+    "failure rate": 0.09025616471151544,
+    "n": 4177,
+    "mean rating": 1466.5714627723246
+   },
+   "queensideAttack": {
+    "failure rate": 0.08383233532934131,
+    "n": 167,
+    "mean rating": 1434.3233532934132
+   },
+   "kingsideAttack": {
+    "failure rate": 0.07345225603357818,
+    "n": 953,
+    "mean rating": 1290.3043022035677
+   },
+   "short": {
+    "failure rate": 0.06657420249653259,
+    "n": 4326,
+    "mean rating": 1382.762829403606
+   },
+   "fork": {
+    "failure rate": 0.06382978723404255,
+    "n": 1128,
+    "mean rating": 1389.1852836879432
+   },
+   "pillsburysMate": {
+    "failure rate": 0.03816793893129771,
+    "n": 131,
+    "mean rating": 1082.8778625954199
+   },
+   "mateIn2": {
+    "failure rate": 0.027709861450692746,
+    "n": 1227,
+    "mean rating": 1171.7000814995924
+   },
+   "operaMate": {
+    "failure rate": 0.024793388429752067,
+    "n": 121,
+    "mean rating": 1131.98347107438
+   },
+   "mate": {
+    "failure rate": 0.022247575584711923,
+    "n": 3506,
+    "mean rating": 1102.5467769537936
+   },
+   "opening": {
+    "failure rate": 0.0163265306122449,
+    "n": 490,
+    "mean rating": 1233.5408163265306
+   },
+   "hangingPiece": {
+    "failure rate": 0.015957446808510637,
+    "n": 376,
+    "mean rating": 1409.843085106383
+   },
+   "attackingF2F7": {
+    "failure rate": 0.008403361344537815,
+    "n": 119,
+    "mean rating": 1098.6218487394958
+   },
+   "backRankMate": {
+    "failure rate": 0.00641025641025641,
+    "n": 312,
+    "mean rating": 861.7467948717949
+   },
+   "mateIn1": {
+    "failure rate": 0.0,
+    "n": 1936,
+    "mean rating": 999.3155991735537
+   },
+   "oneMove": {
+    "failure rate": 0.0,
+    "n": 1936,
+    "mean rating": 999.3155991735537
+   }
+  },
+  "visible vs consequence (rating-banded)": {
+   "visible on the board (hangingPiece, mateIn1, capturingDefender, trappedPiece)": {
+    "n": 2251,
+    "first-move failure": 0.009329187027987561,
+    "by rating band": {
+     "0-1200": {
+      "failure": 0.0012763241863433313,
+      "n": 1567
+     },
+     "1200-1600": {
+      "failure": 0.006122448979591836,
+      "n": 490
+     },
+     "1600-2000": {
+      "failure": 0.028169014084507043,
+      "n": 142
+     },
+     "2000-2400": {
+      "failure": 0.24390243902439024,
+      "n": 41
+     },
+     "2400-3500": {
+      "failure": 0.18181818181818182,
+      "n": 11
+     }
+    }
+   },
+   "needs a move's consequence (defensiveMove, quietMove, zugzwang, intermezzo, deflection, attraction, clearance, interference, xRayAttack)": {
+    "n": 2054,
+    "first-move failure": 0.17088607594936708,
+    "by rating band": {
+     "0-1200": {
+      "failure": 0.06666666666666667,
+      "n": 240
+     },
+     "1200-1600": {
+      "failure": 0.10379241516966067,
+      "n": 501
+     },
+     "1600-2000": {
+      "failure": 0.13114754098360656,
+      "n": 549
+     },
+     "2000-2400": {
+      "failure": 0.2548262548262548,
+      "n": 518
+     },
+     "2400-3500": {
+      "failure": 0.32113821138211385,
+      "n": 246
+     }
+    }
+   }
+  }
+ },
+ "layer_reading": {
+  "val mistakes": {
+   "n": 282,
+   "tuned": {
+    "target top-1 at some layer before the last": 0.4148936170212766,
+    "found then discarded (top-1 at a middle layer, not at the end)": 0.4148936170212766,
+    "never in the top 3 at any layer": 0.11702127659574468,
+    "base rate: a given other legal move is top-1 at some middle layer": 0.065552114053043,
+    "layer where the final move becomes top and stays (median)": 11.0,
+    "median best rank of the target over layers": 2.0
+   },
+   "logit": {
+    "target top-1 at some layer before the last": 0.4326241134751773,
+    "found then discarded (top-1 at a middle layer, not at the end)": 0.4326241134751773,
+    "never in the top 3 at any layer": 0.14893617021276595,
+    "base rate: a given other legal move is top-1 at some middle layer": 0.07619902656153532,
+    "layer where the final move becomes top and stays (median)": 12.0,
+    "median best rank of the target over layers": 2.0
+   }
+  },
+  "val correct (control)": {
+   "n": 1000,
+   "tuned": {
+    "target top-1 at some layer before the last": 0.965,
+    "found then discarded (top-1 at a middle layer, not at the end)": 0.0,
+    "never in the top 3 at any layer": 0.0,
+    "base rate: a given other legal move is top-1 at some middle layer": 0.09631883570407243,
+    "layer where the final move becomes top and stays (median)": 6.0,
+    "median best rank of the target over layers": 1.0
+   },
+   "logit": {
+    "target top-1 at some layer before the last": 0.926,
+    "found then discarded (top-1 at a middle layer, not at the end)": 0.0,
+    "never in the top 3 at any layer": 0.0,
+    "base rate: a given other legal move is top-1 at some middle layer": 0.11427863382518129,
+    "layer where the final move becomes top and stays (median)": 9.0,
+    "median best rank of the target over layers": 1.0
+   }
+  },
+  "puzzle first-move failures": {
+   "n": 927,
+   "tuned": {
+    "target top-1 at some layer before the last": 0.6235167206040992,
+    "found then discarded (top-1 at a middle layer, not at the end)": 0.6235167206040992,
+    "never in the top 3 at any layer": 0.037756202804746494,
+    "base rate: a given other legal move is top-1 at some middle layer": 0.06141161966404683,
+    "layer where the final move becomes top and stays (median)": 10.0,
+    "median best rank of the target over layers": 1.0
+   },
+   "logit": {
+    "target top-1 at some layer before the last": 0.593311758360302,
+    "found then discarded (top-1 at a middle layer, not at the end)": 0.593311758360302,
+    "never in the top 3 at any layer": 0.034519956850053934,
+    "base rate: a given other legal move is top-1 at some middle layer": 0.06711357682231468,
+    "layer where the final move becomes top and stays (median)": 11.0,
+    "median best rank of the target over layers": 1.0
+   }
+  },
+  "puzzle first-move successes": {
+   "n": 1500,
+   "tuned": {
+    "target top-1 at some layer before the last": 0.9886666666666667,
+    "found then discarded (top-1 at a middle layer, not at the end)": 0.0013333333333333333,
+    "never in the top 3 at any layer": 0.0,
+    "base rate: a given other legal move is top-1 at some middle layer": 0.03426190476190476,
+    "layer where the final move becomes top and stays (median)": 2.0,
+    "median best rank of the target over layers": 1.0
+   },
+   "logit": {
+    "target top-1 at some layer before the last": 0.97,
+    "found then discarded (top-1 at a middle layer, not at the end)": 0.0006666666666666666,
+    "never in the top 3 at any layer": 0.0,
+    "base rate: a given other legal move is top-1 at some middle layer": 0.04704761904761904,
+    "layer where the final move becomes top and stays (median)": 5.0,
+    "median best rank of the target over layers": 1.0
+   }
+  }
+ },
+ "mcts_128": {
+  "val positions": 400,
+  "search overturns the one-pass move": 0.0825,
+  "when overturned, the search move is Stockfish's best or within 3 points (lower bound: moves outside the stored lines count as unknown)": 0.696969696969697,
+  "one-pass mistake rate on these positions": 0.0175,
+  "share of one-pass mistakes the search overturns": 0.7142857142857143,
+  "puzzles": {
+   "n": 400,
+   "one-pass first move right": 0.8975,
+   "search first move right": 0.99,
+   "search overturns": 0.095
+  }
+ },
+ "reply": {
+  "val mistakes": {
+   "n": 282,
+   "network as opponent finds Stockfish's reply (top-1)": 0.7801418439716312,
+   "reply in network's top 3": 0.975177304964539,
+   "opponent's win prob after the move, Stockfish": 0.6179957681513959,
+   "opponent's win prob after the move, network value head": 0.528276329692899,
+   "value head error (network - Stockfish), mean": -0.08971943845849693,
+   "share where value head sees the opponent clearly better (>0.6) when Stockfish does": 0.5855263157894737
+  },
+  "val correct moves (control)": {
+   "n": 274,
+   "network as opponent finds Stockfish's reply (top-1)": 0.6131386861313869,
+   "reply in network's top 3": 0.8686131386861314,
+   "opponent's win prob after the move, Stockfish": 0.4571069716692867,
+   "opponent's win prob after the move, network value head": 0.45484842268450165,
+   "value head error (network - Stockfish), mean": -0.0022585489847850365,
+   "share where value head sees the opponent clearly better (>0.6) when Stockfish does": 0.8823529411764706
+  },
+  "puzzle first-move failures": {
+   "n": 927,
+   "network as opponent finds Stockfish's reply (top-1)": 0.7076591154261057,
+   "reply in network's top 3": 0.9298813376483279,
+   "opponent's win prob after the move, Stockfish": 0.5967957313114058,
+   "opponent's win prob after the move, network value head": 0.5363908180506838,
+   "value head error (network - Stockfish), mean": -0.060404913260722115,
+   "share where value head sees the opponent clearly better (>0.6) when Stockfish does": 0.6382978723404256
+  },
+  "top-5 one-ply lookahead on val mistakes": {
+   "changes the move": 0.4148936170212766,
+   "plays Stockfish's best or a move known within 10 points": 0.2801418439716312
+  }
+ }
+}
