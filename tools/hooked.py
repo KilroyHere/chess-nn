@@ -143,6 +143,17 @@ class Hooked:
             val = vo.squeeze(-1)
         return pol, val
 
+    def value_from_normed(self, xn):
+        """Value logit from already-normed square vectors (B, 64, D) (after the final RMSNorm)."""
+        m, c = self.m, self.cfg
+        B = xn.shape[0]
+        vo = m.v3(F.gelu(m.v2(F.gelu(m.v1(xn)).reshape(B, -1))))
+        if getattr(c, "wdl", False):
+            lp = torch.log_softmax(vo, -1)
+            half = lp[:, 1] - np.log(2.0)
+            return torch.logaddexp(lp[:, 0], half) - torch.logaddexp(lp[:, 2], half)
+        return vo.squeeze(-1)
+
     def policy_from(self, x):
         return self.heads_out(x)[0]
 

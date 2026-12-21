@@ -1,0 +1,328 @@
+{
+ "model": "weights/n9_full_ema",
+ "policy_mass_on_legal_moves_unmasked": {
+  "mean": 0.008422132581472397,
+  "min": 6.480761658167467e-05
+ },
+ "additive_from_plus_to_R2": {
+  "mean": 0.9709911418551118,
+  "median": 0.984000498398813
+ },
+ "policy_rank": {
+  "query (from-side) on own pieces, 90% var": 8,
+  "key (to-side) on all squares, 90% var": 11,
+  "dimension": 32
+ },
+ "last_layer_exact": {
+  "L13.1": {
+   "top move logit vs mean legal": 0.18192657828330994,
+   "top1-top2 margin": 0.021984240040183067,
+   "policy entropy": -0.021199308335781097
+  },
+  "L13.2": {
+   "top move logit vs mean legal": 0.046219006180763245,
+   "top1-top2 margin": -0.0022210446186363697,
+   "policy entropy": -0.00390454544685781
+  },
+  "L13.3": {
+   "top move logit vs mean legal": 0.18533694744110107,
+   "top1-top2 margin": 0.024219617247581482,
+   "policy entropy": -0.023983484134078026
+  },
+  "L13.4": {
+   "top move logit vs mean legal": 0.9939745664596558,
+   "top1-top2 margin": 0.12425503879785538,
+   "policy entropy": -0.1263902485370636
+  },
+  "L13.5": {
+   "top move logit vs mean legal": 0.5201560258865356,
+   "top1-top2 margin": 0.0812259241938591,
+   "policy entropy": -0.050138309597969055
+  },
+  "L13.6": {
+   "top move logit vs mean legal": 0.21597537398338318,
+   "top1-top2 margin": 0.0017309802351519465,
+   "policy entropy": -0.0014011411694809794
+  },
+  "L13.7": {
+   "top move logit vs mean legal": 0.0520540215075016,
+   "top1-top2 margin": 0.006286533083766699,
+   "policy entropy": -0.00019648863235488534
+  },
+  "L13.8": {
+   "top move logit vs mean legal": 0.2783561646938324,
+   "top1-top2 margin": 0.034926339983940125,
+   "policy entropy": -0.03937363252043724
+  }
+ },
+ "value_vs_stockfish": {
+  "pearson": 0.973476972847784,
+  "mae": 0.03127925097942352,
+  "calibration": [
+   {
+    "bin": "0.0-0.1",
+    "n": 103,
+    "network": 0.019049618393182755,
+    "stockfish": 0.014196988195180893
+   },
+   {
+    "bin": "0.1-0.2",
+    "n": 33,
+    "network": 0.15512289106845856,
+    "stockfish": 0.13771195709705353
+   },
+   {
+    "bin": "0.2-0.3",
+    "n": 26,
+    "network": 0.24393033981323242,
+    "stockfish": 0.21785031259059906
+   },
+   {
+    "bin": "0.3-0.4",
+    "n": 41,
+    "network": 0.34984081983566284,
+    "stockfish": 0.3505323529243469
+   },
+   {
+    "bin": "0.4-0.5",
+    "n": 263,
+    "network": 0.4679546058177948,
+    "stockfish": 0.46911296248435974
+   },
+   {
+    "bin": "0.5-0.6",
+    "n": 278,
+    "network": 0.533937394618988,
+    "stockfish": 0.5285627245903015
+   },
+   {
+    "bin": "0.6-0.7",
+    "n": 52,
+    "network": 0.6420691609382629,
+    "stockfish": 0.6124502420425415
+   },
+   {
+    "bin": "0.7-0.8",
+    "n": 32,
+    "network": 0.7435177564620972,
+    "stockfish": 0.758819580078125
+   },
+   {
+    "bin": "0.8-0.9",
+    "n": 33,
+    "network": 0.8511908650398254,
+    "stockfish": 0.8888050317764282
+   },
+   {
+    "bin": "0.9-1.0",
+    "n": 139,
+    "network": 0.9826396703720093,
+    "stockfish": 0.9874241352081299
+   }
+  ]
+ },
+ "piece_values_by_deletion": {
+  "opponent bishop (endgame)": {
+   "mean drop in expected score": -0.4359306700371822,
+   "median drop in value logit": -4.10810124874115,
+   "n": 26
+  },
+  "opponent bishop (opening/middlegame)": {
+   "mean drop in expected score": -0.3409107367036321,
+   "median drop in value logit": -1.7085751295089722,
+   "n": 321
+  },
+  "opponent knight (endgame)": {
+   "mean drop in expected score": -0.2221569378200866,
+   "median drop in value logit": -2.4529671669006348,
+   "n": 9
+  },
+  "opponent knight (opening/middlegame)": {
+   "mean drop in expected score": -0.3215060219755109,
+   "median drop in value logit": -1.581144392490387,
+   "n": 280
+  },
+  "opponent pawn (endgame)": {
+   "mean drop in expected score": -0.15145584245874866,
+   "median drop in value logit": -0.7653998732566833,
+   "n": 170
+  },
+  "opponent pawn (opening/middlegame)": {
+   "mean drop in expected score": -0.11021218741410316,
+   "median drop in value logit": -0.45942431688308716,
+   "n": 1323
+  },
+  "opponent queen (endgame)": {
+   "mean drop in expected score": -0.4996353566658569,
+   "median drop in value logit": -7.461893200874329,
+   "n": 1
+  },
+  "opponent queen (opening/middlegame)": {
+   "mean drop in expected score": -0.4630287439923369,
+   "median drop in value logit": -2.9916356801986694,
+   "n": 178
+  },
+  "opponent rook (endgame)": {
+   "mean drop in expected score": -0.5426582920659163,
+   "median drop in value logit": -6.98091521859169,
+   "n": 20
+  },
+  "opponent rook (opening/middlegame)": {
+   "mean drop in expected score": -0.341188195847177,
+   "median drop in value logit": -1.8972169160842896,
+   "n": 199
+  },
+  "own bishop (endgame)": {
+   "mean drop in expected score": 0.39229299149247676,
+   "median drop in value logit": 3.6793773770332336,
+   "n": 30
+  },
+  "own bishop (opening/middlegame)": {
+   "mean drop in expected score": 0.32484945943943455,
+   "median drop in value logit": 1.6407297253608704,
+   "n": 313
+  },
+  "own knight (endgame)": {
+   "mean drop in expected score": 0.300534476750288,
+   "median drop in value logit": 3.398059666156769,
+   "n": 14
+  },
+  "own knight (opening/middlegame)": {
+   "mean drop in expected score": 0.3062414005450412,
+   "median drop in value logit": 1.5105757415294647,
+   "n": 288
+  },
+  "own pawn (endgame)": {
+   "mean drop in expected score": 0.11986607146901061,
+   "median drop in value logit": 0.7254931926727295,
+   "n": 170
+  },
+  "own pawn (opening/middlegame)": {
+   "mean drop in expected score": 0.09756586659476611,
+   "median drop in value logit": 0.4225952625274658,
+   "n": 1307
+  },
+  "own queen (endgame)": {
+   "mean drop in expected score": 0.4994120405004756,
+   "median drop in value logit": 8.549025386571884,
+   "n": 6
+  },
+  "own queen (opening/middlegame)": {
+   "mean drop in expected score": 0.42580778285319215,
+   "median drop in value logit": 2.782910466194153,
+   "n": 182
+  },
+  "own rook (endgame)": {
+   "mean drop in expected score": 0.3897411000335229,
+   "median drop in value logit": 5.5682652592659,
+   "n": 34
+  },
+  "own rook (opening/middlegame)": {
+   "mean drop in expected score": 0.3360161907673667,
+   "median drop in value logit": 1.9040647745132446,
+   "n": 189
+  }
+ },
+ "value_gradient_x_input_by_square_content": {
+  "empty": {
+   "mean": 0.014657489024102688,
+   "mean |.|": 0.040914956480264664
+  },
+  "own P": {
+   "mean": 0.006634354125708342,
+   "mean |.|": 0.016658607870340347
+  },
+  "own N": {
+   "mean": 0.002028082497417927,
+   "mean |.|": 0.018854405730962753
+  },
+  "own B": {
+   "mean": 0.00603873748332262,
+   "mean |.|": 0.015959180891513824
+  },
+  "own R": {
+   "mean": 0.0022051543928682804,
+   "mean |.|": 0.024628525599837303
+  },
+  "own Q": {
+   "mean": 0.01492789201438427,
+   "mean |.|": 0.027350712567567825
+  },
+  "own K": {
+   "mean": 0.013999557122588158,
+   "mean |.|": 0.042852193117141724
+  },
+  "opponent P": {
+   "mean": 0.0019138106144964695,
+   "mean |.|": 0.029556920751929283
+  },
+  "opponent N": {
+   "mean": 0.0071205561980605125,
+   "mean |.|": 0.015652114525437355
+  },
+  "opponent B": {
+   "mean": 0.0002938413235824555,
+   "mean |.|": 0.019574303179979324
+  },
+  "opponent R": {
+   "mean": -0.0011981731513515115,
+   "mean |.|": 0.028025032952427864
+  },
+  "opponent Q": {
+   "mean": -0.016256237402558327,
+   "mean |.|": 0.04501073434948921
+  },
+  "opponent K": {
+   "mean": 0.014236485585570335,
+   "mean |.|": 0.03941984847187996
+  },
+  "own pawn on rank 2": {
+   "mean": 0.0032859176862984896,
+   "mean |.|": 0.013113071210682392
+  },
+  "opponent pawn on rank 2 (side-to-move frame)": {
+   "mean": -0.15550276637077332,
+   "mean |.|": 0.2930797040462494
+  },
+  "own pawn on rank 3": {
+   "mean": 0.006067230366170406,
+   "mean |.|": 0.016372360289096832
+  },
+  "opponent pawn on rank 3 (side-to-move frame)": {
+   "mean": -0.014301717281341553,
+   "mean |.|": 0.09962066262960434
+  },
+  "own pawn on rank 4": {
+   "mean": 0.011647348292171955,
+   "mean |.|": 0.01777447573840618
+  },
+  "opponent pawn on rank 4 (side-to-move frame)": {
+   "mean": -0.006052940618246794,
+   "mean |.|": 0.03970858454704285
+  },
+  "own pawn on rank 5": {
+   "mean": 0.011632773093879223,
+   "mean |.|": 0.033062152564525604
+  },
+  "opponent pawn on rank 5 (side-to-move frame)": {
+   "mean": -0.003812250215560198,
+   "mean |.|": 0.026944056153297424
+  },
+  "own pawn on rank 6": {
+   "mean": 0.0830828994512558,
+   "mean |.|": 0.08661747723817825
+  },
+  "opponent pawn on rank 6 (side-to-move frame)": {
+   "mean": -0.005631364416331053,
+   "mean |.|": 0.02894056960940361
+  },
+  "own pawn on rank 7": {
+   "mean": 0.013757411390542984,
+   "mean |.|": 0.09352318197488785
+  },
+  "opponent pawn on rank 7 (side-to-move frame)": {
+   "mean": 0.00884996447712183,
+   "mean |.|": 0.02418731153011322
+  }
+ }
+}
