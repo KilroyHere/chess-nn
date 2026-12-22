@@ -1,4 +1,4 @@
-# DIFF20 results (interim: games of the diffusion arms still running)
+# DIFF20 results
 
 Design and decision rules: `DESIGN.md` (with its pre-launch amendment). Code and CPU checks:
 `IMPLEMENTATION.md`. All arms: 13 × 256, no GAB, keys, WDL, KD 0.8, 20M positions from `lichess_l` 000–009,
@@ -23,26 +23,71 @@ seed 0. Validation on Lichess val with lines (EMA weights); puzzles: 10,000 Lich
 
 ## Games (protocol v2: Stockfish 19 at 1900/2200/2500, 50 ms per move, 900 games, MLE with 95% interval)
 
-| Arm | Setting | Elo |
-|---|---|---|
-| B0 | one pass | 2367 (2339–2395), 9M pilot |
-| R | 3 passes | **2396 (2368–2425)** |
-| RW | 3 passes | **2386 (2358–2414)** |
-| D, DW | T = 1, 2, 4, 8 and `--no-commit-first` at 2, 4, 8 | running (batch `d20gb`) |
+Compute per move in layer-runs: B0 13; R/RW 25 (3 + 6 × 3 + 4); D/DW 13 × T, over 80 tokens instead of 64
+(measured wall-clock: about 1.2–1.4 × T one-pass moves).
 
-## Reading so far (rules are judged on the games)
+| Arm | Setting | Layer-runs | Elo (95% CI) |
+|---|---|---|---|
+| B0 | one pass (9M pilot) | 13 | 2367 (2339–2395) |
+| R | 3 passes | 25 | **2396 (2368–2425)** |
+| RW | 3 passes | 25 | 2386 (2358–2414) |
+| D | T = 1 | 13 | 2276 (2249–2303) |
+| D | T = 2 | 26 | 2279 (2252–2307) |
+| D | T = 4 | 52 | 2268 (2241–2296) |
+| D | T = 8 | 104 | 2280 (2253–2307) |
+| DW | T = 1 | 13 | 2293 (2266–2321) |
+| DW | T = 2 | 26 | 2278 (2250–2305) |
+| DW | T = 4 | 52 | 2291 (2264–2319) |
+| DW | T = 8 | 104 | 2229 (2202–2256) |
 
-- **Refinement holds up without GAB:** R is +29 over the one-pass baseline at 20M positions, about the
-  9M pilot's refinement gain with GAB (+49 over its own baseline; the two intervals overlap).
-- **The world model does not help refinement:** RW is −10 against R in games and equal in validation.
-  Puzzles at 6 passes are +0.4 points, within noise.
-- **Diffusion as implemented is worse than one pass, before any denoising.** At T = 1 the network is a plain
-  one-pass model with masked line tokens, yet it is 2 points below B0 in agreement and 4 points below in
-  puzzles, and more steps lower puzzles slightly. The likely cause is the risk recorded before launch: the
-  board's policy and value are trained on passes where true future moves are visible (each line token is shown
-  with probability 1 − t), so the policy learns to lean on the answer it is shown. That costs it as a plain
-  player and makes it copy its own earlier guesses at play time. The games will say whether the
-  `--no-commit-first` setting recovers any of it.
-- If the games confirm this, the fix is a training change, not a re-reading of this pilot: train the board's
-  policy and value only on a pass where nothing is shown (t = 1), or never show first moves in training, as a
-  new arm.
+Secondary setting (`--no-commit-first`, pre-specified in the amendment; first moves never filled in):
+
+| Arm | T = 2 | T = 4 | T = 8 |
+|---|---|---|---|
+| D | 2259 (2232–2286) | 2269 (2242–2296) | 2257 (2230–2285) |
+| DW | 2264 (2237–2292) | 2271 (2243–2298) | 2261 (2234–2289) |
+
+**Puzzles split by motif** (EMA; the visible / consequence theme lists of `experiments/interp/A3_mistakes.md`,
+2,251 visible and 2,054 consequence puzzles):
+
+| Arm | Setting | All | Visible on the board | Needs a consequence |
+|---|---|---|---|---|
+| R | 3 passes / 6 passes | 82.8 / 82.8% | 98.4 / 98.5% | 65.1 / 65.0% |
+| RW | 3 passes / 6 passes | 82.7 / 83.2% | 98.2 / 98.4% | 65.3 / 66.0% |
+| D | T = 1 / 2 / 4 / 8 | 77.8 / 77.5 / 77.1 / 76.9% | 97.5 / 97.3 / 97.2 / 96.9% | 57.3 / 57.4 / 56.7 / 56.2% |
+| DW | T = 1 / 2 / 4 / 8 | 78.0 / 77.5 / 77.5 / 77.1% | 97.6 / 97.6 / 97.4 / 97.5% | 58.0 / 57.2 / 57.4 / 57.2% |
+
+## Decision rules (as written in DESIGN.md)
+
+1. **Diffusion vs refinement: not met.** Best diffusion setting at T ≤ 2 is DW T = 1, 2293, against the bar of
+   R + 25 = 2421. The best at any T is also 2293, against R + 40 = 2436. Refinement is about 100 Elo stronger.
+2. **More steps pay: not met.** D: T = 8 2280 vs T = 2 2279 (+1). DW: T = 8 2229 vs T = 2 2278 (−49). Puzzles
+   fall slightly with every extra step in both arms.
+3. **World model helps: not met.** RW − R = −10 Elo. DW − D at the same T: +17, −1, +23, −51. Consequence
+   puzzles: RW +0.2 points over R at 3 passes (+1.0 at 6 passes), DW +0.7, −0.2, +0.7, +1.0 over D; none
+   reaches +2.
+4. **Go / no-go for a full run: no-go.** The best arm is R at 2396, B0 + 29, against the bar of B0 + 60.
+
+Secondary setting: never filling in first moves does not rescue diffusion. It is 0 to 20 Elo below the
+primary setting at T = 2 and 4, and above it only at DW T = 8 (+32), where the primary setting had collapsed.
+
+## What this pilot shows
+
+- **Line refinement is real but modest at this size:** +29 Elo over one pass without GAB, at about twice the
+  compute per move. Extra passes still buy nothing (puzzles 82.8% at 3 and at 6).
+- **Predicting future boards does not help** either method here. The board predictions are learned (about
+  half the changed squares right one move ahead), but they do not change the move.
+- **This diffusion recipe hurts the network before any denoising.** At T = 1 a diffusion model is a one-pass
+  player with blank line tokens, yet it plays 74–91 Elo below the one-pass baseline and solves 8 points fewer
+  consequence puzzles. Training the board's policy and value on passes where true future moves are visible
+  teaches it to rely on information it never has at play time. That is a flaw in this training recipe, not a
+  verdict on diffusion over future moves in general (Ye et al. predict the move as a token of the denoised
+  sequence and report large gains at their scale).
+- **What a fair retry would change** (a new arm, not a re-reading of this one): train the board's policy and
+  value only on a pass where nothing is shown (t = 1), with the denoising loss on separate noisy passes; or play
+  the denoised first-move token, as Ye et al. do, instead of the policy head.
+
+## Cost
+
+$17.39: box a $8.22 (R, RW; g6e.2xlarge), box b $4.68 (D, DW), games $4.48 (two c7i.8xlarge boxes). Estimate
+was ~$15. Overall spend: $154.39 of the $250 cap.
