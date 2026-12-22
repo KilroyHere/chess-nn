@@ -78,11 +78,12 @@ primary setting at T = 2 and 4, and above it only at DW T = 8 (+32), where the p
 - **Predicting future boards does not help** either method here. The board predictions are learned (about
   half the changed squares right one move ahead), but they do not change the move.
 - **This diffusion recipe hurts the network before any denoising.** At T = 1 a diffusion model is a one-pass
-  player with blank line tokens, yet it plays 74–91 Elo below the one-pass baseline and solves 8 points fewer
-  consequence puzzles. Training the board's policy and value on passes where true future moves are visible
+  player with blank line tokens, yet it plays 74–91 Elo below the one-pass baseline, and solves about 8 points fewer
+  consequence puzzles than refinement (57–58% against 65%; the baseline's split was not computed). Training the board's policy and value on passes where true future moves are visible
   teaches it to rely on information it never has at play time. That is a flaw in this training recipe, not a
-  verdict on diffusion over future moves in general (Ye et al. predict the move as a token of the denoised
-  sequence and report large gains at their scale).
+  verdict on diffusion over future moves in general (Ye et al. report large gains at their scale; in their
+  setup the action is, as far as we read the abstract, part of the denoised sequence rather than a separate
+  head trained on noisy passes).
 - **What a fair retry would change** (a new arm, not a re-reading of this one): train the board's policy and
   value only on a pass where nothing is shown (t = 1), with the denoising loss on separate noisy passes; or play
   the denoised first-move token, as Ye et al. do, instead of the policy head.
