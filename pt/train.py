@@ -19,6 +19,7 @@ import torch.nn.functional as F
 
 from pt.engine import Engine, puzzle_accuracy
 from pt.model import Config, Pawn, count_params, save
+from pt.world import apply_moves
 
 FIELDS = ("boards", "aux", "moves", "probs", "q", "value")
 OPTIONAL = ("lines",)  # prep.py shards with multi-PV continuations
@@ -118,6 +119,67 @@ def line_loss(lg, lines, mode, L, P):
     return (per_step * w).sum(), acc0
 
 
+def diffusion_noise(lines, P, L, report=False):
+    """Masked-diffusion noise for a batch: t ~ U(0, 1] per example (stratified over the batch, clamped at 1e-3);
+    each line token with a move is shown (known) with probability 1 - t; tokens without a move (-1) are
+    always masked and carry no loss. report=True (validation): t = 1, everything masked.
+    Returns (known (B, P*L) bool, t (B,))."""
+    B = lines.shape[0]
+    tgt = lines[:, :P, :L].reshape(B, P * L)
+    if report:
+        return torch.zeros_like(tgt, dtype=torch.bool), torch.ones(B, device=lines.device)
+    u = (torch.rand((), device=lines.device) + torch.arange(B, device=lines.device) / B) % 1.0
+    t = (1.0 - u).clamp_min(1e-3)
+    known = (torch.rand(B, P * L, device=lines.device) >= t[:, None]) & (tgt >= 0)
+    return known, t
+
+
+def diffusion_loss(lg, lines, known, t, L, P):
+    """MDLM-style masked-diffusion loss: per example, the cross-entropy of the masked tokens that have a move,
+    weighted 1/t, divided by the example's (step-weighted) token count, so its expectation over the masks
+    is the weighted mean cross-entropy per token; averaged over examples with a line. Steps of a line are
+    weighted 1, 1/2, 1/4 as in line_loss. lg: (B, P, L, 4096).
+    Returns (loss, top-1 accuracy of the main line's move 2 (the reply) where it is masked)."""
+    B = lg.shape[0]
+    tgt = lines[:, :P, :L].reshape(B, P * L)
+    lg = lg.reshape(B, P * L, -1)
+    has = tgt >= 0
+    masked = (has & ~known).float()
+    ce = torch.logsumexp(lg, -1) - torch.gather(lg, -1, tgt.clamp_min(0)[..., None]).squeeze(-1)
+    w = (0.5 ** torch.arange(L, device=lg.device, dtype=torch.float32)).repeat(P)[None]
+    den = (has.float() * w).sum(1)
+    per = (ce * masked * w).sum(1) / t / den.clamp_min(1e-6)
+    ex = (den > 0).float()
+    loss = (per * ex).sum() / ex.sum().clamp_min(1)
+    rm = masked[:, 1] if L > 1 else masked[:, 0]
+    r = 1 if L > 1 else 0
+    acc = ((lg[:, r].argmax(-1) == tgt[:, r]).float() * rm).sum() / rm.sum().clamp_min(1)
+    return loss, acc
+
+
+def world_loss(wl, boards, lines, extra=None):
+    """World model: cross-entropy of each square's piece after 1..K main-line moves, averaged over squares,
+    valid plies and passes. wl: (B, passes, K, 64, 13). Targets come from pt.world.apply_moves on the main
+    line (lines[:, 0]); a ply after a missing or illegal-looking move has no target. extra (dict), if given,
+    receives per-ply numerators and denominators of the last pass's accuracy over all squares (wm_hit, wm_n)
+    and over the squares that differ from the current board (wm_chg_hit, wm_chg_n)."""
+    K = wl.shape[2]
+    fut, ok = apply_moves(boards, lines[:, 0], K)  # (B, K, 64), (B, K)
+    lp = F.log_softmax(wl.float(), -1)
+    ce = -torch.gather(lp, -1, fut[:, None, ..., None].expand(-1, wl.shape[1], -1, -1, -1)).squeeze(-1)  # (B, R, K, 64)
+    okf = ok.float()
+    loss = (ce.mean((1, 3)) * okf).sum() / okf.sum().clamp_min(1)
+    if extra is not None:
+        with torch.no_grad():
+            hit = wl[:, -1].argmax(-1) == fut  # (B, K, 64)
+            chg = (fut != boards[:, None]) & ok[..., None]
+            extra["wm_hit"] = (hit.float().sum(-1) * okf).sum(0)
+            extra["wm_n"] = okf.sum(0) * 64
+            extra["wm_chg_hit"] = (hit & chg).float().sum((0, 2))
+            extra["wm_chg_n"] = chg.float().sum((0, 2))
+    return loss
+
+
 # Stockfish's win-rate model (src/uci.cpp, win_rate_params; github.com/official-stockfish/WDL_model): with
 # material m = P + 3N + 3B + 5R + 9Q clamped to [17, 78] and scaled by 1/58, a(m), b(m) are these cubics,
 # an eval reported as `cp` is the internal value v = cp * a / 100, W = sigmoid((v - a) / b) and
@@ -146,18 +208,51 @@ def wdl_target(value, boards):
 
 
 def losses(model, boards, aux, moves, valid, probs, q, value, lines=None, mask=True, q_weight=0.0, line_weight=0.0,
-           iters=None, bptt=0, report=False):
+           iters=None, bptt=0, report=False, extra=None, steps=None, commit_first=True):
     """Policy: soft cross-entropy against `probs` over the stored legal moves. mask=True normalises over
     legal moves only (validation always does: play masks illegal moves); False over all 4096 slots.
     iters, bptt: recurrent models (see Pawn.run_blocks). WDL models train the value head with cross-entropy
     against wdl_target; report=True (validation) returns the expected score's binary cross-entropy instead,
-    the same metric scalar-value models report."""
+    the same metric scalar-value models report.
+    World-model models (cfg.world_plies) with lines: extra (a dict) is required and receives the unweighted
+    world loss under "world" (the caller weights it) and the accuracy counts of world_loss.
+    "diffuse" models: training draws the noise (diffusion_noise) and runs one pass; report=True runs play-time
+    inference instead (model.denoise, `steps` passes, default cfg.steps, and commit_first): policy, value and world metrics come
+    from the last pass, the line loss and reply accuracy from the first, fully masked pass, and extra receives
+    the main line's first-move agreement with the target's best move (line1_hit, line1_n)."""
     cfg = model.cfg
     use_lines = cfg.line_mode != "none" and lines is not None
+    with_world = bool(cfg.world_plies) and use_lines
+    assert extra is not None or not with_world, "world-model models need extra= for the world loss"
     kw = {"iters": iters, "bptt": bptt} if cfg.core else {}
     if cfg.wdl:
         kw["with_wdl"] = True
-    out = model(boards, aux, with_q=q_weight > 0, lines=lines if use_lines else None, **kw)
+    if with_world:
+        kw["with_world"] = True
+    diffuse = cfg.line_mode == "diffuse" and use_lines
+    if diffuse and report:
+        d = model.denoise(boards, aux, steps, with_q=q_weight > 0, with_wdl=cfg.wdl, with_world=with_world,
+                          commit_first=commit_first)
+        out = d["out"] + (d["first_pass"],) + ((d["world"][:, None],) if with_world else ())
+        shown, t_noise = diffusion_noise(lines, cfg.line_pvs, cfg.line_len, report=True)
+        if extra is not None:
+            l0 = torch.gather(d["line0"].float(), 1, moves).masked_fill(~valid, -1e9)
+            has_p = probs.sum(-1) > 0
+            extra["line1_hit"] = ((l0.argmax(-1) == probs.argmax(-1)) & has_p).float().sum()
+            extra["line1_n"] = has_p.float().sum()
+            # the first, fully masked pass's policy (= T 1): legal-move cross-entropy and best-move agreement, summed
+            g1 = torch.gather(d["first_out"][0], 1, moves).masked_fill(~valid, -1e9)
+            lp1 = g1 - torch.logsumexp(g1, -1, keepdim=True)
+            extra["pol_T1"] = (-(probs * lp1).masked_fill(~valid, 0).sum(-1) * has_p).sum()
+            extra["acc_T1"] = ((g1.argmax(-1) == probs.argmax(-1)) & has_p).float().sum()
+    elif diffuse:
+        shown, t_noise = diffusion_noise(lines, cfg.line_pvs, cfg.line_len)
+        out = model(boards, aux, with_q=q_weight > 0, lines=lines, known=shown, **kw)
+    else:
+        out = model(boards, aux, with_q=q_weight > 0, lines=lines if use_lines else None, **kw)
+    if with_world:
+        extra["world"] = world_loss(out[-1], boards, lines, extra)
+        out = out[:-1]
     pol, v = out[0], out[1]
     qi = 3 if cfg.wdl else 2  # index of the action-value logits
     g = torch.gather(pol, 1, moves).masked_fill(~valid, -1e9)
@@ -179,7 +274,10 @@ def losses(model, boards, aux, moves, valid, probs, q, value, lines=None, mask=T
         qg = torch.gather(out[qi], 1, moves)
         ql = F.binary_cross_entropy_with_logits(qg[known], q[known])
     ll = la = torch.zeros((), device=pol.device)
-    if use_lines:
+    if diffuse:
+        ll, la = diffusion_loss(out[-1], lines, shown, t_noise, cfg.line_len, cfg.line_pvs)
+        ll = ll * line_weight
+    elif use_lines:
         ll, la = line_loss(out[-1], lines, cfg.line_mode, cfg.line_len, cfg.line_pvs)
         ll = ll * line_weight
     return pl, vl, acc, ql, ll, la
@@ -257,8 +355,9 @@ def main():
     ap.add_argument("--init", help="weights to start from (path without .safetensors)")
     ap.add_argument("--pad-heads", action="store_true", help="pad head dim to a multiple of 8 (speed only)")
     ap.add_argument("--q-weight", type=float, default=0.0, help=">0 adds the action-value head and its loss")
-    ap.add_argument("--line-mode", default="none", choices=["none", "heads", "ar", "refine"],
-                    help="line prediction: heads/ar training-only, refine also used at play time (needs --core)")
+    ap.add_argument("--line-mode", default="none", choices=["none", "heads", "ar", "refine", "diffuse"],
+                    help="line prediction: heads/ar training-only, refine (needs --core) and diffuse (plain stack) "
+                         "also used at play time")
     ap.add_argument("--line-len", type=int, default=2, help="continuation moves predicted after the first")
     ap.add_argument("--line-pvs", type=int, default=1, help="multi-PV lines used as move tokens (ar, refine)")
     ap.add_argument("--rel-graph", default="none", choices=["none", "bias", "keys", "mask"], help="exact board relations in attention")
@@ -271,6 +370,11 @@ def main():
     ap.add_argument("--bptt", type=int, default=0, help="backprop through only the last N repeats (0 = all)")
     ap.add_argument("--eval-iters", default="", help='final puzzles also at these repeat counts, e.g. "1,2,4,8"')
     ap.add_argument("--line-weight", type=float, default=0.5, help="weight of the line loss")
+    ap.add_argument("--world-plies", type=int, default=0, help="world model: predict each square's piece after 1..N main-line moves (0 = off)")
+    ap.add_argument("--world-weight", type=float, default=1.0, help="weight of the world-model loss")
+    ap.add_argument("--steps", type=int, default=1, help="diffuse: denoising passes at play time and in validation")
+    ap.add_argument("--diff-schedule", default="linear", choices=["linear", "cosine"], help="diffuse: unmasking schedule at play time")
+    ap.add_argument("--eval-steps", default="", help='diffuse: final puzzles also at these step counts, e.g. "1,2,4,8"')
     ap.add_argument("--warmup", type=int, default=500)
     ap.add_argument("--decay-frac", type=float, default=0.25)
     ap.add_argument("--eval-every", type=int, default=2000)
@@ -316,9 +420,10 @@ def main():
         dim=args.dim, layers=args.layers, heads=args.heads, gab=not args.no_gab, mlp_mult=args.mlp_mult,
         gab_templates=args.gab_templates, rel_bias=args.rel_bias, q_head=args.q_weight > 0,
         line_mode=args.line_mode, line_len=args.line_len if args.line_mode != "none" else 0,
-        line_pvs=args.line_pvs if args.line_mode in ("ar", "refine") else 1,
+        line_pvs=args.line_pvs if args.line_mode in ("ar", "refine", "diffuse") else 1,
         rel_graph=args.rel_graph, rel_mask=args.rel_mask, rel_mask_layers=args.rel_mask_layers,
         prelude=args.prelude, core=args.core, iters=args.iters, wdl=args.wdl,
+        world_plies=args.world_plies, steps=args.steps, diff_schedule=args.diff_schedule,
     )
     lo, _, hi = (args.iters_train or str(args.iters)).partition("-")
     iters_lo, iters_hi = int(lo), int(hi or lo)
@@ -335,6 +440,7 @@ def main():
     print(f"{args.name}: {n_params:,} params ({count_params(model, play_only=True):,} at play) {asdict(cfg)} on {dev}", flush=True)
 
     paths = sorted(p for g in args.train for p in glob.glob(g))
+    assert not args.world_plies or args.line_mode != "none", "the world model needs line data (--line-mode)"
     if args.line_mode != "none":  # a shard without lines would silently train without the line loss
         for p in paths + list(args.val):
             with np.load(p) as z:
@@ -409,13 +515,28 @@ def main():
         res = {}
         for name, d in vals.items():
             n_val = len(d["value"])
-            tot, n = np.zeros(6), 0
+            tot, n, ex = np.zeros(6), 0, {}
             for i in range(0, n_val, 2048):
                 idx = torch.arange(i, min(i + 2048, n_val), device=dev)
-                r = losses(model, *batch(d, idx), q_weight=args.q_weight, line_weight=1.0, report=True)
+                e = {}
+                r = losses(model, *batch(d, idx), q_weight=args.q_weight, line_weight=1.0, report=True, extra=e)
                 tot += np.array([float(x) for x in r]) * len(idx)
                 n += len(idx)
+                if "world" in e:
+                    e["world"] = e["world"] * len(idx)
+                for k, x in e.items():
+                    ex[k] = ex.get(k, 0) + x.detach().double().cpu().numpy()
             res[name] = dict(zip(("pol", "value", "acc", "q", "line", "line_acc"), (tot / n).tolist()))
+            if "world" in ex:  # world model: loss, per-ply accuracy on all squares and on the squares that change
+                res[name]["world"] = float(ex["world"] / n)
+                for k in range(cfg.world_plies):
+                    res[name][f"wm_acc{k + 1}"] = float(ex["wm_hit"][k] / max(ex["wm_n"][k], 1))
+                    res[name][f"wm_chg{k + 1}"] = float(ex["wm_chg_hit"][k] / max(ex["wm_chg_n"][k], 1))
+            if "line1_n" in ex:  # diffuse: the main line's first move after cfg.steps passes vs the best move,
+                # and the policy of the first (fully masked) pass, i.e. at T = 1
+                res[name]["line1_acc"] = float(ex["line1_hit"] / max(ex["line1_n"], 1))
+                res[name]["pol_T1"] = float(ex["pol_T1"] / max(ex["line1_n"], 1))
+                res[name]["acc_T1"] = float(ex["acc_T1"] / max(ex["line1_n"], 1))
         model.train()
         return res
 
@@ -431,6 +552,14 @@ def main():
                 acc, bands = puzzle_accuracy(Engine(model, iters=int(r)), args.puzzles, per_puzzle=pr)
                 rec.setdefault("puzzles_iters", {})[r] = {"puzzles": acc, "puzzle_bands": bands}
                 per_puzzle[f"{keep}_iters{r}"] = pr["solved"]
+            for r in filter(None, args.eval_steps.split(",")):  # denoising steps (diffuse models): policy and line token
+                pr, pl_ = {}, {}
+                acc, bands = puzzle_accuracy(Engine(model, steps=int(r)), args.puzzles, per_puzzle=pr)
+                acc_l, bands_l = puzzle_accuracy(Engine(model, steps=int(r), use_line=True), args.puzzles, per_puzzle=pl_)
+                rec.setdefault("puzzles_steps", {})[r] = {"puzzles": acc, "puzzle_bands": bands,
+                                                          "puzzles_line": acc_l, "puzzle_bands_line": bands_l}
+                per_puzzle[f"{keep}_steps{r}"] = pr["solved"]
+                per_puzzle[f"{keep}_steps{r}_line"] = pl_["solved"]
         if cfg.q_head:
             rec["puzzles_q"], rec["puzzle_bands_q"] = puzzle_accuracy(Engine(model, use_q=True), args.puzzles)
 
@@ -447,7 +576,7 @@ def main():
     data, n_res = next(groups)
     gen = torch.Generator(device=dev).manual_seed(args.seed + start)
     perm, pos = torch.randperm(n_res, device=dev, generator=gen), 0
-    run, r = torch.zeros(6, device=dev), [0.0] * 6
+    run, r = torch.zeros(7, device=dev), [0.0] * 7
     model.train()
     t0, t_last = time.time(), start
     for it in range(start + 1, steps + 1):
@@ -465,22 +594,25 @@ def main():
             probs_, tp = bt[4], data["tprobs"][idx].float()
             has_p = (probs_.sum(-1, keepdim=True) > 0).float()
             bt = (*bt[:4], probs_ * (1 - args.kd_weight * has_p) + tp * args.kd_weight * has_p, *bt[5:])
+        ex = {}
         pl, vl, acc, ql, ll, la = losses(fwd, *bt, mask=args.legal_mask, q_weight=args.q_weight,
-                                         line_weight=args.line_weight, iters=r_it, bptt=args.bptt)
+                                         line_weight=args.line_weight, iters=r_it, bptt=args.bptt, extra=ex)
+        wl = ex.get("world", torch.zeros((), device=dev))
         for p in params:
             p.grad = None
-        (pl + args.value_weight * vl + args.q_weight * ql + ll).backward()
+        (pl + args.value_weight * vl + args.q_weight * ql + ll + args.world_weight * wl).backward()
         m = lr_mult(it - 1)
         opt.step(args.muon_lr * m, args.adam_lr * m)
         with torch.no_grad():
             torch._foreach_lerp_(ema, [p.detach() for p in params], 1 - args.ema)
-        run += torch.stack([pl.detach(), vl.detach(), acc.detach(), ql.detach(), ll.detach(), la.detach()])
+        run += torch.stack([pl.detach(), vl.detach(), acc.detach(), ql.detach(), ll.detach(), la.detach(), wl.detach()])
         if it % 200 == 0:
             el = time.time() - t0
             r = (run / 200).tolist()
             run.zero_()
             rate = (it - t_last) * args.batch / el
             print(f"step {it}/{steps} pol {r[0]:.3f} val {r[1]:.4f} acc {r[2]:.3f} q {r[3]:.4f} line {r[4]:.3f} reply-acc {r[5]:.3f} "
+                  + (f"world {r[6]:.4f} " if cfg.world_plies else "") +
                   f"{rate:.0f} pos/s eta {(steps - it) * args.batch / rate / 60:.0f}m", flush=True)
         if args.ckpt_every and it % args.ckpt_every == 0 and it < steps:
             checkpoint(it)

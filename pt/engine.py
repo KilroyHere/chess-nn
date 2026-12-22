@@ -16,16 +16,27 @@ def legal_moves(board: chess.Board, flip: bool):
 
 class Engine:
     """use_q: pick moves by the action-value head instead of the policy head. iters: core repeats of a
-    recurrent model (default: the model's own)."""
+    recurrent model (default: the model's own). steps: denoising passes of a "diffuse" model (default: the
+    model's own); use_line: a diffuse model plays its main line's first move token instead of the policy head;
+    commit_first=False: a diffuse model never unmasks the PVs' first moves (see Pawn.denoise)."""
 
     def __init__(self, model, batch: int = 1024, use_q: bool = False, iters: int | None = None,
-                 lookahead: int = 0, la_weight: float = 2.0):
+                 lookahead: int = 0, la_weight: float = 2.0, steps: int | None = None, use_line: bool = False,
+                 commit_first: bool = True):
         """lookahead: 0 = policy argmax (one forward pass per move). k > 0 = one-ply lookahead over the top k
         policy moves (k >= 218 means every legal move): each child position goes through the value head, and
         the move with the highest log policy + la_weight * logit(our win probability after it) is played."""
         self.model, self.batch, self.use_q = model, batch, use_q
         self.lookahead, self.la_weight = lookahead, la_weight
         self.kw = {"iters": iters} if iters and getattr(model.cfg, "core", 0) else {}
+        self.diffuse = getattr(model.cfg, "line_mode", "none") == "diffuse"
+        if steps and self.diffuse:
+            self.kw["steps"] = steps
+        if not commit_first:
+            assert self.diffuse, "commit_first is for diffuse models"
+            self.kw["commit_first"] = False
+        assert not use_line or self.diffuse, "use_line needs a diffuse model"
+        self.use_line = use_line
         self.device = next(model.parameters()).device
 
     @torch.no_grad()
@@ -36,6 +47,12 @@ class Engine:
         aux = torch.tensor(np.array([(e[1], e[2]) for e in enc], dtype=np.int64))
         pol, val = [], []
         for i in range(0, len(boards), self.batch):
+            if self.use_line:
+                d = self.model.denoise(pieces[i : i + self.batch].to(self.device), aux[i : i + self.batch].to(self.device),
+                                       self.kw.get("steps"), commit_first=self.kw.get("commit_first", True))
+                pol.append(d["line0"].float().cpu().numpy())
+                val.append(torch.sigmoid(d["out"][1].float()).cpu().numpy())
+                continue
             out = self.model(pieces[i : i + self.batch].to(self.device), aux[i : i + self.batch].to(self.device), with_q=self.use_q,
                              **self.kw)
             pol.append((out[2] if self.use_q else out[0]).float().cpu().numpy())

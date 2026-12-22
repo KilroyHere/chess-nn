@@ -4,7 +4,8 @@
 
 1. Zero-initialised relation bias / keys and a recurrent model at iters=1 give exactly the plain model's output.
 2. The Muon parameter set of the plain model is unchanged (Linear weights in blocks = old "2-D block params").
-3. Every arm runs forward and backward (refine with lines; random repeats; truncated backprop).
+3. Every arm runs forward and backward (refine with lines; random repeats; truncated backprop; world model;
+   diffusion), and the diffusion arm plays at 1, 2, 4 and 8 denoising steps.
 4. Hard masks leave every query row at least one key.
 5. Optionally: saved checkpoints give the same outputs as the code in old_code_dir.
 """
@@ -65,6 +66,9 @@ def main():
         "recvar": dict(prelude=2, core=4, iters=4),
         "refine": dict(prelude=2, core=4, iters=3, line_mode="refine", line_len=3, line_pvs=5),
         "heads2": dict(line_mode="heads", line_len=2),
+        "refine_world": dict(prelude=2, core=4, iters=3, line_mode="refine", line_len=3, line_pvs=5, world_plies=3),
+        "diffuse": dict(line_mode="diffuse", line_len=3, line_pvs=5),
+        "diffuse_world": dict(line_mode="diffuse", line_len=3, line_pvs=5, world_plies=3, wdl=True),
     }
     from pt.train import losses
     for name, kw in arms.items():
@@ -75,10 +79,12 @@ def main():
         probs = torch.softmax(torch.randn(6, 8), -1)
         q = torch.full((6, 8), float("nan"))
         value = torch.rand(6)
-        it = {"recvar": 3, "rec2": 2, "refine": 3}.get(name)
+        it = {"recvar": 3, "rec2": 2, "refine": 3, "refine_world": 3}.get(name)
+        ex = {}
         r = losses(m, boards, aux, moves, valid, probs, q, value, lines=lines, line_weight=0.5, iters=it,
-                   bptt=2 if name == "recvar" else 0)
-        (r[0] + r[1] + r[4]).backward()
+                   bptt=2 if name == "recvar" else 0, extra=ex)
+        assert ("world" in ex) == ("world" in name)
+        (r[0] + r[1] + r[4] + ex.get("world", 0)).backward()
         g = sum(p.grad.abs().sum() for p in m.parameters() if p.grad is not None)
         assert torch.isfinite(g) and g > 0, name
         n = sum(p.numel() for p in m.parameters())
@@ -89,6 +95,19 @@ def main():
         out = m(boards, aux, iters=8)
     assert out[0].shape == (6, 4096) and torch.isfinite(out[0]).all()
     print("3 ok: refine plays without lines, at 8 repeats")
+    for name in ("diffuse", "diffuse_world"):
+        m = Pawn(Config(**BEST, **arms[name])).eval()
+        with torch.no_grad():
+            for T in (1, 2, 4, 8):
+                out = m(boards, aux, steps=T)
+                d = m.denoise(boards, aux, T)
+                assert torch.equal(out[0], d["out"][0]) and out[0].shape == (6, 4096) and torch.isfinite(out[0]).all()
+                nc = m.denoise(boards, aux, T, commit_first=False)
+                assert torch.isfinite(nc["out"][0]).all() and torch.equal(nc["first_out"][0], d["first_out"][0])
+            # T = 1 is one pass with every line token masked
+            one = m(boards, aux, lines=torch.zeros(6, 5, 3, dtype=torch.long), known=None)
+            assert torch.equal(one[0], m(boards, aux, steps=1)[0])
+    print("3 ok: diffuse plays at 1, 2, 4, 8 steps; T=1 is the fully masked pass")
 
     m = Pawn(Config(**BEST, **arms["ray_mask_xray"])).eval()
     rel = relations(boards)

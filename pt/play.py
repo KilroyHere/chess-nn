@@ -96,6 +96,9 @@ def main():
     ap.add_argument("--avoid-repetition", action="store_true")
     ap.add_argument("--use-q", action="store_true", help="pick moves with the action-value head")
     ap.add_argument("--iters", type=int, help="core repeats for a recurrent model (default: its own)")
+    ap.add_argument("--steps", type=int, help="denoising passes for a diffuse model (default: its own)")
+    ap.add_argument("--use-line", action="store_true", help="diffuse model: play the main line's first move token")
+    ap.add_argument("--no-commit-first", action="store_true", help="diffuse model: never unmask the PVs' first moves")
     ap.add_argument("--stockfish", default="stockfish")
     ap.add_argument("--json", help="write results here")
     ap.add_argument("--book", help="EPD/FEN file of start positions, each played with both colours (protocol v2)")
@@ -124,7 +127,8 @@ def main():
                             c_puct=args.cpuct, fpu=args.fpu, policy_temp=args.policy_temp)
     else:
         engine = Engine(load(args.checkpoint, "cuda" if torch.cuda.is_available() else "cpu"), use_q=args.use_q,
-                        iters=args.iters, lookahead=args.lookahead, la_weight=args.la_weight)
+                        iters=args.iters, lookahead=args.lookahead, la_weight=args.la_weight, steps=args.steps,
+                        use_line=args.use_line, commit_first=not args.no_commit_first)
     rows = []
     results = []
     for k, level in enumerate(args.levels):
@@ -149,7 +153,9 @@ def main():
     if args.json:
         with open(args.json, "w") as f:
             json.dump({"checkpoint": args.checkpoint, "use_q": args.use_q, "lookahead": args.lookahead, "la_weight": args.la_weight,
-                       "mcts": args.mcts and {"sims": args.mcts, "cpuct": args.cpuct, "fpu": args.fpu, "policy_temp": args.policy_temp}, "iters": args.iters, "levels": rows, "elo": elo,
+                       "mcts": args.mcts and {"sims": args.mcts, "cpuct": args.cpuct, "fpu": args.fpu, "policy_temp": args.policy_temp}, "iters": args.iters,
+                       "steps": args.steps, "use_line": args.use_line,
+                       "commit_first": not args.no_commit_first, "levels": rows, "elo": elo,
                        "elo_ci": [lo, hi], "book": args.book, "movetime": args.movetime}, f)
 
 

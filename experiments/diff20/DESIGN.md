@@ -1,7 +1,7 @@
 # DIFF20: imagining the future inside the network (pilot design, written before any result)
 
-Date: 2026-12-22. Status: design; implementation and CPU tests in progress; **no AWS spend until the user
-approves the launch.**
+Date: 2026-12-22. Status: implemented and checked on CPU (`IMPLEMENTATION.md`); launched 2026-12-22 on the
+user's instruction to launch once the tests pass.
 
 ## Question
 
@@ -98,3 +98,18 @@ Spent so far: $137 of $250. Two boxes in parallel (R+RW on one, D+DW on the othe
    nothing unmasked, D reduces to a one-pass policy with masked tokens.
 4. Old checkpoints (n9_full_ema, l1long_d14_ema, the refine pilot) load and play unchanged.
 5. Throughput measured on CPU per arm, to correct the cost estimate.
+
+## Amendment before launch (2026-12-22, no results seen)
+
+- **Implementation choices** the design left open are in `IMPLEMENTATION.md` (world-model weight 1.0;
+  stratified noise; linear unmasking schedule by confidence; D/DW validate at T = 2; the move played is the
+  policy head after the last pass).
+- **A known risk for rule 2.** In training, the true first move of a line is visible about half the time, so
+  the policy head can learn to copy a filled-in first move. At play time that is the model's own earlier
+  guess. In a 234K-parameter, 300-step toy model, more steps lowered accuracy (0.319 at T = 1 to 0.287 at T = 8).
+  This says little about the 9M model, but it is recorded now, before any result.
+- **Secondary setting, fixed now.** D and DW games are also played with `--no-commit-first` (inference only:
+  first moves are never filled in, only the continuations) at T = 2, 4, 8. Decision rules 1–4 apply to the
+  primary setting as written. The secondary setting is reported next to it, to tell "more steps don't help"
+  from "the policy copies its own early guess". If only the secondary setting clears a rule, that is reported
+  as such, and a training fix (never showing first moves) would be a new arm, not a re-reading of this one.
