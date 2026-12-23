@@ -71,6 +71,9 @@ class Config:
     # ("linear": m (1 - s/T); "cosine": m cos(pi s / 2T)), rounded half up.
     steps: int = 1
     diff_schedule: str = "linear"
+    # Training only (diffuse): policy and value learn from a second pass with every line token masked, so they
+    # never see the true future moves that the noisy pass shows (DIFF20 found that showing them hurts play).
+    diff_clean_board: bool = False
 
 
 _r, _c = torch.arange(64) // 8, torch.arange(64) % 8

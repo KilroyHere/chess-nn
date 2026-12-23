@@ -245,6 +245,14 @@ def losses(model, boards, aux, moves, valid, probs, q, value, lines=None, mask=T
             lp1 = g1 - torch.logsumexp(g1, -1, keepdim=True)
             extra["pol_T1"] = (-(probs * lp1).masked_fill(~valid, 0).sum(-1) * has_p).sum()
             extra["acc_T1"] = ((g1.argmax(-1) == probs.argmax(-1)) & has_p).float().sum()
+    elif diffuse and getattr(cfg, "diff_clean_board", False):
+        # Two passes: the noisy one (true moves partly shown) trains the line tokens only; policy, value (and the
+        # world model) come from a pass with every line token masked, the state play starts from.
+        shown, t_noise = diffusion_noise(lines, cfg.line_pvs, cfg.line_len)
+        kw_n = {k: v for k, v in kw.items() if k != "with_world"}
+        line_lg = model(boards, aux, lines=lines, known=shown, **kw_n)[-1]
+        out = model(boards, aux, with_q=q_weight > 0, lines=lines, known=torch.zeros_like(shown), **kw)
+        out = out[:-2] + (line_lg, out[-1]) if with_world else out[:-1] + (line_lg,)
     elif diffuse:
         shown, t_noise = diffusion_noise(lines, cfg.line_pvs, cfg.line_len)
         out = model(boards, aux, with_q=q_weight > 0, lines=lines, known=shown, **kw)
@@ -374,6 +382,9 @@ def main():
     ap.add_argument("--world-weight", type=float, default=1.0, help="weight of the world-model loss")
     ap.add_argument("--steps", type=int, default=1, help="diffuse: denoising passes at play time and in validation")
     ap.add_argument("--diff-schedule", default="linear", choices=["linear", "cosine"], help="diffuse: unmasking schedule at play time")
+    ap.add_argument("--diff-clean-board", action="store_true",
+                    help="diffuse: train policy and value on a separate pass with every line token masked; the noisy "
+                         "pass (true moves partly shown) trains only the line tokens")
     ap.add_argument("--eval-steps", default="", help='diffuse: final puzzles also at these step counts, e.g. "1,2,4,8"')
     ap.add_argument("--warmup", type=int, default=500)
     ap.add_argument("--decay-frac", type=float, default=0.25)
@@ -424,6 +435,7 @@ def main():
         rel_graph=args.rel_graph, rel_mask=args.rel_mask, rel_mask_layers=args.rel_mask_layers,
         prelude=args.prelude, core=args.core, iters=args.iters, wdl=args.wdl,
         world_plies=args.world_plies, steps=args.steps, diff_schedule=args.diff_schedule,
+        diff_clean_board=args.diff_clean_board,
     )
     lo, _, hi = (args.iters_train or str(args.iters)).partition("-")
     iters_lo, iters_hi = int(lo), int(hi or lo)

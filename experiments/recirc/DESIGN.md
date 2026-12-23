@@ -20,3 +20,9 @@ from a different position: same size of perturbation, wrong content) on the 10,0
 move on `test` AND ≥ +1.0 point of puzzle first-move accuracy on `test`, AND beats its wrong-position control.
 Otherwise the result is reported as is and nothing is spent. Comparison point for a games run: one pass 2459;
 top-5 lookahead 2574 at about 6 passes.
+
+**Amendment (same day, before the sweep finished).** Scoring 5,000 dev puzzles per setting made the sweep take
+about 10 hours on this CPU. The sweep now scores dev agreement only; the 8 settings with the best dev
+agreement then get dev puzzles, and the ranking by agreement + puzzles picks the top 3 among those. The test
+procedure and the rule for games are unchanged. Seen before the change: 3 settings (s = 7, d = 2, alpha 0.05 to
+0.2), all within ±0.25 points of baseline agreement on dev.

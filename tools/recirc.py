@@ -95,12 +95,15 @@ def puzzle_score(pol, split):
     return {"all": float(ok.mean()), "visible": float(ok[kinds == "visible"].mean()), "consequence": float(ok[kinds == "consequence"].mean())}
 
 
-def evaluate(rows, split, cfg=None, shuffle=False):
+def evaluate(rows, split, cfg=None, shuffle=False, puzzles=True):
     b, a = val.tensors(rows)
     mask, tgt = val.masks(rows)
     ag, ce = score(policy(b, a, cfg, shuffle), mask, tgt)
-    pb, pa = P[split][0], P[split][1]
-    return {"agree": ag, "ce": ce, "puzzles": puzzle_score(policy(pb, pa, cfg, shuffle), split)}
+    r = {"agree": ag, "ce": ce}
+    if puzzles:
+        pb, pa = P[split][0], P[split][1]
+        r["puzzles"] = puzzle_score(policy(pb, pa, cfg, shuffle), split)
+    return r
 
 
 # ---------- 1. sweep on dev
@@ -112,14 +115,20 @@ for s in [7, 9, 11, 12, L]:
         if d >= s:
             continue
         for alpha in [0.05, 0.1, 0.2, 0.3]:
-            r = evaluate(dev_rows, "dev", (s, d, alpha))
+            r = evaluate(dev_rows, "dev", (s, d, alpha), puzzles=False)
             r.update(s=s, d=d, alpha=alpha)
             results["sweep"].append(r)
-            print(f"s={s:2d} d={d} a={alpha:.2f}: agree {r['agree'] - base['agree']:+.2%} ce {r['ce'] - base['ce']:+.4f} "
-                  f"puzzles {r['puzzles']['all'] - base['puzzles']['all']:+.2%}", flush=True)
+            print(f"s={s:2d} d={d} a={alpha:.2f}: agree {r['agree'] - base['agree']:+.2%} ce {r['ce'] - base['ce']:+.4f}", flush=True)
+
+# dev puzzles for the 8 settings with the best dev agreement (the sweep scores agreement only, for speed)
+for r in sorted(results["sweep"], key=lambda r: -r["agree"])[:8]:
+    pb, pa = P["dev"][0], P["dev"][1]
+    r["puzzles"] = puzzle_score(policy(pb, pa, (r["s"], r["d"], r["alpha"])), "dev")
+    print(f"dev puzzles s={r['s']} d={r['d']} a={r['alpha']}: {r['puzzles']['all'] - base['puzzles']['all']:+.2%}", flush=True)
 
 # ---------- 2. best three on test (ranked on dev by agreement + puzzles), with baseline and control
-rank = sorted(results["sweep"], key=lambda r: -(r["agree"] - base["agree"] + r["puzzles"]["all"] - base["puzzles"]["all"]))
+rank = sorted([r for r in results["sweep"] if "puzzles" in r],
+              key=lambda r: -(r["agree"] - base["agree"] + r["puzzles"]["all"] - base["puzzles"]["all"]))
 results["baseline_test"] = evaluate(test_rows, "test")
 results["test"] = []
 for r in rank[:3]:
