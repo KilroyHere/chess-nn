@@ -92,3 +92,33 @@ primary setting at T = 2 and 4, and above it only at DW T = 8 (+32), where the p
 
 $17.39: box a $8.22 (R, RW; g6e.2xlarge), box b $4.68 (D, DW), games $4.48 (two c7i.8xlarge boxes). Estimate
 was ~$15. Overall spend: $154.39 of the $250 cap.
+
+## Follow-up DS: the fixed recipe (`--diff-clean-board`; rules in DESIGN.md, "Follow-up DS")
+
+Trained 2026-12-23 on one g6e.xlarge (i-034aab48fbd9f9e07), 3,250 pos/s (two passes per step), about 1.7 h.
+
+**Validation (EMA), agreement with Stockfish's best move:**
+
+| Arm | Empty scratchpad (T = 1) | T = 2, policy head | Main line's first-move token | Line reply accuracy |
+|---|---|---|---|---|
+| D | 56.4% (loss 1.440) | 56.1% (1.456) | 56.1% | 38.8% |
+| **DS** | **57.6% (1.403)** | 44.1% (1.693) | 57.2% | 39.7% |
+| B0 / R (reference) | 58.5% / 59.2% | | | |
+
+**Puzzles (EMA), policy head / first-move token:**
+
+| Arm | T = 1 | T = 2 | T = 4 | T = 8 |
+|---|---|---|---|---|
+| D | 77.8 / 77.0% | 77.5 / 76.9% | 77.1 / 76.7% | 76.9 / 76.5% |
+| **DS** | **80.1** / 79.4% | 34.8 / 79.3% | 23.1 / 79.3% | 19.0 / 78.9% |
+| B0 / R (reference) | 81.7% / 82.8% | | | |
+
+Reading before games:
+- **The leak was real.** With nothing filled in, DS beats D by 1.2 points of agreement and 2.3 points of
+  puzzles; the gap was there at every checkpoint (1.3–1.9 points). It does not close the gap to one pass
+  (−0.9 agreement, −1.6 puzzles against B0).
+- **The fix breaks the policy head after the first step.** Trained only on an empty scratchpad, the policy is
+  lost once its own predictions fill it in (puzzles 80 → 35 → 23 → 19%). The old recipe over-trusted the
+  scratchpad; this one cannot read it at all.
+- **The denoised line gains nothing from more steps.** Its first-move token holds 79.3–79.4% from T = 1 to 4
+  and falls at 8; denoising refines the later moves of a line, not the first.
