@@ -113,3 +113,22 @@ Spent so far: $137 of $250. Two boxes in parallel (R+RW on one, D+DW on the othe
   primary setting as written. The secondary setting is reported next to it, to tell "more steps don't help"
   from "the policy copies its own early guess". If only the secondary setting clears a rule, that is reported
   as such, and a training fix (never showing first moves) would be a new arm, not a re-reading of this one.
+
+## Follow-up DS: the fixed recipe (2026-12-23, written before training; DIFF20 results known)
+
+DIFF20 found the diffusion arms 74–91 Elo below one pass already at T = 1, consistent with the policy and value
+being trained on passes that show true future moves. **DS** is D with one change, `--diff-clean-board`: each
+training step runs two passes; the noisy pass (true moves partly shown) trains only the line tokens; policy and
+value (the board's losses) train on a pass with every line token masked, the state play starts from. Same base,
+data, seed and schedule as D. Toy check (4 × 64, 300 steps, CPU): D's policy accuracy falls from 30.3% at T = 1 to
+25.4% at T = 2; DS holds 32.2% / 32.1%, and its puzzles stay at 25% for T = 1, 2, 4 against D's 20.7 → 17.3%.
+
+Games (protocol v2): T = 1 with the policy head; T = 2, 4, 8 with the policy head and with the denoised main
+line's first-move token (`--use-line`). References: B0 2367, R 2396, D best 2293.
+
+Rules (fixed now):
+1. **Diagnosis:** the leak explanation holds if DS at T = 1 is ≥ 2342 (within 25 of B0) and ≥ D's T = 1 + 40.
+2. **Diffusion helps:** the best DS setting at T ≥ 2 is ≥ DS's T = 1 + 25.
+3. **Diffusion vs refinement:** the best DS setting at T ≤ 2 is ≥ R + 25 (2421), or the best at any T is ≥ R + 40.
+4. **Full run:** only if rule 3 holds and the best setting is ≥ B0 + 60 at ≤ 4× compute; the decision goes to the
+   user either way. Cost of DS: one box, ~2.6× a plain step (two passes), about $4–5, plus games about $2–3.
