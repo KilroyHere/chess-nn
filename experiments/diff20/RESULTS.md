@@ -122,3 +122,38 @@ Reading before games:
   scratchpad; this one cannot read it at all.
 - **The denoised line gains nothing from more steps.** Its first-move token holds 79.3–79.4% from T = 1 to 4
   and falls at 8; denoising refines the later moves of a line, not the first.
+
+**Games (protocol v2).** The first games box (i-00e98958bfecd401d) was reclaimed by AWS 26 minutes after launch
+(spot, no capacity), after T = 1 and T = 2; the other five settings ran on a second box (i-08d60f6b3eb4f7032).
+
+| DS setting | Layer-runs | Elo (95% CI) |
+|---|---|---|
+| T = 1 (empty scratchpad) | 13 | **2325 (2298–2353)** |
+| T = 2, policy head | 26 | 2093 (2065–2120) |
+| T = 4, policy head | 52 | 1842 (1810–1874) |
+| T = 8, policy head | 104 | 1732 (1693–1768) |
+| T = 2, first-move token | 26 | 2297 (2270–2325) |
+| T = 4, first-move token | 52 | 2305 (2278–2333) |
+| T = 8, first-move token | 104 | 2301 (2274–2329) |
+
+References: D at T = 1 2276, best D/DW 2293, B0 2367, R 2396.
+
+**DS rules (as written in DESIGN.md, "Follow-up DS"):**
+1. **Diagnosis: partly met, so not met.** DS at T = 1 is 2325: above D + 40 = 2316 (the fix is worth +49), but
+   below 2342 (within 25 of B0). Training the policy on shown future moves explains about half of diffusion's
+   deficit at T = 1; DS is still 42 below one pass.
+2. **Diffusion helps: not met.** The best setting at T ≥ 2 is the first-move token at T = 4, 2305, below
+   DS T = 1 + 25 = 2350, and below DS T = 1 itself.
+3. **Diffusion vs refinement: not met.** Best at T ≤ 2 is 2325 against 2421; best at any T is 2325 against 2436.
+4. **Full run: no-go.**
+
+**Conclusion of the diffusion line.** Two recipes, eleven playing settings, and denoising never beat the
+empty-scratchpad pass of the same network. The first recipe's leak was real and cost about 50 Elo; fixing it
+leaves a model that is still about 40 Elo below a plain one-pass network of the same size, because the 80-token
+network shares its capacity with the line task. The denoised line's first move plays the same as the policy at
+T = 1 (2297–2305 against 2325) and does not improve with steps. At 9M parameters and 20M positions, refinement (+29
+over one pass) is the only form of "imagining the future" here that pays, and only modestly.
+
+**Cost of the follow-up:** $6.85 by the ledger (training $3.90; games $2.95, of which the reclaimed box's $2.17
+is an upper bound: it ran about half an hour, but the ledger counts it until it was last seen). DIFF20 in total
+$24.24; overall spend $161.24 of $250.
