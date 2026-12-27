@@ -15,10 +15,10 @@ def three(d): return {"M": bs(d[:, 0]), "T": bs(d[:, 1]), "M - T": bs(d[:, 0] - 
 X = {}
 for n, s in S.items():
     base = s.go(sc=s.pair); E = s.edges(qs=("Mt", "Mf", "Tt")); msg = {q: [E[q][l] - s.h["r"][q][l] for l in range(L)] for q in E}
-    def run(m, hold_m=(), hold_h=(), s=s, msg=msg, base=base):
+    def run(m, hold_m=(), hold_h=(), pick=None, use=None, s=s, msg=msg, base=base):
         """m: {square that receives: square whose message it gets}; hold_m: MLP layers kept at rescue outputs at both landing squares; hold_h: heads there kept (message still added)"""
         hd = [(l, h, q, None) for q in m for l in range(L) for h in range(H)]
-        def add(q, l, h): return msg[m[q]][l][:, h]
+        def add(q, l, h): return (use or msg)[m[q] if pick is None or (l, h) in pick else q][l][:, h]
         # messages are added to whatever the head puts out now, so knock-on changes stay in
         hp = {}
         for l, h, q, _ in hd: hp.setdefault((l, h), []).append(q)
@@ -38,7 +38,7 @@ for n, s in S.items():
                 return fn
             r = hk.run(s.b["r"][0][i:i+140], s.b["r"][1][i:i+140], head_patch={k: fh(*k, q) for k, q in hp.items()}, mlp_patch={k: fm(v) for k, v in mp.items()}); o.append(s.pair(r.pol, i))
         return base - np.concatenate(o)
-    s.run = run; r = {}; own = {q: q for q in TO}
+    s.run = run; s.msg = msg; r = {}; own = {q: q for q in TO}
     whole = base - s.go(resid={LW: [(s.Rt, s.pre["o"][LW + 1][s.ar, s.Rt])]}, sc=s.pair); r["0 all of R-to restored: drop in logits"] = three(whole)
     a = {"landing squares": run(own), "from-square": run({"Mf": "Mf"}), "both": run({**own, "Mf": "Mf"})}; r["1 message into"] = {k: three(v) for k, v in a.items()}
     sw = run({"Mt": "Tt", "Tt": "Mt"}); o = a["landing squares"]; r["2 own message / swapped"] = {"M gets its own": bs(o[:, 0]), "M gets T's": bs(sw[:, 0]), "T gets its own": bs(o[:, 1]), "T gets M's": bs(sw[:, 1])}
@@ -50,5 +50,5 @@ for n, s in S.items():
 rank = sorted(X["find"][1], key=lambda l: -X["find"][1][l])
 for n, s in S.items():
     r, one, rem, own = X[n]; r["4 one MLP layer held: share removed"] = {f"L{l+1}": v for l, v in one.items()}; r["4 top layers held together (ranked on find)"] = {"+".join(f"L{l+1}" for l in rank[:k]): rem(s.run(own, hold_m=rank[:k])) for k in (1, 2, 3)}; res[n] = r
-json.dump(res, open(out + ".json", "w"), indent=1)
+if __name__ == "__main__" and not globals().get("NO_SAVE"): json.dump(res, open(out + ".json", "w"), indent=1)
 for n in S: print("==", n, S[n].n); [print(" ", k, json.dumps(v)) for k, v in res[n].items()]

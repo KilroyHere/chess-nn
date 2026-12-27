@@ -18,6 +18,7 @@ controls and caveats:
 | A9 the MLPs, layer by layer | [A9_mlp_ablations.md](A9_mlp_ablations.md) | `tools/mlp_ablation.py` |
 | A10 what drops a found move | [A10_dropped_moves.md](A10_dropped_moves.md) | `tools/dropped_move.py`, `tools/dropped_followup.py` |
 | LLM pilot | [PILOT_RESULTS.md](PILOT_RESULTS.md) | `tools/pilot.py`, `tools/move_features.py` |
+| A17 the per-move step | [A17_per_move.md](A17_per_move.md) | `tools/per_move.py`, `tools/per_move_heads.py` |
 | A16 the reply circuit | [A16_reply_circuit.md](A16_reply_circuit.md) | `tools/reply_circuit.py` |
 | A15 look-ahead or pattern | [A15_lookahead_or_pattern.md](A15_lookahead_or_pattern.md) | `tools/twin_test.py`, `tools/deeper_test.py`, `tools/deeper_split.py` |
 | A14 the opponent's reply | [A14_reply_test.md](A14_reply_test.md) | `tools/reply_test.py`, `tools/reply_strict.py` |
@@ -128,8 +129,12 @@ squares separates the two moves: +1.15 (0.80–1.52), with the 1M at +0.94. The 
 
 **13. The reply circuit, head by head** ([A16](A16_reply_circuit.md)). On the square where the reply lands, early heads look back along the told attack relation at the
 attacker, and MLPs turn that into a danger mark. Seven later heads read the mark from our move's square, and the last MLP gives the verdict. On held-out cases 12 of 63 parts write 94% of the signal, and holding the
-7 heads removes 82% of the effect (37% on fresh cases). The heads look at the danger almost equally for moves it does not concern, so where the per-move judgement is made is still open. Quiet replies are not covered.
+7 heads removes 82% of the effect (37% on fresh cases). Quiet replies are not covered.
 The 1M has the same circuit in other heads: 97% written by 12 parts, 90% removed by holding its movers (52% on fresh cases).
+
+**The per-move step** ([A17](A17_per_move.md)). Two moves by the same piece get different messages about the same danger: heads tuned to different geometry (a knight's move away, along a line, from anywhere) look
+at it with different strength from each landing square. With the other move's message, the punished move loses 0.15 instead of 0.68. The MLPs at the landing square turn the message into the verdict (holding them removes 90%).
+Which heads matter is spread out and varies by case. Both models agree on this.
 
 **14. The most influential layer-8 features are maps of candidate moves** ([pilot](PILOT_RESULTS.md)). An LLM shown only measurements said of five unexplained features that they mark squares a given piece kind can move to
 (our bishop, our knight, their knight, our pawn, a strong move of theirs). On new boards four of five hold: 86–97% true when strongly active, 7–10% elsewhere. The test of the LLM against our own explanations was

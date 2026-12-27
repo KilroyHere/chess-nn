@@ -55,6 +55,8 @@ Rule 2 passes on held-out cases and would fail on the fresh ones with 8 heads; i
 
 ## Two follow-ups (not planned in advance)
 
+*Corrected by [A17](A17_per_move.md): the averages below hide large case-by-case differences, and where the heads look is the larger part of the per-move judgement.*
+
 **The movers broadcast.** In the fresh cases they look at R-to nearly as much from the *unpunished* twin's square as from the punished move's (L13.5: 17.5% and 14.7%; L10.8: 9.6% and 10.0%), and
 less from other landing squares. Yet A15 found that only the punished move is marked down. So most of the per-move judgement cannot come from *where* these heads look. It must arise in what is made of the message
 at the move's own square, the natural next thing to trace.
