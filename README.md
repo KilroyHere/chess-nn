@@ -1,7 +1,16 @@
 # chess-nn
 
 Searchless chess transformers: each move comes from one forward pass over the board, with no tree
-search. Two final models, measured against Stockfish 19:
+search. A 9M-parameter model plays at 2459 Elo, close to DeepMind's searchless 9M (2474), and at 2912
+with tree search; a sub-1M model plays at 2347.
+
+**[Play them in your browser, and look inside →](https://aryanpatel.net/chess-nn/)** · [The story of the project](https://aryanpatel.net/chess-nn/story.html)
+
+[![The site: the board on the left shows the 9M model's last-layer attention, 89% on an attacked queen; the right panel holds the controls and a diagram of the network's stages.](docs/img/site.jpg)](https://aryanpatel.net/chess-nn/)
+
+## Results
+
+Measured against Stockfish 19:
 
 | Model | Parameters | One pass | Top-5 lookahead | MCTS, 128 simulations |
 |---|---|---|---|---|
@@ -28,13 +37,46 @@ by 58 (+35 to +83) with top-5 lookahead.
 Full records: [`experiments/n9/LEDGER.md`](experiments/n9/LEDGER.md) (9M) and
 [`experiments/goal150/LEDGER.md`](experiments/goal150/LEDGER.md) (1M).
 
+## What is inside them
+
+An interpretability study of the 9M model (all 104 attention heads, the MLPs, thousands of positions;
+CPU only) found, among other things:
+
+- **It is told the geometry, and leans on it.** Exact board relations (attacks, lines, pins) bias every
+  attention layer; without them, agreement with Stockfish's move falls from 56.5% to 16.9%.
+- **Layer 1 is a lookup table.** Its two key heads can be replaced by a fixed (square, piece) table at a
+  cost of 0.5 points.
+- **A queen-in-danger head.** Last-layer head 5 attends to the own queen 50% of the time when it is
+  attacked, 10% when it is safe, and raises queen moves. The 1M model has the same head.
+- **Decisions collect on the destination square** of the chosen move, not on the piece that moves.
+- **Found, then dropped.** In 62% of failed puzzles the right move was the favourite at some middle
+  layer; the last MLP drops it, mostly when it is a sacrifice. One pass plans its own next move but does
+  not weigh the opponent's reply, which is what search fixes (puzzle first moves 89.8% → 99.0%).
+
+Write-ups: [`experiments/interp/PHASE_A_REPORT.md`](experiments/interp/PHASE_A_REPORT.md). The site's
+“What's inside” tour shows five of these on the board.
+
+## What did not work
+
+Every experiment had its success rule written down before it ran, and the failures are kept:
+
+- **Teaching it to think before it moves** (same 9M-size network, 20M positions): refinement over
+  imagined lines gave +29 Elo; predicting future boards, masked diffusion over future moves (two
+  recipes) and training-free recirculation did not beat one pass.
+  [`experiments/diff20/RESULTS.md`](experiments/diff20/RESULTS.md),
+  [`experiments/recirc/RESULTS.md`](experiments/recirc/RESULTS.md)
+- **For the 1M model:** a stronger teacher (+7), learning from its own search (−10), on-policy
+  distillation (−3), training past 3 passes (+4), averaging two runs (broken).
+
 ## Play it
 
-[`site/`](site/) is a static page where you play either model in the browser (ONNX Runtime Web; WebGPU
-when available, WebAssembly otherwise), with one pass, top-5 lookahead or 128-simulation MCTS, and the
-model's candidate moves and win/draw/loss estimate shown live. Its "Inside one move" section shows, for
-the same position, the move the network favours after each layer, its attention maps per layer and
-head, and the piece relations that bias that attention. To run it locally:
+**Live: [aryanpatel.net/chess-nn](https://aryanpatel.net/chess-nn/).** [`site/`](site/) is a static page
+where you play either model in the browser (ONNX Runtime Web; WebGPU when available, WebAssembly
+otherwise) with one pass, top-5 lookahead or 128-simulation MCTS. Beside the board, a diagram of the
+network is the lens selector: board tokens, the told relations, attention and the move after each layer,
+the policy, the value, the search tree, and 1M vs 9M, each drawn on the board for the current position.
+A guided tour walks through five findings, a chart covers the experiments, and
+[`story.html`](site/story.html) tells the project's history with its costs. To run it locally:
 
 ```bash
 cd site && python3 -m http.server 8000   # then open http://localhost:8000
@@ -61,10 +103,10 @@ in [`weights/`](weights/README.md).
 | Path | What |
 |---|---|
 | `pt/` | Model, training, engines (one pass, lookahead, MCTS), matches, data tools |
-| `site/` | The browser page: play either model, live analysis |
+| `site/` | The browser page: play either model, live analysis, the tour and the story |
 | `pawn/board.py`, `prep.py` | Board encoding and Lichess data prep |
 | `weights/` | Final checkpoints |
-| `experiments/` | Ledgers, run registry, results and budget |
+| `experiments/` | Ledgers, run registry, results and budget; `interp/` the interpretability study |
 | `infra/aws/` | Spot-instance launchers and the command file of every batch |
 | `tools/` | Launch, monitoring and analysis scripts |
 | `docs/` | Earlier write-ups and plans |
