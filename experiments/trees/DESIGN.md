@@ -54,3 +54,16 @@ Why: it is the plain version of the user's question, and it tests the main risk 
 Verdict for B: *trees tell us about this network* only if B2 or B3 passes. My expectation: B1 may pass, B2 and B3 will probably fail.
 
 Anything looked at after these results is marked as exploratory.
+
+## Amendment, before any measurement: TREPAN against an ordinary tree
+
+The user suggested TREPAN (Craven and Shavlik 1995). It joins as a second method in A and B (`tools/trepan.py`). It keeps what defines the original: best-first growth, *m-of-n* splits
+("at least 2 of these 3 facts") and asking the network about more cases where a branch has little data. Changes for this problem: numeric targets, so splits are chosen by variance
+instead of information gain; queries are real boards with one piece removed, since a random list of facts is not a chess position.
+
+- An m-of-n split packs several conditions into one, so it is compared at equal leaves (8 for A, 16 for B) **and** with an ordinary tree of about as many conditions in total.
+- **TREPAN becomes the method to use** if it beats the ordinary tree of equal conditions by ≥ 0.02 (median over features) in held-out R² or edit R² without losing ≥ 0.02 in the other.
+- To see which part helps, it runs with and without queries. In A this uses U1-U5 and the first 100 census features.
+
+Clarifications. A3 compares 8-leaf trees on all facts with 8-leaf trees on the 15 'what stands here' facts only. A uses 70 square facts and B 47 move facts, checked against python-chess.
+A fits on 6,000 `dev` boards that the sparse dictionary was not trained on and reports on 1,500 `test` boards. Rows are all active squares (at most 15,000 per feature) plus 30,000 silent ones, weighted back to their true share.
