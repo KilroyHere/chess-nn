@@ -4,7 +4,7 @@
 
 A11 called the reply "readable but not used" from one test: averaging out one square. This is a stronger one.
 
-**Material.** A plausible move M (among the 9M's top 6) that loses ≥ 0.15 win probability against Stockfish's best move B because of a reply
+**Material.** A plausible move M (among the 9M's top 5 other moves; amended before any result, for speed) that loses ≥ 0.15 win probability against Stockfish's best move B because of a reply
 R (Stockfish's answer to M). Two classes:
 - *reply*: R does not land on M's to-square and M loses nothing by static exchange (SEE ≥ 0), so M's own square gives no hint;
 - *static*: R captures on M's to-square. The benchmark: how the network reacts when the danger is visible at M's square.
@@ -13,6 +13,9 @@ R (Stockfish's answer to M). Two classes:
 - *rescue*: M's value relative to B rises ≥ 0.15, so R no longer refutes it;
 - *control*: the same X on another square, M's value relative to B changes < 0.04 and R is still the best answer.
 Both keep M and B legal, M's capture and check status, whether we are in check and, in the reply class, M's SEE.
+
+*Tightened after looking at example boards, before measuring the network:* R must be the only real refutation (without it M gains ≥ 0.12),
+the rescue may not lift M more than 0.06 above that no-R value (so it stops R, and does not add a new threat), and X moves at most 3 squares.
 
 **Measure.** logit(M) − logit(B), rescue or control board minus original board. Rescue minus control, paired.
 
