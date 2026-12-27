@@ -1,5 +1,7 @@
 # T1 results: do distilled trees tell us something true about this network? (2026-12-27)
 
+*Followed up the same day on all 2,048 features: [RESULTS_T2.md](RESULTS_T2.md). It confirms the targeted-edit result, and finds that the later conditions of a tree are mostly wrong about the cause.*
+
 Design and rules, written before measuring: [DESIGN.md](DESIGN.md). Everything ran free on 4 CPU cores.
 
 **Verdict.**
