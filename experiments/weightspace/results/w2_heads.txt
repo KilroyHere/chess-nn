@@ -1,0 +1,25 @@
+552 cases; M's logit, original - rescue: -0.62
+layer 6 [-0.001, -0.001, -0.002, -0.004, -0.0, 0.0, -0.0, 0.0]
+layer 7 [0.001, -0.001, -0.002, -0.004, -0.0, -0.0, 0.0, 0.0]
+layer 8 [-0.017, 0.001, -0.0, -0.014, -0.101, -0.002, -0.023, -0.01]
+layer 9 [-0.0, -0.001, -0.001, -0.008, -0.011, 0.006, -0.031, -0.014]
+layer 10 [0.0, 0.003, -0.006, 0.0, -0.001, -0.011, -0.0, -0.073]
+layer 11 [-0.012, 0.001, 0.004, -0.028, 0.002, -0.004, -0.006, -0.0]
+layer 12 [0.006, -0.013, -0.007, 0.0, -0.058, -0.001, 0.0, 0.001]
+L8.5: even -0.101, odd -0.097 (z -7.1)
+L10.8: even -0.073, odd -0.061 (z -7.4)
+L12.5: even -0.058, odd -0.046 (z -7.5)
+L9.7: even -0.031, odd -0.049 (z -2.5)
+L11.4: even -0.028, odd -0.031 (z -6.5)
+L8.7: even -0.023, odd -0.024 (z -4.4)
+L8.1: even -0.017, odd -0.042 (z -2.7)
+L9.8: even -0.014, odd -0.048 (z -2.9)
+L8.4: even -0.014, odd -0.020 (z -3.7)
+L12.2: even -0.013, odd -0.010 (z -3.7)
+kept ['L8.5', 'L10.8', 'L12.5', 'L9.7', 'L11.4', 'L8.7'] together, odd cases: -0.34 | all 56 heads: -0.651
+L8.5 direction: even/odd cosine 0.98, share of the difference's energy 0.32
+L10.8 direction: even/odd cosine 0.98, share of the difference's energy 0.31
+L12.5 direction: even/odd cosine 0.95, share of the difference's energy 0.24
+L9.7 direction: even/odd cosine 0.86, share of the difference's energy 0.18
+L11.4 direction: even/odd cosine 0.98, share of the difference's energy 0.22
+L8.7 direction: even/odd cosine 0.95, share of the difference's energy 0.32

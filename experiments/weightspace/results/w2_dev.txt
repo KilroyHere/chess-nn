@@ -1,0 +1,8 @@
+8000 positions; base agreement 56.27%, cross-entropy 1.3350, regret 0.00396
+file:data/ws/n9_W2_a0.25                                     agree +0.04+/-0.09 pt | CE +0.39+/-0.23 mnat | regret -0.066+/-0.042 e-3 | moves changed 1.0%
+file:data/ws/n9_W2_a0.5                                      agree -0.08+/-0.13 pt | CE +1.48+/-0.45 mnat | regret +0.025+/-0.077 e-3 | moves changed 2.1%
+file:data/ws/n9_W2_a1                                        agree +0.03+/-0.18 pt | CE +5.35+/-0.88 mnat | regret -0.048+/-0.093 e-3 | moves changed 4.0%
+file:data/ws/n9_W2_a-0.5                                     agree -0.08+/-0.14 pt | CE +1.72+/-0.50 mnat | regret +0.058+/-0.101 e-3 | moves changed 2.3%
+file:data/ws/n9_W2_rnd0                                      agree +0.10+/-0.08 pt | CE +0.10+/-0.15 mnat | regret -0.084+/-0.071 e-3 | moves changed 0.7%
+file:data/ws/n9_W2_rnd1                                      agree -0.05+/-0.07 pt | CE +0.14+/-0.14 mnat | regret -0.039+/-0.040 e-3 | moves changed 0.7%
+file:data/ws/n9_W2_rnd2                                      agree +0.04+/-0.07 pt | CE -0.08+/-0.12 mnat | regret -0.006+/-0.011 e-3 | moves changed 0.6%

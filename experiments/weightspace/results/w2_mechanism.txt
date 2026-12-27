@@ -1,0 +1,8 @@
+147 cases; unedited: refuted move minus twin -0.767, refuted move preferred in 40.1%
+a0.25  change +0.008 +/- 0.014 (95%), preferred in 40.8%
+a0.5   change +0.018 +/- 0.028 (95%), preferred in 40.8%
+a1     change +0.037 +/- 0.055 (95%), preferred in 40.8%
+a-0.5  change -0.014 +/- 0.031 (95%), preferred in 39.5%
+rnd0   change -0.004 +/- 0.008 (95%), preferred in 40.1%
+rnd1   change +0.015 +/- 0.007 (95%), preferred in 41.5%
+rnd2   change -0.000 +/- 0.009 (95%), preferred in 40.1%

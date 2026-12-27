@@ -1,0 +1,26 @@
+16000 positions, cross-entropy 1.3178
+SEE lost on to-square                      weight +0.027  held-out gain +0.058 +/- 0.072 millinats
+material taken                             weight -0.011  held-out gain +0.009 +/- 0.026 millinats
+static win of the capture                  weight -0.054  held-out gain +0.078 +/- 0.088 millinats
+other own piece left hanging (value)       weight +0.054  held-out gain -0.138 +/- 0.082 millinats
+gives check                                weight -0.058  held-out gain +0.115 +/- 0.097 millinats
+is mate                                    weight -0.660  held-out gain -0.014 +/- 0.220 millinats
+allows mate in 1                           weight -0.473  held-out gain +0.051 +/- 0.120 millinats
+allows a check                             weight +0.012  held-out gain +0.000 +/- 0.025 millinats
+saves an attacked piece                    weight +0.002  held-out gain -0.005 +/- 0.004 millinats
+threat made (static win next)              weight -0.010  held-out gain +0.023 +/- 0.037 millinats
+pawn move                                  weight +0.027  held-out gain -0.041 +/- 0.073 millinats
+knight move                                weight +0.005  held-out gain +0.002 +/- 0.011 millinats
+bishop move                                weight -0.007  held-out gain -0.007 +/- 0.016 millinats
+rook move                                  weight -0.047  held-out gain -0.163 +/- 0.098 millinats
+queen move                                 weight +0.012  held-out gain -0.028 +/- 0.024 millinats
+king move                                  weight -0.010  held-out gain +0.010 +/- 0.020 millinats
+castling                                   weight +0.014  held-out gain -0.007 +/- 0.012 millinats
+promotion                                  weight +0.177  held-out gain -0.074 +/- 0.057 millinats
+goes forward                               weight -0.012  held-out gain -0.034 +/- 0.040 millinats
+sound sacrifice shape (SEE<0, check)       weight +0.209  held-out gain +0.109 +/- 0.133 millinats
+to-square attacked by pawn                 weight +0.022  held-out gain +0.030 +/- 0.042 millinats
+opponent replies available                 weight +0.005  held-out gain -0.006 +/- 0.007 millinats
+recapture shape (takes a defended piece)   weight +0.037  held-out gain -0.115 +/- 0.070 millinats
+all 23 together: held-out gain -0.032 +/- 0.386 millinats
+(reference) global sharpness: weight +0.010, +0.222 +/- 0.086

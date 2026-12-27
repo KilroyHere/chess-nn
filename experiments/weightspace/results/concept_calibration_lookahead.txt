@@ -1,0 +1,5 @@
+2800 positions, cross-entropy 1.2807
+opponent has a safe quiet fork (value)     weight -0.072  held-out gain +0.195 +/- 0.342 millinats
+POSITIVE CONTROL: value after the move     weight +0.238  held-out gain +8.308 +/- 2.234 millinats
+all 2 together: held-out gain +8.337 +/- 2.235 millinats
+(reference) global sharpness: weight -0.031, -0.864 +/- 0.592
