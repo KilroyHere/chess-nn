@@ -1,0 +1,148 @@
+{
+ "U1": {
+  "feature": 359,
+  "n": 80,
+  "full test": {
+   "tree 8": 0.6407736666575004,
+   "TREPAN 8": 0.6687589449273135
+  },
+  "tree": "|--- our bishop can move here <= 0.5\n|   |--- our bishops attacking or defending <= 0.5\n|   |   |--- value: [0.0]\n|   |--- our bishops attacking or defending >  0.5\n|   |   |--- value: [0.8]\n|--- our bishop can move here >  0.5\n|   |--- their cheapest attacker <= 7.0\n|   |   |--- their cheapest attacker <= 2.0\n|   |   |   |--- value: [0.9]\n|   |   |--- their cheapest attacker >  2.0\n|   |   |   |--- attackers: ours minus theirs <= 0.5\n|   |   |   |   |--- value: [1.6]\n|   |   |   |--- attackers: ours minus theirs >  0.5\n|   |   |   |   |--- value: [3.3]\n|   |--- their cheapest attacker >  7.0\n|   |   |--- distance to their king <= 6.5\n|   |   |   |--- attackers: ours minus theirs <= 0.5\n|   |   |   |   |--- value: [2.4]\n|   |   |   |--- attackers: ours minus theirs >  0.5\n|   |   |   |   |--- value: [3.8]\n|   |   |--- distance to their king >  6.5\n|   |   |   |--- value: [1.6]\n",
+  "TREPAN": "if our bishop can move here <= 0.5 OR their pawns attacking or defending > 0.5:\n   if our bishops attacking or defending <= 0.5 OR rank (1 = our side) <= 1.5 OR their knight can move here > 0.5:\n      -> 0.04  (n 33204)\n   else:\n      if file (a = 1) > 6.5 AND distance to our king <= 2.5 AND we can castle > 0.5:\n         -> 2.70  (n 369, +334 queried)\n      else:\n         -> 0.89  (n 3027)\nelse:\n   if attackers: ours minus theirs > 0.5 AND distance to their king <= 6.5:\n      if our queen can move here > 0.5 OR our pawn can push here > 0.5 OR their cheapest attacker <= 4 OR distance from centre > 3:\n         if at least 2 of [distance to their king > 5.5; their knights attacking or defending > 0.5; number of pieces > 31; our pawns attacking or defending <= 1.5]:\n            -> 3.08  (n 1830, +1170 queried)\n         else:\n            -> 3.81  (n 1847, +1153 queried)\n      else:\n         -> 4.46  (n 2446, +554 queried)\n   else:\n      if at least 3 of [distance to our king <= 2.5; attackers: ours minus theirs <= -0.5; value of the piece here <= 2; material: ours minus theirs <= 2]:\n         -> 1.09  (n 766, +621 queried)\n      else:\n         -> 2.41  (n 1511, +1489 queried)\n",
+  "spearman": {
+   "none": 0.31,
+   "tree 8": 0.84,
+   "TREPAN 8": 0.851,
+   "one split": 0.81,
+   "boosted": 0.883,
+   "LLM": 0.817,
+   "tree 8 from the LLM's 20 cases": 0.692
+  }
+ },
+ "U2": {
+  "feature": 1993,
+  "n": 80,
+  "full test": {
+   "tree 8": 0.4701953744981031,
+   "TREPAN 8": 0.49819334296795037
+  },
+  "tree": "|--- our knight can move here <= 0.5\n|   |--- value: [0.1]\n|--- our knight can move here >  0.5\n|   |--- number of their attackers <= 1.5\n|   |   |--- distance from centre <= 3.0\n|   |   |   |--- their pawns attacking or defending <= 0.5\n|   |   |   |   |--- distance from centre <= 2.0\n|   |   |   |   |   |--- their cheapest attacker <= 10.5\n|   |   |   |   |   |   |--- value: [2.4]\n|   |   |   |   |   |--- their cheapest attacker >  10.5\n|   |   |   |   |   |   |--- value: [3.9]\n|   |   |   |   |--- distance from centre >  2.0\n|   |   |   |   |   |--- value: [2.2]\n|   |   |   |--- their pawns attacking or defending >  0.5\n|   |   |   |   |--- value: [1.1]\n|   |   |--- distance from centre >  3.0\n|   |   |   |--- distance to their king <= 6.5\n|   |   |   |   |--- value: [1.4]\n|   |   |   |--- distance to their king >  6.5\n|   |   |   |   |--- value: [0.5]\n|   |--- number of their attackers >  1.5\n|   |   |--- value: [0.5]\n",
+  "TREPAN": "if our knight can move here <= 0.5 OR number of their attackers > 1.5 OR distance to their king > 6.5:\n   if our knights attacking or defending <= 0.5 OR distance from the edge files <= 1.5 OR distance to our king <= 0.5 OR our pawn can push here > 0.5:\n      if our cheapest attacker > 4 OR empty <= 0.5 OR their cheapest attacker <= 4 OR distance from centre > 3:\n         -> 0.04  (n 32522)\n      else:\n         -> 0.28  (n 3616)\n   else:\n      if at least 2 of [value of the piece here > 0.5; attackers: ours minus theirs <= -0.5; their cheapest attacker <= 2; our knights attacking or defending <= 1.5]:\n         -> 0.37  (n 1164, +1122 queried)\n      else:\n         -> 1.22  (n 577, +572 queried)\nelse:\n   if at least 3 of [distance from centre > 2; their cheapest attacker <= 9.5; total material > 15.5; we win by capturing here <= 0.5]:\n      if at least 2 of [distance from centre > 3; their cheapest attacker <= 2; distance to our king <= 5.5; attackers: ours minus theirs <= 0.5]:\n         -> 1.36  (n 2447, +553 queried)\n      else:\n         if at least 3 of [our bishop can move here > 0.5; our knights attacking or defending <= 1.5; best target our piece would attack from here <= 2; distance to their king <= 1.5]:\n            -> 1.52  (n 693, +687 queried)\n         else:\n            -> 2.76  (n 2074, +926 queried)\n   else:\n      -> 3.86  (n 1907, +1093 queried)\n",
+  "spearman": {
+   "none": 0.52,
+   "tree 8": 0.754,
+   "TREPAN 8": 0.733,
+   "one split": 0.739,
+   "boosted": 0.821,
+   "LLM": 0.693,
+   "tree 8 from the LLM's 20 cases": 0.264
+  }
+ },
+ "U3": {
+  "feature": 1189,
+  "n": 80,
+  "full test": {
+   "tree 8": 0.47792303734621133,
+   "TREPAN 8": 0.5048606495380278
+  },
+  "tree": "|--- their knight can move here <= 0.5\n|   |--- value: [0.0]\n|--- their knight can move here >  0.5\n|   |--- distance from centre <= 3.0\n|   |   |--- attackers: ours minus theirs <= -0.5\n|   |   |   |--- our pawns attacking or defending <= 0.5\n|   |   |   |   |--- their cheapest attacker <= 2.0\n|   |   |   |   |   |--- value: [5.0]\n|   |   |   |   |--- their cheapest attacker >  2.0\n|   |   |   |   |   |--- distance from centre <= 2.0\n|   |   |   |   |   |   |--- value: [3.7]\n|   |   |   |   |   |--- distance from centre >  2.0\n|   |   |   |   |   |   |--- value: [2.7]\n|   |   |   |--- our pawns attacking or defending >  0.5\n|   |   |   |   |--- value: [1.1]\n|   |   |--- attackers: ours minus theirs >  -0.5\n|   |   |   |--- value: [0.8]\n|   |--- distance from centre >  3.0\n|   |   |--- rank (1 = our side) <= 6.5\n|   |   |   |--- value: [1.2]\n|   |   |--- rank (1 = our side) >  6.5\n|   |   |   |--- value: [0.4]\n",
+  "TREPAN": "if their knight can move here <= 0.5 OR distance from centre > 3 OR attackers: ours minus theirs > -0.5 OR our cheapest attacker <= 2:\n   if their knights attacking or defending <= 0.5 OR rank (1 = our side) > 6.5 OR attackers: ours minus theirs > 0.5:\n      -> 0.03  (n 34707)\n   else:\n      if they can castle <= 2.5 AND their knight can move here > 0.5 AND our cheapest attacker > 2 AND our bishop can move here <= 0.5:\n         -> 1.84  (n 1178, +1219 queried)\n      else:\n         -> 0.87  (n 3256)\nelse:\n   if at least 2 of [their cheapest attacker > 2; distance to our king > 2.5; our bishops attacking or defending > 0.5]:\n      if at least 2 of [distance from centre <= 2; their knights attacking or defending > 1.5; best target the piece here attacks <= 0.5; best target their piece would attack from here > 2]:\n         -> 3.90  (n 1841, +1159 queried)\n      else:\n         -> 2.74  (n 1796, +1204 queried)\n   else:\n      if at least 2 of [distance from the edge files <= 1.5; attackers: ours minus theirs > -1.5; our queen can move here <= 0.5]:\n         -> 3.86  (n 748, +714 queried)\n      else:\n         if at least 2 of [they can castle > 0.5; distance to our king <= 4.5; file (a = 1) <= 6.5; total material <= 54.5]:\n            -> 6.04  (n 1219, +1191 queried)\n         else:\n            -> 3.98  (n 255, +238 queried)\n",
+  "spearman": {
+   "none": 0.34,
+   "tree 8": 0.765,
+   "TREPAN 8": 0.754,
+   "one split": 0.738,
+   "boosted": 0.809,
+   "LLM": 0.786,
+   "tree 8 from the LLM's 20 cases": 0.692
+  }
+ },
+ "U4": {
+  "feature": 636,
+  "n": 80,
+  "full test": {
+   "tree 8": 0.595381057912312,
+   "TREPAN 8": 0.6193335232219994
+  },
+  "tree": "|--- our pawn can push here <= 0.5\n|   |--- value: [0.0]\n|--- our pawn can push here >  0.5\n|   |--- rank (1 = our side) <= 3.5\n|   |   |--- distance from the edge files <= 1.5\n|   |   |   |--- value: [0.8]\n|   |   |--- distance from the edge files >  1.5\n|   |   |   |--- value: [1.8]\n|   |--- rank (1 = our side) >  3.5\n|   |   |--- attackers: ours minus theirs <= -0.5\n|   |   |   |--- our cheapest attacker <= 2.0\n|   |   |   |   |--- value: [2.5]\n|   |   |   |--- our cheapest attacker >  2.0\n|   |   |   |   |--- value: [1.1]\n|   |   |--- attackers: ours minus theirs >  -0.5\n|   |   |   |--- distance from the edge files <= 2.5\n|   |   |   |   |--- total material <= 37.5\n|   |   |   |   |   |--- value: [3.5]\n|   |   |   |   |--- total material >  37.5\n|   |   |   |   |   |--- value: [2.1]\n|   |   |   |--- distance from the edge files >  2.5\n|   |   |   |   |--- value: [3.8]\n",
+  "TREPAN": "if our pawn can push here > 0.5:\n   if at least 3 of [rank (1 = our side) > 3.5; attackers: ours minus theirs > -0.5; distance from the edge files > 2.5; their cheapest attacker > 2]:\n      if total material <= 35.5 OR distance from centre <= 1 OR rank (1 = our side) > 4.5:\n         -> 3.66  (n 1806, +1194 queried)\n      else:\n         if at least 2 of [distance from centre > 2; distance to our king <= 4.5; attackers: ours minus theirs > 1.5; we are in check > 0.5]:\n            -> 1.83  (n 3256)\n         else:\n            -> 2.75  (n 1400, +1428 queried)\n   else:\n      if at least 2 of [distance from centre <= 2; their queen can move here > 0.5; total material <= 53; file (a = 1) <= 4.5]:\n         if at least 3 of [our cheapest attacker <= 10.5; distance from the edge files > 0.5; their pawns attacking or defending <= 1.5; material: ours minus theirs <= -2]:\n            -> 2.04  (n 1455, +1537 queried)\n         else:\n            -> 1.14  (n 732, +689 queried)\n      else:\n         if their cheapest attacker <= 10.5 AND our cheapest attacker <= 7 AND distance from centre <= 3 AND distance from centre > 1:\n            -> 1.73  (n 829, +730 queried)\n         else:\n            -> 0.74  (n 4080)\nelse:\n   -> 0.02  (n 31442)\n",
+  "spearman": {
+   "none": 0.388,
+   "tree 8": 0.756,
+   "TREPAN 8": 0.763,
+   "one split": 0.75,
+   "boosted": 0.822,
+   "LLM": 0.781,
+   "tree 8 from the LLM's 20 cases": 0.642
+  }
+ },
+ "U5": {
+  "feature": 1333,
+  "n": 80,
+  "full test": {
+   "tree 8": 0.2584907223202134,
+   "TREPAN 8": 0.3802263649299916
+  },
+  "tree": "|--- they win by capturing here <= 0.5\n|   |--- best target their piece would attack from here <= 9.5\n|   |   |--- value: [0.0]\n|   |--- best target their piece would attack from here >  9.5\n|   |   |--- value: [0.4]\n|--- they win by capturing here >  0.5\n|   |--- their pawns attacking or defending <= 0.5\n|   |   |--- their cheapest attacker <= 4.0\n|   |   |   |--- distance to our king <= 1.5\n|   |   |   |   |--- value: [7.4]\n|   |   |   |--- distance to our king >  1.5\n|   |   |   |   |--- distance from centre <= 3.0\n|   |   |   |   |   |--- value: [3.3]\n|   |   |   |   |--- distance from centre >  3.0\n|   |   |   |   |   |--- value: [1.0]\n|   |   |--- their cheapest attacker >  4.0\n|   |   |   |--- moves of the piece here <= 3.5\n|   |   |   |   |--- value: [3.7]\n|   |   |   |--- moves of the piece here >  3.5\n|   |   |   |   |--- value: [6.1]\n|   |--- their pawns attacking or defending >  0.5\n|   |   |--- value: [0.7]\n",
+  "TREPAN": "if they win by capturing here <= 0.5 OR their pawn can capture here > 0.5:\n   if best target their piece would attack from here > 9.5 AND attackers: ours minus theirs <= -0.5 AND their queen can move here > 0.5 AND our king can move here > 0.5:\n      if at least 2 of [total material <= 26; distance from centre <= 2; distance from centre > 3]:\n         -> 1.17  (n 40, +12 queried)\n      else:\n         -> 9.13  (n 67, +49 queried)\n   else:\n      if best target their piece would attack from here <= 0.5 OR our cheapest attacker <= 7 OR distance to our king > 3.5 OR attackers: ours minus theirs > -0.5:\n         -> 0.02  (n 34333)\n      else:\n         if distance to our king > 2.5 OR total material <= 43.5 OR our kings attacking or defending <= 0.5:\n            -> 0.67  (n 2289, +711 queried)\n         else:\n            -> 6.62  (n 25, +18 queried)\nelse:\n   if attackers: ours minus theirs > -0.5 OR we are in check > 0.5 OR attackers: ours minus theirs <= -1.5 OR distance to our king > 6.5:\n      -> 1.60  (n 245, +238 queried)\n   else:\n      if at least 3 of [distance to our king > 1.5; their queen can move here <= 0.5; they win by capturing here <= 2.5; their cheapest attacker <= 9.5]:\n         -> 3.71  (n 916, +912 queried)\n      else:\n         -> 8.23  (n 259, +249 queried)\n",
+  "spearman": {
+   "none": 0.591,
+   "tree 8": 0.387,
+   "TREPAN 8": 0.518,
+   "one split": 0.347,
+   "boosted": 0.787,
+   "LLM": 0.683,
+   "tree 8 from the LLM's 20 cases": 0.397
+  }
+ },
+ "mean over U1-U5": {
+  "none": {
+   "mean": 0.4298,
+   "minus LLM, 95%": [
+    -0.4049944948995004,
+    -0.23330337763558354
+   ]
+  },
+  "tree 8": {
+   "mean": 0.7004,
+   "minus LLM, 95%": [
+    -0.09529149426705529,
+    -0.005536451584369385
+   ]
+  },
+  "TREPAN 8": {
+   "mean": 0.7238,
+   "minus LLM, 95%": [
+    -0.06944627149628532,
+    0.019380995518443744
+   ]
+  },
+  "one split": {
+   "mean": 0.6768,
+   "minus LLM, 95%": [
+    -0.12030624149947171,
+    -0.027198433283791592
+   ]
+  },
+  "boosted": {
+   "mean": 0.8244,
+   "minus LLM, 95%": [
+    0.03602900946539312,
+    0.10769242044017996
+   ]
+  },
+  "LLM": {
+   "mean": 0.752,
+   "minus LLM, 95%": [
+    0.0,
+    0.0
+   ]
+  },
+  "tree 8 from the LLM's 20 cases": {
+   "mean": 0.5374000000000001,
+   "minus LLM, 95%": [
+    -0.2719958763420665,
+    -0.15767152309206198
+   ]
+  }
+ }
+}

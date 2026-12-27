@@ -67,3 +67,12 @@ instead of information gain; queries are real boards with one piece removed, sin
 
 Clarifications. A3 compares 8-leaf trees on all facts with 8-leaf trees on the 15 'what stands here' facts only. A uses 70 square facts and B 47 move facts, checked against python-chess.
 A fits on 6,000 `dev` boards that the sparse dictionary was not trained on and reports on 1,500 `test` boards. Rows are all active squares (at most 15,000 per feature) plus 30,000 silent ones, weighted back to their true share.
+
+## Added after seeing the first edit numbers (exploratory): targeted edits
+
+Seen so far: U1-U5 and the TREPAN comparison, where random one-piece edits gave an edit R² near 0 for the median feature. Random edits mostly miss the concept, so this test aims at it.
+
+For each feature whose 8-leaf tree passes R² ≥ 0.5 (and U1-U5): take `test` squares where the feature is strongly active (top quarter) and the tree's root condition holds in its 'high' direction.
+Remove one piece, not on that square, so that the **root condition flips**; and on the same board remove another piece of the same side so that it **does not**. Up to 40 boards per feature.
+Report how much of the activation survives each edit. *The network uses the concept* if the flip removes at least 50 points more of the activation than the control does. A concept that is a fact about which piece
+stands on the square cannot be tested this way and is counted apart.
