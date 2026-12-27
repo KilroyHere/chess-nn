@@ -4,7 +4,7 @@
 """
 import sys
 code = open("tools/reply_circuit.py").read(); exec(code[code.index("import json"):code.index("class Set:")])
-src, out = sys.argv[1:3]; order = json.load(open(out + ".json"))["order"]; REL = ["file/rank", "diagonal", "knight", "king", "pawn up", "pawn down", "open orthogonal", "open diagonal", "attacks", "pin"]
+src, out = sys.argv[1:3]; order = json.load(open(out + ".json"))["order"]; from pt.relations import NAMES as REL
 D = [d for d in map(json.loads, open("experiments/interp/reply_edits.jsonl")) if d["class"] == "reply"]; p = rng.permutation(len(D)); D = [D[i] for i in sorted(p[280:])] + [json.loads(x) for x in open("experiments/interp/deeper_twins.jsonl")]
 def diff(d):
     a, b = chess.Board(d["fen"]).piece_map(), chess.Board(d["rescue"]).piece_map(); return [q for q in a if q not in b][0], [q for q in b if q not in a][0]

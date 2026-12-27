@@ -1,6 +1,6 @@
 # Plan for the LLM pilot: can an LLM explain this network from its internal measurements?
 
-Status 2026-12-27: approved by the user (Opus 5.6 in both roles, $20 cap) and running. Replaces the Phase B proposal as the next step.
+Status 2026-12-27: **done, see [PILOT_RESULTS.md](PILOT_RESULTS.md)**. Approved by the user (Opus 5.6 in both roles, $20 cap); cost $11.11. Replaces the Phase B proposal as the next step.
 
 ## Question
 

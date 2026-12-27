@@ -1,0 +1,307 @@
+{
+ "attention to R-to in the fresh cases, reply works / off": {
+  "L13.5": {
+   "from M's square": [
+    0.175,
+    0.069
+   ],
+   "from the twin's square": [
+    0.147,
+    0.069
+   ],
+   "from other landing squares": [
+    0.118,
+    0.064
+   ],
+   "M - twin, reply works": [
+    0.028,
+    0.005,
+    0.052
+   ]
+  },
+  "L8.5": {
+   "from M's square": [
+    0.145,
+    0.045
+   ],
+   "from the twin's square": [
+    0.141,
+    0.049
+   ],
+   "from other landing squares": [
+    0.084,
+    0.037
+   ],
+   "M - twin, reply works": [
+    0.005,
+    -0.026,
+    0.034
+   ]
+  },
+  "L10.8": {
+   "from M's square": [
+    0.096,
+    0.041
+   ],
+   "from the twin's square": [
+    0.1,
+    0.039
+   ],
+   "from other landing squares": [
+    0.063,
+    0.03
+   ],
+   "M - twin, reply works": [
+    -0.004,
+    -0.022,
+    0.013
+   ]
+  },
+  "L9.7": {
+   "from M's square": [
+    0.051,
+    0.031
+   ],
+   "from the twin's square": [
+    0.035,
+    0.026
+   ],
+   "from other landing squares": [
+    0.031,
+    0.024
+   ],
+   "M - twin, reply works": [
+    0.016,
+    -0.009,
+    0.042
+   ]
+  },
+  "L9.8": {
+   "from M's square": [
+    0.068,
+    0.036
+   ],
+   "from the twin's square": [
+    0.038,
+    0.024
+   ],
+   "from other landing squares": [
+    0.03,
+    0.021
+   ],
+   "M - twin, reply works": [
+    0.031,
+    0.009,
+    0.052
+   ]
+  },
+  "L12.5": {
+   "from M's square": [
+    0.105,
+    0.049
+   ],
+   "from the twin's square": [
+    0.072,
+    0.037
+   ],
+   "from other landing squares": [
+    0.054,
+    0.033
+   ],
+   "M - twin, reply works": [
+    0.033,
+    0.018,
+    0.049
+   ]
+  },
+  "L11.4": {
+   "from M's square": [
+    0.089,
+    0.054
+   ],
+   "from the twin's square": [
+    0.083,
+    0.05
+   ],
+   "from other landing squares": [
+    0.064,
+    0.043
+   ],
+   "M - twin, reply works": [
+    0.006,
+    -0.006,
+    0.017
+   ]
+  },
+  "L8.1": {
+   "from M's square": [
+    0.1,
+    0.046
+   ],
+   "from the twin's square": [
+    0.045,
+    0.026
+   ],
+   "from other landing squares": [
+    0.03,
+    0.02
+   ],
+   "M - twin, reply works": [
+    0.055,
+    0.018,
+    0.094
+   ]
+  },
+  "L8.7": {
+   "from M's square": [
+    0.067,
+    0.029
+   ],
+   "from the twin's square": [
+    0.064,
+    0.034
+   ],
+   "from other landing squares": [
+    0.041,
+    0.027
+   ],
+   "M - twin, reply works": [
+    0.003,
+    -0.015,
+    0.02
+   ]
+  }
+ },
+ "by what stands on R-to": {
+  "held out": {
+   "our queen": {
+    "n": 18,
+    "edge effect, logits": [
+     1.741,
+     0.941,
+     2.796
+    ],
+    "share by L13.5": [
+     0.435,
+     0.219,
+     0.641
+    ],
+    "share by the other movers in the top 12": [
+     0.241,
+     0.127,
+     0.417
+    ]
+   },
+   "reply gives check": {
+    "n": 85,
+    "edge effect, logits": [
+     1.352,
+     1.063,
+     1.667
+    ],
+    "share by L13.5": [
+     0.174,
+     0.109,
+     0.255
+    ],
+    "share by the other movers in the top 12": [
+     0.567,
+     0.483,
+     0.651
+    ]
+   },
+   "our other piece": {
+    "n": 102,
+    "edge effect, logits": [
+     1.431,
+     1.178,
+     1.69
+    ],
+    "share by L13.5": [
+     0.375,
+     0.283,
+     0.455
+    ],
+    "share by the other movers in the top 12": [
+     0.368,
+     0.291,
+     0.449
+    ]
+   },
+   "empty": {
+    "n": 71,
+    "edge effect, logits": [
+     0.571,
+     0.397,
+     0.771
+    ],
+    "share by L13.5": [
+     0.075,
+     0.031,
+     0.143
+    ],
+    "share by the other movers in the top 12": [
+     0.086,
+     0.057,
+     0.129
+    ]
+   }
+  },
+  "fresh": {
+   "reply gives check": {
+    "n": 53,
+    "edge effect, logits": [
+     1.122,
+     0.769,
+     1.546
+    ],
+    "share by L13.5": [
+     0.044,
+     0.013,
+     0.094
+    ],
+    "share by the other movers in the top 12": [
+     0.636,
+     0.525,
+     0.733
+    ]
+   },
+   "our other piece": {
+    "n": 38,
+    "edge effect, logits": [
+     1.238,
+     0.879,
+     1.605
+    ],
+    "share by L13.5": [
+     0.27,
+     0.139,
+     0.403
+    ],
+    "share by the other movers in the top 12": [
+     0.312,
+     0.217,
+     0.423
+    ]
+   },
+   "empty": {
+    "n": 55,
+    "edge effect, logits": [
+     0.429,
+     0.279,
+     0.587
+    ],
+    "share by L13.5": [
+     0.044,
+     0.022,
+     0.075
+    ],
+    "share by the other movers in the top 12": [
+     0.166,
+     0.085,
+     0.278
+    ]
+   }
+  }
+ }
+}

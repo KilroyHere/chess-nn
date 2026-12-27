@@ -1,5 +1,7 @@
 # A4. The queen head (L13.5), end to end
 
+*Widened 2026-12-27 by [A16](A16_reply_circuit.md): in reply cases this head also carries the threat to our other pieces, not only the queen.*
+
 **Summary.** Last-layer head 5 is better described as a **"my queen is in danger" head** than as a queen
 tracker:
 - **Attention.** It sends 50% of its attention to the own queen when an opponent piece attacks the queen,

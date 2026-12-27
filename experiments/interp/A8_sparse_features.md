@@ -1,5 +1,7 @@
 # A8. Sparse features (CPU run)
 
+*Corrected 2026-12-27 by [PILOT_RESULTS](PILOT_RESULTS.md): the 21 labels below had none of the form "this piece can move here". The most influential layer-8 features turn out to be exactly that.*
+
 **What was done.** We trained TopK sparse autoencoders (2,048 features, k = 32 active per square) on the
 residual stream of the 9M model after layers 4, 8 and 12. Inputs were standardised per dimension (the raw
 stream reaches ~1e6). Training data: 10,000 `dev` positions × 64 squares = 640K vectors per layer, 2,500

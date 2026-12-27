@@ -17,6 +17,8 @@ controls and caveats:
 | A8 sparse features | [A8_sparse_features.md](A8_sparse_features.md) | `tools/sae.py` |
 | A9 the MLPs, layer by layer | [A9_mlp_ablations.md](A9_mlp_ablations.md) | `tools/mlp_ablation.py` |
 | A10 what drops a found move | [A10_dropped_moves.md](A10_dropped_moves.md) | `tools/dropped_move.py`, `tools/dropped_followup.py` |
+| LLM pilot | [PILOT_RESULTS.md](PILOT_RESULTS.md) | `tools/pilot.py`, `tools/move_features.py` |
+| A16 the reply circuit | [A16_reply_circuit.md](A16_reply_circuit.md) | `tools/reply_circuit.py` |
 | A15 look-ahead or pattern | [A15_lookahead_or_pattern.md](A15_lookahead_or_pattern.md) | `tools/twin_test.py`, `tools/deeper_test.py`, `tools/deeper_split.py` |
 | A14 the opponent's reply | [A14_reply_test.md](A14_reply_test.md) | `tools/reply_test.py`, `tools/reply_strict.py` |
 | A13 the last MLP and sacrifices | [A13_safety_bias.md](A13_safety_bias.md) | `tools/safety_pairs.py`, `tools/safety_units.py` |
@@ -124,6 +126,14 @@ The 1M has the same mechanism. A14 corrects the conclusion first drawn here: the
 the reply off lifts that one and not the other: +1.87 logits (1.41–2.34) over 123 cases. On 147 fresh cases where nothing obvious about the
 squares separates the two moves: +1.15 (0.80–1.52), with the 1M at +0.94. The signal is real but weak: the 9M still prefers the refuted move in 40% of those cases.
 
+**13. The reply circuit, head by head** ([A16](A16_reply_circuit.md)). On the square where the reply lands, early heads look back along the told attack relation at the
+attacker, and MLPs turn that into a danger mark. Seven later heads read the mark from our move's square, and the last MLP gives the verdict. On held-out cases 12 of 63 parts write 94% of the signal, and holding the
+7 heads removes 82% of the effect (37% on fresh cases). The heads look at the danger almost equally for moves it does not concern, so where the per-move judgement is made is still open. Quiet replies are not covered.
+
+**14. The most influential layer-8 features are maps of candidate moves** ([pilot](PILOT_RESULTS.md)). An LLM shown only measurements said of five unexplained features that they mark squares a given piece kind can move to
+(our bishop, our knight, their knight, our pawn, a strong move of theirs). On new boards four of five hold: 86–97% true when strongly active, 7–10% elsewhere. The test of the LLM against our own explanations was
+inconclusive by its fixed rule.
+
 ## What is not understood
 
 - **Whether replies are played out inside.** A15 rules out a "trouble if this piece moves" pattern and several squares-only shortcuts, not all learned rules.
@@ -144,7 +154,7 @@ squares separates the two moves: +1.15 (0.80–1.52), with the 1M at +0.94. The 
 
 > **On hold (2026-12-27, A12).** A free classifier test found that most of the mistake signal in the 9M's activations is
 > also in the 1M's, so the mistake task below has little 9M-specific signal. Redesign before spending.
-> The redesign is a ~$16 pilot that uses the Phase A findings as an answer key: [PILOT_PLAN.md](PILOT_PLAN.md).
+> The redesign is a ~$16 pilot that uses the Phase A findings as an answer key: [PILOT_PLAN.md](PILOT_PLAN.md), done: [PILOT_RESULTS.md](PILOT_RESULTS.md).
 
 **Question.** On held-out positions, does an LLM given white-box information about the 9M network predict
 what the network does, and especially its mistakes, better than an LLM given only the board, the move and
