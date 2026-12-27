@@ -1,0 +1,216 @@
+{
+ "positions": 1000,
+ "features": {
+  "U1": {
+   "claim": "our bishop",
+   "AUC of the claim": 0.888,
+   "best label": [
+    "our bishop",
+    0.888
+   ],
+   "next best": [
+    [
+     0.594,
+     "any of ours"
+    ],
+    [
+     0.562,
+     "our knight"
+    ]
+   ],
+   "claim true when active / strongly active / anywhere": [
+    0.645,
+    0.933,
+    0.083
+   ],
+   "active when the claim is true": 0.796,
+   "logit change when removed": {
+    "claimed piece's moves to squares where it is active": [
+     -0.187,
+     3998
+    ],
+    "other pieces' moves to the same squares": [
+     0.029,
+     4244
+    ],
+    "claimed piece's moves elsewhere": [
+     0.257,
+     1016
+    ]
+   }
+  },
+  "U2": {
+   "claim": "our knight",
+   "AUC of the claim": 0.79,
+   "best label": [
+    "our knight",
+    0.79
+   ],
+   "next best": [
+    [
+     0.571,
+     "our pawn push"
+    ],
+    [
+     0.571,
+     "any of ours"
+    ]
+   ],
+   "claim true when active / strongly active / anywhere": [
+    0.524,
+    0.858,
+    0.071
+   ],
+   "active when the claim is true": 0.608,
+   "logit change when removed": {
+    "claimed piece's moves to squares where it is active": [
+     -0.246,
+     2793
+    ],
+    "other pieces' moves to the same squares": [
+     -0.013,
+     4018
+    ],
+    "claimed piece's moves elsewhere": [
+     0.28,
+     1699
+    ]
+   }
+  },
+  "U3": {
+   "claim": "their knight",
+   "AUC of the claim": 0.759,
+   "best label": [
+    "their knight",
+    0.759
+   ],
+   "next best": [
+    [
+     0.566,
+     "any of theirs"
+    ],
+    [
+     0.559,
+     "their pawn push"
+    ]
+   ],
+   "claim true when active / strongly active / anywhere": [
+    0.648,
+    0.938,
+    0.074
+   ],
+   "active when the claim is true": 0.534,
+   "logit change when removed": {
+    "our moves to squares where it is active": [
+     0.205,
+     1857
+    ],
+    "our moves from squares where it is active": [
+     -0.059,
+     503
+    ],
+    "all other moves": [
+     -0.014,
+     26982
+    ]
+   }
+  },
+  "U4": {
+   "claim": "our pawn push",
+   "AUC of the claim": 0.857,
+   "best label": [
+    "our pawn push",
+    0.857
+   ],
+   "next best": [
+    [
+     0.627,
+     "our pawn capture"
+    ],
+    [
+     0.607,
+     "any of ours"
+    ]
+   ],
+   "claim true when active / strongly active / anywhere": [
+    0.84,
+    0.965,
+    0.099
+   ],
+   "active when the claim is true": 0.724,
+   "logit change when removed": {
+    "claimed piece's moves to squares where it is active": [
+     -0.044,
+     4417
+    ],
+    "other pieces' moves to the same squares": [
+     -0.124,
+     2687
+    ],
+    "claimed piece's moves elsewhere": [
+     0.142,
+     1786
+    ]
+   }
+  },
+  "U5": {
+   "claim": "any of theirs",
+   "AUC of the claim": 0.528,
+   "best label": [
+    "their pawn capture",
+    0.584
+   ],
+   "next best": [
+    [
+     0.584,
+     "their pawn capture"
+    ],
+    [
+     0.526,
+     "their queen"
+    ]
+   ],
+   "claim true when active / strongly active / anywhere": [
+    0.952,
+    0.997,
+    0.341
+   ],
+   "active when the claim is true": 0.057,
+   "logit change when removed": {
+    "our moves to squares where it is active": [
+     0.047,
+     365
+    ],
+    "our moves from squares where it is active": [
+     -0.456,
+     1248
+    ],
+    "all other moves": [
+     -0.001,
+     28474
+    ]
+   }
+  }
+ },
+ "layer 4": {
+  "features active on 20+ of 24,000 squares": 1999,
+  "best move label AUC >= 0.9": 0.007,
+  "best old label AUC >= 0.9 (A8)": 0.028,
+  "one piece kind can move there in >= 80% of active squares": 0.05,
+  "in >= 90%": 0.012
+ },
+ "layer 8": {
+  "features active on 20+ of 24,000 squares": 2026,
+  "best move label AUC >= 0.9": 0.001,
+  "best old label AUC >= 0.9 (A8)": 0.019,
+  "one piece kind can move there in >= 80% of active squares": 0.02,
+  "in >= 90%": 0.002
+ },
+ "layer 12": {
+  "features active on 20+ of 24,000 squares": 2027,
+  "best move label AUC >= 0.9": 0.001,
+  "best old label AUC >= 0.9 (A8)": 0.019,
+  "one piece kind can move there in >= 80% of active squares": 0.006,
+  "in >= 90%": 0.0
+ }
+}

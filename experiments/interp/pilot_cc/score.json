@@ -1,0 +1,425 @@
+{
+ "targets": {
+  "K1": {
+   "n": 80,
+   "none": 0.867,
+   "real": 0.9,
+   "shuffled": 0.599,
+   "ours": 0.89,
+   "runs": {
+    "none": 0.867,
+    "real0": 0.89,
+    "real1": 0.91,
+    "shuffled0": 0.661,
+    "shuffled1": 0.538,
+    "ours": 0.89
+   },
+   "real - shuffled": [
+    0.3,
+    [
+     0.212,
+     0.412
+    ]
+   ],
+   "real - none": [
+    0.033,
+    [
+     -0.043,
+     0.099
+    ]
+   ],
+   "confidence real / shuffled": [
+    [
+     96,
+     96
+    ],
+    [
+     93,
+     36
+    ]
+   ]
+  },
+  "K2": {
+   "n": 80,
+   "none": 0.462,
+   "real": 0.8,
+   "shuffled": 0.154,
+   "ours": 0.757,
+   "runs": {
+    "none": 0.462,
+    "real0": 0.788,
+    "real1": 0.813,
+    "shuffled0": 0.38,
+    "shuffled1": -0.072,
+    "ours": 0.757
+   },
+   "real - shuffled": [
+    0.646,
+    [
+     0.492,
+     0.766
+    ]
+   ],
+   "real - none": [
+    0.339,
+    [
+     0.182,
+     0.502
+    ]
+   ],
+   "confidence real / shuffled": [
+    [
+     96,
+     88
+    ],
+    [
+     50,
+     50
+    ]
+   ]
+  },
+  "K3": {
+   "n": 80,
+   "none": 0.311,
+   "real": 0.678,
+   "shuffled": -0.046,
+   "ours": 0.637,
+   "runs": {
+    "none": 0.311,
+    "real0": 0.695,
+    "real1": 0.662,
+    "shuffled0": -0.17,
+    "shuffled1": 0.079,
+    "ours": 0.637
+   },
+   "real - shuffled": [
+    0.724,
+    [
+     0.481,
+     0.964
+    ]
+   ],
+   "real - none": [
+    0.367,
+    [
+     0.169,
+     0.567
+    ]
+   ],
+   "confidence real / shuffled": [
+    [
+     82,
+     85
+    ],
+    [
+     62,
+     50
+    ]
+   ]
+  },
+  "K4": {
+   "n": 80,
+   "none": 0.236,
+   "real": 0.279,
+   "shuffled": -0.101,
+   "ours": 0.335,
+   "runs": {
+    "none": 0.236,
+    "real0": 0.238,
+    "real1": 0.32,
+    "shuffled0": 0.005,
+    "shuffled1": -0.207,
+    "ours": 0.335
+   },
+   "real - shuffled": [
+    0.381,
+    [
+     0.06,
+     0.662
+    ]
+   ],
+   "real - none": [
+    0.043,
+    [
+     -0.118,
+     0.194
+    ]
+   ],
+   "confidence real / shuffled": [
+    [
+     60,
+     50
+    ],
+    [
+     36,
+     50
+    ]
+   ]
+  },
+  "K6": {
+   "n": 80,
+   "none": 0.652,
+   "real": 0.654,
+   "shuffled": 0.527,
+   "ours": 0.603,
+   "runs": {
+    "none": 0.652,
+    "real0": 0.679,
+    "real1": 0.628,
+    "shuffled0": 0.546,
+    "shuffled1": 0.508,
+    "ours": 0.603
+   },
+   "real - shuffled": [
+    0.126,
+    [
+     0.039,
+     0.221
+    ]
+   ],
+   "real - none": [
+    0.001,
+    [
+     -0.072,
+     0.083
+    ]
+   ],
+   "confidence real / shuffled": [
+    [
+     77,
+     72
+    ],
+    [
+     50,
+     66
+    ]
+   ]
+  },
+  "U1": {
+   "n": 80,
+   "none": 0.31,
+   "real": 0.817,
+   "shuffled": 0.185,
+   "runs": {
+    "none": 0.31,
+    "real0": 0.807,
+    "real1": 0.826,
+    "shuffled0": 0.281,
+    "shuffled1": 0.088
+   },
+   "real - shuffled": [
+    0.632,
+    [
+     0.467,
+     0.796
+    ]
+   ],
+   "real - none": [
+    0.507,
+    [
+     0.311,
+     0.707
+    ]
+   ],
+   "confidence real / shuffled": [
+    [
+     93,
+     88
+    ],
+    [
+     30,
+     30
+    ]
+   ]
+  },
+  "U2": {
+   "n": 80,
+   "none": 0.52,
+   "real": 0.693,
+   "shuffled": -0.021,
+   "runs": {
+    "none": 0.52,
+    "real0": 0.666,
+    "real1": 0.719,
+    "shuffled0": 0.053,
+    "shuffled1": -0.095
+   },
+   "real - shuffled": [
+    0.714,
+    [
+     0.482,
+     0.918
+    ]
+   ],
+   "real - none": [
+    0.173,
+    [
+     -0.035,
+     0.385
+    ]
+   ],
+   "confidence real / shuffled": [
+    [
+     74,
+     77
+    ],
+    [
+     36,
+     50
+    ]
+   ]
+  },
+  "U3": {
+   "n": 80,
+   "none": 0.34,
+   "real": 0.786,
+   "shuffled": 0.312,
+   "runs": {
+    "none": 0.34,
+    "real0": 0.789,
+    "real1": 0.783,
+    "shuffled0": 0.34,
+    "shuffled1": 0.283
+   },
+   "real - shuffled": [
+    0.474,
+    [
+     0.354,
+     0.585
+    ]
+   ],
+   "real - none": [
+    0.445,
+    [
+     0.254,
+     0.648
+    ]
+   ],
+   "confidence real / shuffled": [
+    [
+     71,
+     77
+    ],
+    [
+     57,
+     72
+    ]
+   ]
+  },
+  "U4": {
+   "n": 80,
+   "none": 0.388,
+   "real": 0.781,
+   "shuffled": 0.368,
+   "runs": {
+    "none": 0.388,
+    "real0": 0.769,
+    "real1": 0.792,
+    "shuffled0": 0.46,
+    "shuffled1": 0.277
+   },
+   "real - shuffled": [
+    0.412,
+    [
+     0.295,
+     0.524
+    ]
+   ],
+   "real - none": [
+    0.393,
+    [
+     0.213,
+     0.585
+    ]
+   ],
+   "confidence real / shuffled": [
+    [
+     93,
+     88
+    ],
+    [
+     42,
+     66
+    ]
+   ]
+  },
+  "U5": {
+   "n": 80,
+   "none": 0.591,
+   "real": 0.683,
+   "shuffled": 0.416,
+   "runs": {
+    "none": 0.591,
+    "real0": 0.687,
+    "real1": 0.678,
+    "shuffled0": 0.64,
+    "shuffled1": 0.192
+   },
+   "real - shuffled": [
+    0.266,
+    [
+     0.15,
+     0.384
+    ]
+   ],
+   "real - none": [
+    0.092,
+    [
+     -0.064,
+     0.254
+    ]
+   ],
+   "confidence real / shuffled": [
+    [
+     88,
+     85
+    ],
+    [
+     50,
+     22
+    ]
+   ]
+  }
+ },
+ "qualifying known targets": [
+  "K2",
+  "K3"
+ ],
+ "recovery (ratio of means)": [
+  1.136,
+  [
+   0.986,
+   1.446
+  ]
+ ],
+ "known: real - shuffled": [
+  0.436,
+  [
+   0.349,
+   0.512
+  ]
+ ],
+ "known: real - none": [
+  0.157,
+  [
+   0.095,
+   0.216
+  ]
+ ],
+ "unknown: real - shuffled": [
+  0.5,
+  [
+   0.427,
+   0.562
+  ]
+ ],
+ "unknown: real - none": [
+  0.322,
+  [
+   0.236,
+   0.407
+  ]
+ ],
+ "unknown targets where real beats shuffled": 5,
+ "spend": 11.11
+}
