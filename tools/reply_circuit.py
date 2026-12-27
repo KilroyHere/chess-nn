@@ -14,18 +14,19 @@ class Set:
     """cases with cached activations of the original (o) and rescue (r) runs"""
     def __init__(s, D):
         ref = [sorted((set.intersection(*[{m.from_square * 64 + m.to_square for m in chess.Board(d[k]).legal_moves} for k in ("fen", "rescue")])) - {d["M"], d["B"], d.get("T")}) for d in D]; keep = [i for i, r in enumerate(ref) if r]; D = [D[i] for i in keep]; s.D, s.n = D, len(D)
-        s.ref = torch.zeros(s.n, 4096); [s.ref[j].index_fill_(0, torch.tensor(ref[i]), 1.) for j, i in enumerate(keep)]; s.ref /= s.ref.sum(1, keepdim=True); s.M = torch.tensor([d["M"] for d in D]); s.Rt = torch.tensor([d["R"] % 64 for d in D]); s.Rf = torch.tensor([d["R"] // 64 for d in D]); s.Mt, s.Mf = s.M % 64, s.M // 64; s.ar = torch.arange(s.n)
+        s.ref = torch.zeros(s.n, 4096); [s.ref[j].index_fill_(0, torch.tensor(ref[i]), 1.) for j, i in enumerate(keep)]; s.ref /= s.ref.sum(1, keepdim=True); s.M = torch.tensor([d["M"] for d in D]); s.Rt = torch.tensor([d["R"] % 64 for d in D]); s.Rf = torch.tensor([d["R"] // 64 for d in D]); s.Mt, s.Mf = s.M % 64, s.M // 64; s.T = torch.tensor([d.get("T", d["M"]) for d in D]); s.Tt = s.T % 64; s.ar = torch.arange(s.n)
         def enc(k): e = [encode_fen(d[k]) for d in D]; return torch.tensor(np.stack([x[0] for x in e]).astype(np.int64)), torch.tensor([[int(x[1]), int(x[2])] for x in e])
         s.b = {"o": enc("fen"), "r": enc("rescue")}; s.pre, s.h, s.m, s.v = {}, {}, {}, {}
         for k in "or":
             os_ = [hk.run(s.b[k][0][i:i+140], s.b[k][1][i:i+140], keep=("resid", "heads", "mlp_out")) for i in range(0, s.n, 140)]
             s.pre[k] = [torch.cat([o.resid["emb" if l == 0 else (l - 1, "post")] for o in os_]) for l in range(L)] + [torch.cat([o.resid[(L - 1, "post")] for o in os_])]
-            sq = {"Rt": s.Rt, "Mt": s.Mt, "Mf": s.Mf}; s.h[k] = {q: [torch.cat([o.heads[l] for o in os_])[s.ar, :, z] for l in range(L)] for q, z in sq.items()}; s.m[k] = {q: [torch.cat([o.mlp_out[l] for o in os_])[s.ar, z] for l in range(L)] for q, z in sq.items()}; s.v[k] = s.sc(torch.cat([o.pol for o in os_]))
+            sq = {"Rt": s.Rt, "Mt": s.Mt, "Mf": s.Mf, "Tt": s.Tt}; s.h[k] = {q: [torch.cat([o.heads[l] for o in os_])[s.ar, :, z] for l in range(L)] for q, z in sq.items()}; s.m[k] = {q: [torch.cat([o.mlp_out[l] for o in os_])[s.ar, z] for l in range(L)] for q, z in sq.items()}; s.v[k] = s.sc(torch.cat([o.pol for o in os_]))
         s.sq = sq; s.tot = s.v["r"] - s.v["o"]
     def sc(s, p, i=0): j = slice(i, i + len(p)); return (p[torch.arange(len(p)), s.M[j]] - (p * s.ref[j]).sum(1)).double().numpy()
-    def edges(s, base="r", src_="o"):
+    def pair(s, p, i=0): j = slice(i, i + len(p)); q = torch.arange(len(p)); return torch.stack([p[q, s.M[j]], p[q, s.T[j]]], 1).double().numpy()  # raw logits of M and its twin
+    def edges(s, base="r", src_="o", qs=("Mt", "Mf")):
         """head outputs at M-to / M-from when only R-to's residual (what the head reads there) comes from the other run; relations of the rescue board"""
-        E = {q: [] for q in ("Mt", "Mf")}; rel = relations(s.b["r"][0], hk.geom).float() if hk.geom is not None else None
+        E = {q: [] for q in qs}; rel = relations(s.b["r"][0], hk.geom).float() if hk.geom is not None else None
         for l, bl in enumerate(hk.m.blocks):
             x = s.pre[base][l].clone(); x[s.ar, s.Rt] = s.pre[src_][l][s.ar, s.Rt]; a = []
             for i in range(0, s.n, 140):
@@ -38,7 +39,7 @@ class Set:
             a = torch.cat(a)
             for q in E: E[q].append(a[s.ar, :, s.sq[q]])
         return E
-    def go(s, heads=(), mlps=(), resid=None, base="r"):
+    def go(s, heads=(), mlps=(), resid=None, base="r", sc=None):
         """rescue run with heads [(l, h, square name, values (n, HD))], MLPs [(l, square name, values)] and resid {(l): [(square index tensor, values)]} overwritten; returns M's score"""
         o = []; hp, mp = {}, {}
         for l, h, q, v in heads: hp.setdefault((l, h), []).append((s.sq[q], v))
@@ -50,7 +51,7 @@ class Set:
                     for z, v in L_: x[j, z[i:i+140]] = v[i:i+140]
                     return x
                 return fn
-            r = hk.run(s.b[base][0][i:i+140], s.b[base][1][i:i+140], head_patch={k: put(v) for k, v in hp.items()}, mlp_patch={k: put(v) for k, v in mp.items()}, resid_patch={(l, "post"): put(v) for l, v in (resid or {}).items()}); o.append(s.sc(r.pol, i))
+            r = hk.run(s.b[base][0][i:i+140], s.b[base][1][i:i+140], head_patch={k: put(v) for k, v in hp.items()}, mlp_patch={k: put(v) for k, v in mp.items()}, resid_patch={(l, "post"): put(v) for l, v in (resid or {}).items()}); o.append((sc or s.sc)(r.pol, i))
         return np.concatenate(o)
     def share(s, v, den=None): return float((s.v["r"] - v).sum() / (s.tot.sum() if den is None else den.sum()))
 def ci(num, den, k=1000):
