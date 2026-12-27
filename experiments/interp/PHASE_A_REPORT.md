@@ -1,5 +1,7 @@
 # Phase A report: how the 9M network plays
 
+**Paper-style write-up of the main result: [paper/PAPER.md](paper/PAPER.md).** This report keeps the full list of findings.
+
 Subject: `weights/n9_full_ema` (8.66M parameters, 13 layers × 8 heads, width 256; told board relations and
 a learned per-offset position table in every attention layer). The 1M model `weights/l1long_d14_ema` serves
 as a comparison. Starting point: `REPORT.md` (first study). Each step has its own write-up with numbers,

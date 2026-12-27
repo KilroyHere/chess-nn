@@ -35,7 +35,7 @@ if we pass after R. Its landing square is the *victim* square. If passing costs 
 | 3. A16's 12 writers, share of the landing-square effect | **123%** (110–140) | 88% | 122% (107–141) | 98% |
 | 3. A16's 8 movers, share of the transfer | **25%** (17–36) | 68% (59–76) | 38% (28–49) | 76% (70–82) |
 | 3. 8 movers chosen on quiet *find* cases | **45%** (35–55) | 25% (21–29) | 58% (48–68) | 41% (35–47) |
-| 4. One move later, the network itself plays the reply | 93% (87–97) | 98% | 90% (84–95) | 97% |
+| 4. One move later, the network itself plays the reply | 92% (87–97) | 98% | 90% (84–95) | 97% |
 
 Random sets give 2–3% in row 3.
 
@@ -48,7 +48,7 @@ Random sets give 2–3% in row 3.
 ## Why the signal is weaker
 
 - **A fainter mark.** For a similar gain in win probability (0.26 and 0.28), what is written on the landing square is worth about half as much.
-- **The usual readers look away.** The heads that find danger by content give the landing square a third of the attention, or less: L13.5 0.14 against 0.40, L8.5 0.09 against 0.25, L10.8 0.07 against 0.20. The mark they look for fits a
+- **The usual readers look away.** The heads that find danger by content give the landing square about a third of the attention: L13.5 0.14 against 0.40, L8.5 0.09 against 0.25, L10.8 0.07 against 0.20. The mark they look for fits a
   piece about to be taken; here the square is empty. They still react to the reply being switched off, at a lower level.
 - **Other heads do part of the work.** L9.5, L8.4, L8.8 and L11.1 (1M: L11.5, L13.3, L10.8) look at the square two to three times as much for quiet replies as for forcing ones. But most of them look nearly as much when the reply is switched
   off (L9.5: 0.08 and 0.07), so they seem to be watching the square, not reacting to the danger.
