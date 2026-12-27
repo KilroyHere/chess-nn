@@ -125,7 +125,7 @@ class Hooked:
             if hp:
                 a = a.clone()
                 for h, t in hp:
-                    a[:, h] = 0.0 if isinstance(t, str) else t
+                    a[:, h] = 0.0 if isinstance(t, str) else (t(a[:, h]) if callable(t) else t)
             if track_grad:
                 a.retain_grad()
             if "heads" in keep:
