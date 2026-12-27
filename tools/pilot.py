@@ -1,6 +1,9 @@
 """LLM pilot (experiments/interp/PILOT_PLAN.md): explainer -> simulator -> score. Results in experiments/interp/pilot/.
 
-    PYTHONPATH=. python tools/pilot.py build | trial | explain | simulate | score     (build and score are free)
+    python tools/pilot.py all      (trial, explain, simulate, score; or one of them; `build` made the splits and is not needed again)
+
+Needs only: pip install anthropic chess numpy scipy. Credentials: PILOT_ANTHROPIC_KEY, or whatever the Anthropic SDK finds.
+Safe to stop and start again: answered requests and open batches are remembered.
 
 Every response's usage is added to spend.json; nothing is sent if spent + projected cost would pass CAP.
 """
@@ -66,7 +69,7 @@ def ex_req(t, k, shuf, X=None):
 def si_req(t, arm, e, c, X): return req(f"si-{t}-{arm}-{c}", SIM, (f"Explanation of the quantity:\n{e}" if e else NOEXP) + "\n\n" + "\n\n".join(show(x, i + 1) for i, x in enumerate(X)), si_schema())
 
 def client():
-    import anthropic; return anthropic.Anthropic(api_key="placeholder-replaced-by-the-proxy", timeout=600)
+    import anthropic; k = os.environ.get("PILOT_ANTHROPIC_KEY"); return anthropic.Anthropic(timeout=600, **({"api_key": k} if k else {}))  # else the SDK's usual sign-in
 def cost(u, batch): i = u["input_tokens"] + 1.25 * (u.get("cache_creation_input_tokens") or 0) + .05 * (u.get("cache_read_input_tokens") or 0); return (i * LIST[0] + u["output_tokens"] * LIST[1]) / 1e6 * (.5 if batch else 1)
 def book(res, msg, cid, batch):
     u = msg.usage.model_dump(); sd = load("spend.json") or {"usd": 0., "calls": 0, "usage": {}}; sd["usd"] += cost(u, batch); sd["calls"] += 1; sd["usage"].setdefault(cid.split("-")[0], []).append([u["input_tokens"], u["output_tokens"]]); save("spend.json", sd)
@@ -100,6 +103,16 @@ def trial():
         for i, m in ex.map(go, q): book(res, m, i, False)
     save("trial.json", res); sp = load("spend.json"); print(f"spent ${sp['usd']:.2f}", {k: np.mean(v, 0).round().tolist() for k, v in sp["usage"].items()}, f"full run projected: ${project(40, 'ex') + project(440, 'si'):.2f}")
     for k, v in res.items(): print(k, v["stop"], v["raw"][:700])
+def run_all():
+    if not load("trial.json"): trial()
+    bad = [k for k, v in load("trial.json").items() if not v["json"]]
+    if bad: sys.exit(f"STOP before the full run: no usable trial answer for {bad}; look at {OUT}trial.json")
+    for f, fn, n in (("explanations.json", explain, 40), ("predictions.json", simulate, 440)):
+        for _ in range(3):
+            fn(); miss = n - sum(bool(v["json"]) for v in load(f).values())
+            if not miss: break
+        if miss and n == 40: sys.exit(f"STOP: {miss} explanations missing")
+    score()
 def explain(): 
     r = batch([ex_req(t, k, sh) for t in KNOWN + UNK for sh in (False, True) for k in (0, 1)], "explanations.json", later=project(440, "si")); return r
 def sim_all():
@@ -132,4 +145,4 @@ def score():
     for k, v in out.items():
         if k == "targets": [print(a, b) for a, b in v.items()]
         else: print(k, v)
-if __name__ == "__main__": globals()[sys.argv[1]]()
+if __name__ == "__main__": (run_all if sys.argv[1] == "all" else globals()[sys.argv[1]])()
