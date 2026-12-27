@@ -37,3 +37,7 @@ Report: `test` (10,000) and test puzzles (first move), once per selected edit. `
 3. **Protocol v2** for both models on this machine, for the usual scale. About ±25 each, so descriptive only.
 
 A failure of rule 1 or 2 is reported as such.
+
+**Amendment, same day, before any fit.** Stockfish's `8moves_v3` book is not reachable from this session. The 2,000 openings are
+instead balanced early positions (26-31 men, win probability 0.45-0.55, not in check) from the last 100,000 rows of the
+fit file, which no edit is fitted on: `openings_ws.epd`, built by `tools/ws_book.py` before any game.
