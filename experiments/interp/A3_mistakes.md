@@ -19,7 +19,8 @@ Does it, as Dubray (2026) reports for the original Pawn, underweight the opponen
    The network changes its mind between layers a lot even when it ends up right. Losing a move it had on top
    is still clearly more frequent in its mistakes, especially in tactics. Only 4% (puzzles) and 12%
    (validation) of mistakes are "never found", i.e. never in the top 3 at any layer.
-3. **The opponent's reply: the network knows it one ply later but does not use it when choosing.** After its
+3. *Overturned 2026-12-27 by [A14](A14_reply_test.md): when the reply decides whether the move is good, the network does use it.*
+   **The opponent's reply: the network knows it one ply later but does not use it when choosing.** After its
    own mistake, the network playing the opponent finds Stockfish's refutation 78% of the time; after a correct
    move the comparable figure is 61%. Its value head, however, is too optimistic about its own move: it gives
    the opponent 0.53 expected score where Stockfish gives 0.62, against an error of 0.00 after correct moves.

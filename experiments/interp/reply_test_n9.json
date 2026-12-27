@@ -1,0 +1,574 @@
+{
+ "model": "weights/n9_full_ema",
+ "n": {
+  "reply": 561,
+  "static": 268
+ },
+ "by class": {
+  "reply": {
+   "n": 561,
+   "margin on the original board": [
+    -3.67,
+    -3.904,
+    -3.436
+   ],
+   "rescue - original": [
+    3.238,
+    2.96,
+    3.568
+   ],
+   "control - original": [
+    -0.173,
+    -0.288,
+    -0.067
+   ],
+   "rescue - control (logits)": [
+    3.411,
+    3.119,
+    3.727
+   ],
+   "share of pairs with rescue > control": [
+    0.886,
+    0.857,
+    0.911
+   ],
+   "true gain (win prob)": 0.37,
+   "logits per point of win prob": [
+    0.092,
+    0.085,
+    0.1
+   ],
+   "same without the last MLP": [
+    1.553,
+    1.422,
+    1.692
+   ],
+   "added by the last MLP": [
+    1.858,
+    1.667,
+    2.059
+   ],
+   "M preferred to B: original / rescue / control": [
+    0.086,
+    0.383,
+    0.073
+   ],
+   "should be preferred after rescue": 0.426
+  },
+  "static": {
+   "n": 268,
+   "margin on the original board": [
+    -4.37,
+    -4.78,
+    -3.971
+   ],
+   "rescue - original": [
+    5.536,
+    5.01,
+    6.057
+   ],
+   "control - original": [
+    0.066,
+    -0.102,
+    0.238
+   ],
+   "rescue - control (logits)": [
+    5.47,
+    4.978,
+    5.995
+   ],
+   "share of pairs with rescue > control": [
+    0.94,
+    0.91,
+    0.966
+   ],
+   "true gain (win prob)": 0.423,
+   "logits per point of win prob": [
+    0.129,
+    0.119,
+    0.141
+   ],
+   "same without the last MLP": [
+    2.384,
+    2.134,
+    2.647
+   ],
+   "added by the last MLP": [
+    3.086,
+    2.77,
+    3.431
+   ],
+   "M preferred to B: original / rescue / control": [
+    0.063,
+    0.541,
+    0.071
+   ],
+   "should be preferred after rescue": 0.571
+  }
+ },
+ "reply / static sensitivity": [
+  0.712,
+  0.635,
+  0.799
+ ],
+ "reply class, subgroups": {
+  "rescue blocks R's path": {
+   "n": 248,
+   "rescue - control (logits)": [
+    3.866,
+    3.399,
+    4.338
+   ],
+   "share of pairs with rescue > control": [
+    0.903,
+    0.863,
+    0.94
+   ],
+   "logits per point of win prob": [
+    0.103,
+    0.093,
+    0.114
+   ]
+  },
+  "rescue guards / hits": {
+   "n": 305,
+   "rescue - control (logits)": [
+    2.966,
+    2.619,
+    3.348
+   ],
+   "share of pairs with rescue > control": [
+    0.872,
+    0.833,
+    0.908
+   ],
+   "logits per point of win prob": [
+    0.082,
+    0.073,
+    0.092
+   ]
+  },
+  "R was already a threat before M": {
+   "n": 254,
+   "rescue - control (logits)": [
+    4.102,
+    3.628,
+    4.585
+   ],
+   "share of pairs with rescue > control": [
+    0.906,
+    0.866,
+    0.937
+   ],
+   "logits per point of win prob": [
+    0.117,
+    0.105,
+    0.13
+   ]
+  },
+  "R only works because of M": {
+   "n": 307,
+   "rescue - control (logits)": [
+    2.839,
+    2.487,
+    3.201
+   ],
+   "share of pairs with rescue > control": [
+    0.87,
+    0.831,
+    0.906
+   ],
+   "logits per point of win prob": [
+    0.073,
+    0.065,
+    0.082
+   ]
+  },
+  "R captures": {
+   "n": 334,
+   "rescue - control (logits)": [
+    3.983,
+    3.605,
+    4.373
+   ],
+   "share of pairs with rescue > control": [
+    0.931,
+    0.904,
+    0.958
+   ],
+   "logits per point of win prob": [
+    0.109,
+    0.099,
+    0.12
+   ]
+  },
+  "R gives check": {
+   "n": 164,
+   "rescue - control (logits)": [
+    3.43,
+    2.879,
+    4.017
+   ],
+   "share of pairs with rescue > control": [
+    0.89,
+    0.841,
+    0.939
+   ],
+   "logits per point of win prob": [
+    0.08,
+    0.068,
+    0.093
+   ]
+  },
+  "R quiet": {
+   "n": 134,
+   "rescue - control (logits)": [
+    2.504,
+    1.906,
+    3.177
+   ],
+   "share of pairs with rescue > control": [
+    0.791,
+    0.724,
+    0.858
+   ],
+   "logits per point of win prob": [
+    0.074,
+    0.058,
+    0.089
+   ]
+  },
+  "bystander is ours": {
+   "n": 396,
+   "rescue - control (logits)": [
+    3.047,
+    2.737,
+    3.368
+   ],
+   "share of pairs with rescue > control": [
+    0.884,
+    0.854,
+    0.917
+   ],
+   "logits per point of win prob": [
+    0.085,
+    0.077,
+    0.094
+   ]
+  },
+  "bystander is theirs": {
+   "n": 165,
+   "rescue - control (logits)": [
+    4.283,
+    3.635,
+    4.936
+   ],
+   "share of pairs with rescue > control": [
+    0.891,
+    0.842,
+    0.933
+   ],
+   "logits per point of win prob": [
+    0.106,
+    0.093,
+    0.12
+   ]
+  }
+ },
+ "route: share of the rescue effect undone": {
+  "1": {
+   "R from + to": [
+    0.049,
+    0.04,
+    0.059
+   ],
+   "M to": [
+    -0.0,
+    -0.001,
+    0.001
+   ],
+   "M from": [
+    0.005,
+    0.001,
+    0.009
+   ],
+   "B to": [
+    0.016,
+    0.01,
+    0.023
+   ],
+   "edited squares": [
+    0.316,
+    0.267,
+    0.361
+   ],
+   "two matched bystanders": [
+    0.001,
+    -0.001,
+    0.002
+   ],
+   "all other squares": [
+    0.01,
+    -0.0,
+    0.022
+   ],
+   "R squares minus bystanders": [
+    0.049,
+    0.041,
+    0.058
+   ]
+  },
+  "3": {
+   "R from + to": [
+    0.162,
+    0.139,
+    0.187
+   ],
+   "M to": [
+    -0.001,
+    -0.004,
+    0.003
+   ],
+   "M from": [
+    0.013,
+    0.006,
+    0.022
+   ],
+   "B to": [
+    0.06,
+    0.037,
+    0.088
+   ],
+   "edited squares": [
+    0.2,
+    0.157,
+    0.243
+   ],
+   "two matched bystanders": [
+    0.0,
+    -0.004,
+    0.005
+   ],
+   "all other squares": [
+    0.042,
+    0.02,
+    0.064
+   ],
+   "R squares minus bystanders": [
+    0.162,
+    0.139,
+    0.187
+   ]
+  },
+  "5": {
+   "R from + to": [
+    0.354,
+    0.322,
+    0.387
+   ],
+   "M to": [
+    -0.002,
+    -0.009,
+    0.005
+   ],
+   "M from": [
+    0.018,
+    0.006,
+    0.03
+   ],
+   "B to": [
+    0.099,
+    0.072,
+    0.13
+   ],
+   "edited squares": [
+    0.129,
+    0.09,
+    0.169
+   ],
+   "two matched bystanders": [
+    0.002,
+    -0.003,
+    0.007
+   ],
+   "all other squares": [
+    0.048,
+    0.021,
+    0.077
+   ],
+   "R squares minus bystanders": [
+    0.352,
+    0.319,
+    0.384
+   ]
+  },
+  "7": {
+   "R from + to": [
+    0.518,
+    0.482,
+    0.555
+   ],
+   "M to": [
+    0.0,
+    -0.009,
+    0.009
+   ],
+   "M from": [
+    0.022,
+    0.007,
+    0.037
+   ],
+   "B to": [
+    0.145,
+    0.111,
+    0.182
+   ],
+   "edited squares": [
+    0.074,
+    0.043,
+    0.107
+   ],
+   "two matched bystanders": [
+    0.002,
+    -0.004,
+    0.008
+   ],
+   "all other squares": [
+    0.059,
+    0.028,
+    0.086
+   ],
+   "R squares minus bystanders": [
+    0.516,
+    0.476,
+    0.558
+   ]
+  },
+  "9": {
+   "R from + to": [
+    0.379,
+    0.343,
+    0.416
+   ],
+   "M to": [
+    0.078,
+    0.054,
+    0.103
+   ],
+   "M from": [
+    0.033,
+    0.016,
+    0.05
+   ],
+   "B to": [
+    0.212,
+    0.178,
+    0.249
+   ],
+   "edited squares": [
+    0.057,
+    0.031,
+    0.084
+   ],
+   "two matched bystanders": [
+    0.005,
+    -0.001,
+    0.011
+   ],
+   "all other squares": [
+    0.104,
+    0.077,
+    0.132
+   ],
+   "R squares minus bystanders": [
+    0.374,
+    0.337,
+    0.412
+   ]
+  },
+  "11": {
+   "R from + to": [
+    0.278,
+    0.248,
+    0.312
+   ],
+   "M to": [
+    0.122,
+    0.087,
+    0.151
+   ],
+   "M from": [
+    0.039,
+    0.021,
+    0.058
+   ],
+   "B to": [
+    0.335,
+    0.301,
+    0.375
+   ],
+   "edited squares": [
+    0.03,
+    0.014,
+    0.048
+   ],
+   "two matched bystanders": [
+    0.003,
+    -0.002,
+    0.007
+   ],
+   "all other squares": [
+    0.102,
+    0.08,
+    0.126
+   ],
+   "R squares minus bystanders": [
+    0.275,
+    0.242,
+    0.308
+   ]
+  },
+  "12": {
+   "R from + to": [
+    0.209,
+    0.179,
+    0.239
+   ],
+   "M to": [
+    0.143,
+    0.106,
+    0.178
+   ],
+   "M from": [
+    0.055,
+    0.034,
+    0.078
+   ],
+   "B to": [
+    0.395,
+    0.355,
+    0.438
+   ],
+   "edited squares": [
+    0.026,
+    0.012,
+    0.041
+   ],
+   "two matched bystanders": [
+    -0.0,
+    -0.004,
+    0.002
+   ],
+   "all other squares": [
+    0.097,
+    0.075,
+    0.119
+   ],
+   "R squares minus bystanders": [
+    0.21,
+    0.18,
+    0.24
+   ]
+  }
+ }
+}

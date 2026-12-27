@@ -69,7 +69,7 @@ In the 1M, removing the whole last MLP does not help sacrifice puzzles at all (7
   came from failures and puzzles. On ordinary positions the same component is what separates good risks from bad.
 - No training run aimed at this "bias" is justified.
 - What is left to explain is *how* the last MLP knows. The information is linearly present by layer 10. Whether it comes from the
-  opponent's reply is open; A11's "reply not used" rests on one kind of test and now looks less secure.
+  opponent's reply is open (since answered: yes, [A14](A14_reply_test.md)); A11's "reply not used" rests on one kind of test and now looks less secure.
 
 ## Caveats
 

@@ -17,6 +17,7 @@ controls and caveats:
 | A8 sparse features | [A8_sparse_features.md](A8_sparse_features.md) | `tools/sae.py` |
 | A9 the MLPs, layer by layer | [A9_mlp_ablations.md](A9_mlp_ablations.md) | `tools/mlp_ablation.py` |
 | A10 what drops a found move | [A10_dropped_moves.md](A10_dropped_moves.md) | `tools/dropped_move.py`, `tools/dropped_followup.py` |
+| A14 the opponent's reply | [A14_reply_test.md](A14_reply_test.md) | `tools/reply_test.py`, `tools/reply_strict.py` |
 | A13 the last MLP and sacrifices | [A13_safety_bias.md](A13_safety_bias.md) | `tools/safety_pairs.py`, `tools/safety_units.py` |
 | A12 checks before going further | [A12_decision_checks.md](A12_decision_checks.md) | `tools/decision_checks.py`, `tools/mistake_signal.py` |
 | A11 look-ahead | [A11_lookahead.md](A11_lookahead.md) | `tools/lookahead_probe.py`, `tools/lookahead_followup.py` |
@@ -64,7 +65,7 @@ content (A1). The last-layer queen head is a **queen-in-danger** head (A4):
 - **Found then discarded.** In 62% of puzzle failures the tuned lens shows the right move as top choice at
   some middle layer, about twice the rate for an ordinary runner-up in correct positions (70% vs 37% at
   final rank 2).
-- **The reply is known one move too late.** After its own mistake, the network as the opponent finds the
+- **The reply is found more easily one move later** (but it is used when choosing, only with less weight: A14)**.** After its own mistake, the network as the opponent finds the
   refutation 78% of the time. Its value head, before that reply, underrates the opponent by 9 points.
 - Search fixes this: MCTS-128 raises puzzle first moves from 89.8% to 99.0% right (A3).
 
@@ -113,11 +114,10 @@ component (A10).
   give 0%.
 - **Used.** Erasing the information there in layers 4–8 lowers the first move's probability (log-prob
   −0.4 to −0.5, control ~0).
-- **The reply is read, not used.** The opponent's reply square is readable (51%) but erasing it does not
+- **The reply is read, not used.** *Overturned 2026-12-27 by [A14](A14_reply_test.md): when the reply decides whether the move is good, the network does use it.* The opponent's reply square is readable (51%) but erasing it does not
   hurt the choice.
 
-The 1M has the same mechanism. Together with A3: the network plans its own continuation but does not weigh
-the opponent's best answer when choosing (A11).
+The 1M has the same mechanism. A14 corrects the conclusion first drawn here: the network does weigh the opponent's best answer when choosing.
 
 ## What is not understood
 

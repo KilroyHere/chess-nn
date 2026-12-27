@@ -4,6 +4,8 @@
 chooses its *first* move, does it represent what comes next: the opponent's reply (M2) and its own follow-up
 (M3)? We follow Jenner et al. (2024), who found learned look-ahead in Leela.
 
+*Overturned 2026-12-27 by [A14](A14_reply_test.md): when the reply decides whether the move is good, the network does use it.*
+
 **Answer.** Yes for our own follow-up, in both models. Partly for the opponent's reply.
 1. **Our follow-up square is represented, including when it is empty now.** For solutions of at least three
    moves, a linear probe finds the exact square our second move lands on (among 64), restricted to squares
@@ -21,7 +23,7 @@ chooses its *first* move, does it represent what comes next: the opponent's repl
    - On empty follow-up squares the drop is up to 0.41 (n 339).
    - The effect peaks in layers 4–8 and is gone by layer 12: the information has moved to the first move's
      to-square, where A5 finds decisions collect.
-3. **The opponent's reply square is readable but not used.** It is readable at 48–51% (non-recaptures; board
+3. **The opponent's reply square is readable; this test found no use of it (wrong in general, see A14).** It is readable at 48–51% (non-recaptures; board
    features alone 13%). Erasing that square makes the first move slightly *more* likely (−0.02 to −0.08) and
    loses to the control in ~70% of positions. The reply's piece is also more readable than from the board
    alone (63% vs 40%), and its causal effect is small (≤ 0.17).
