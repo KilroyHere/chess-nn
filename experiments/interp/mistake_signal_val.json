@@ -1,0 +1,65 @@
+{
+ "set": "val",
+ "mistakes": 282,
+ "others": 2500,
+ "board": {
+  "auc": 0.637,
+  "ci": [
+   0.604,
+   0.671
+  ],
+  "minus outputs": -0.116,
+  "diff ci": [
+   -0.141,
+   -0.091
+  ]
+ },
+ "outputs": {
+  "auc": 0.752,
+  "ci": [
+   0.724,
+   0.778
+  ],
+  "minus outputs": 0.0,
+  "diff ci": [
+   0.0,
+   0.0
+  ]
+ },
+ "lens": {
+  "auc": 0.742,
+  "ci": [
+   0.713,
+   0.767
+  ],
+  "minus outputs": -0.011,
+  "diff ci": [
+   -0.021,
+   0.0
+  ]
+ },
+ "resid": {
+  "auc": 0.834,
+  "ci": [
+   0.808,
+   0.854
+  ],
+  "minus outputs": 0.081,
+  "diff ci": [
+   0.06,
+   0.103
+  ]
+ },
+ "lens + resid": {
+  "auc": 0.828,
+  "ci": [
+   0.802,
+   0.849
+  ],
+  "minus outputs": 0.075,
+  "diff ci": [
+   0.054,
+   0.097
+  ]
+ }
+}

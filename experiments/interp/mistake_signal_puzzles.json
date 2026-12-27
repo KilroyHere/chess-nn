@@ -1,0 +1,65 @@
+{
+ "set": "puzzles",
+ "mistakes": 927,
+ "others": 2000,
+ "board": {
+  "auc": 0.769,
+  "ci": [
+   0.753,
+   0.788
+  ],
+  "minus outputs": -0.153,
+  "diff ci": [
+   -0.169,
+   -0.138
+  ]
+ },
+ "outputs": {
+  "auc": 0.922,
+  "ci": [
+   0.913,
+   0.93
+  ],
+  "minus outputs": 0.0,
+  "diff ci": [
+   0.0,
+   0.0
+  ]
+ },
+ "lens": {
+  "auc": 0.922,
+  "ci": [
+   0.913,
+   0.931
+  ],
+  "minus outputs": -0.0,
+  "diff ci": [
+   -0.003,
+   0.003
+  ]
+ },
+ "resid": {
+  "auc": 0.932,
+  "ci": [
+   0.924,
+   0.94
+  ],
+  "minus outputs": 0.01,
+  "diff ci": [
+   0.005,
+   0.015
+  ]
+ },
+ "lens + resid": {
+  "auc": 0.931,
+  "ci": [
+   0.923,
+   0.939
+  ],
+  "minus outputs": 0.009,
+  "diff ci": [
+   0.004,
+   0.014
+  ]
+ }
+}

@@ -17,6 +17,7 @@ controls and caveats:
 | A8 sparse features | [A8_sparse_features.md](A8_sparse_features.md) | `tools/sae.py` |
 | A9 the MLPs, layer by layer | [A9_mlp_ablations.md](A9_mlp_ablations.md) | `tools/mlp_ablation.py` |
 | A10 what drops a found move | [A10_dropped_moves.md](A10_dropped_moves.md) | `tools/dropped_move.py`, `tools/dropped_followup.py` |
+| A12 checks before going further | [A12_decision_checks.md](A12_decision_checks.md) | `tools/decision_checks.py`, `tools/mistake_signal.py` |
 | A11 look-ahead | [A11_lookahead.md](A11_lookahead.md) | `tools/lookahead_probe.py`, `tools/lookahead_followup.py` |
 
 Everything ran on the session's CPU (4 cores); no GPU and no paid API was used. Shared infrastructure for
@@ -92,8 +93,8 @@ of the depth, against 75% for the 1M (A6).
 little and compute from context; the **last MLP makes the final call**: its output is over half the final
 residual, and removing it costs 6 points of agreement (A9). The 1M model has the same structure.
 
-**10. Why found moves are dropped.** The drop happens in the last one or two layers. The last MLP is the
-main cause, chosen on half the puzzles and verified on the other half:
+**10. Why found moves are dropped.** 45% are lost in the last two layers, the rest earlier. The last MLP is the
+largest single cause for the late ones (A12), chosen on half the puzzles and verified on the other half:
 - Removing it alone makes the network play the dropped solution in 39% of held-out cases, against 14% for
   never-found solutions and 16–24% for random components, while keeping 96.5% of solved puzzles.
 - It overrides sacrifice-like moves most: 49% of failures fixed when the solution leaves the piece en prise,
@@ -130,6 +131,9 @@ the opponent's best answer when choosing (A11).
   first move's to-square (Jenner et al. found a single such head in Leela).
 
 ## Phase B proposal: can an LLM read this network's reasoning from its activations?
+
+> **On hold (2026-12-27, A12).** A free classifier test found that most of the mistake signal in the 9M's activations is
+> also in the 1M's, so the mistake task below has little 9M-specific signal. Redesign before spending.
 
 **Question.** On held-out positions, does an LLM given white-box information about the 9M network predict
 what the network does, and especially its mistakes, better than an LLM given only the board, the move and

@@ -1,0 +1,65 @@
+{
+ "9M outputs": {
+  "auc": 0.723,
+  "ci": [
+   0.692,
+   0.753
+  ]
+ },
+ "+ raw board": {
+  "auc": 0.761,
+  "ci": [
+   0.733,
+   0.786
+  ]
+ },
+ "+ 1M outputs": {
+  "auc": 0.724,
+  "ci": [
+   0.693,
+   0.753
+  ]
+ },
+ "+ 1M residual and outputs": {
+  "auc": 0.824,
+  "ci": [
+   0.798,
+   0.846
+  ]
+ },
+ "+ 9M residual": {
+  "auc": 0.833,
+  "ci": [
+   0.808,
+   0.853
+  ]
+ },
+ "+ 1M residual, outputs and 9M residual": {
+  "auc": 0.833,
+  "ci": [
+   0.809,
+   0.854
+  ]
+ },
+ "[+ 9M residual] minus [+ 1M residual and outputs]": {
+  "diff": 0.009,
+  "ci": [
+   -0.002,
+   0.018
+  ]
+ },
+ "[+ 1M residual, outputs and 9M residual] minus [+ 1M residual and outputs]": {
+  "diff": 0.009,
+  "ci": [
+   0.003,
+   0.015
+  ]
+ },
+ "[+ 9M residual] minus [+ raw board]": {
+  "diff": 0.072,
+  "ci": [
+   0.049,
+   0.094
+  ]
+ }
+}

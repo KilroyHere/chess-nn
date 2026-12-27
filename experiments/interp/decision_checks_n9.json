@@ -1,0 +1,115 @@
+{
+ "model": "weights/n9_full_ema",
+ "1 final layer alone": {
+  "val agreement": 0.6011999845504761,
+  "puzzle first move": 0.9039413928985596
+ },
+ "1 oracle: right move top-1 at ANY layer": {
+  "val": 0.7602999806404114,
+  "puzzles": 0.963755190372467
+ },
+ "1 re-ranker fitted on val dev, linear": {
+  "val change": -0.0026000142097473145,
+  "val se": 0.0009588617831468582,
+  "puzzle change": 0.0,
+  "puzzle se": 0.0008858346263878047
+ },
+ "1 re-ranker fitted on val dev, MLP": {
+  "val change": -0.0026000142097473145,
+  "val se": 0.0013189002638682723,
+  "puzzle change": -0.001980602741241455,
+  "puzzle se": 0.001283393707126379
+ },
+ "1 re-ranker fitted on puzzle dev, linear": {
+  "val change": -0.009199976921081543,
+  "val se": 0.002238757908344269,
+  "puzzle change": 0.004555344581604004,
+  "puzzle se": 0.002177921589463949
+ },
+ "1 re-ranker fitted on puzzle dev, MLP": {
+  "val change": -0.00830000638961792,
+  "val se": 0.0023965986911207438,
+  "puzzle change": 0.0037630796432495117,
+  "puzzle se": 0.002283740323036909
+ },
+ "1 re-ranker fitted on both, linear": {
+  "val change": -0.0026999711990356445,
+  "val se": 0.0016761719016358256,
+  "puzzle change": 0.0037630796432495117,
+  "puzzle se": 0.0016915557207539678
+ },
+ "1 re-ranker fitted on both, MLP": {
+  "val change": -0.003600001335144043,
+  "val se": 0.0018327683210372925,
+  "puzzle change": 0.0023766756057739258,
+  "puzzle se": 0.0019605932757258415
+ },
+ "2 failures fixed by removing the last MLP, by where the solution was last on top": {
+  "never": {
+   "n": 349,
+   "fixed": 0.15472779369627507
+  },
+  "L1-9": {
+   "n": 272,
+   "fixed": 0.24632352941176472
+  },
+  "last on top at L12 (lost at L13)": {
+   "n": 160,
+   "fixed": 0.6
+  },
+  "L10-11": {
+   "n": 146,
+   "fixed": 0.3904109589041096
+  }
+ },
+ "3 all puzzles: last MLP's effect on the solution's margin": {
+  "en prise": {
+   "n": 2155,
+   "mean margin change": 0.32883718599092104,
+   "se": 0.024113327169551665,
+   "accuracy with the MLP": 0.8491879350348028,
+   "accuracy without": 0.8747099767981439
+  },
+  "not en prise": {
+   "n": 7845,
+   "mean margin change": 0.8947354877110003,
+   "se": 0.016305061190582802,
+   "accuracy with the MLP": 0.9204588910133843,
+   "accuracy without": 0.9137029955385596
+  }
+ },
+ "3 ordinary positions: last MLP's effect on a move's logit": {
+  "raw": {
+   "en prise": -3.388455034464515,
+   "other": 1.146517729417234
+  },
+  "log-prob without it in (-1,0]": {
+   "en prise": 3.3892900168895723,
+   "n": 65,
+   "other": 3.1046659071115577,
+   "n other": 318,
+   "se of difference": 0.4021084513502798
+  },
+  "log-prob without it in (-2.5,-1]": {
+   "en prise": 3.4344758803520024,
+   "n": 316,
+   "other": 4.261115058407348,
+   "n other": 1860,
+   "se of difference": 0.17121351699083676
+  },
+  "log-prob without it in (-5,-2.5]": {
+   "en prise": -2.949917242469558,
+   "n": 3818,
+   "other": 1.917197074917776,
+   "n other": 12400,
+   "se of difference": 0.06078015058041821
+  },
+  "log-prob without it in (-9,-5]": {
+   "en prise": -4.907970024195376,
+   "n": 2911,
+   "other": -1.2595931724509735,
+   "n other": 6497,
+   "se of difference": 0.07105171659566642
+  }
+ }
+}

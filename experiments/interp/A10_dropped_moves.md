@@ -5,9 +5,11 @@ move at some middle layer (A3), and the network then plays something else. Which
 and what kind of move do they take away?
 
 **Answer.**
-1. **It happens in the last layers.** The last layer with the solution on top is layer 12 in 28% of these
-   failures and layer 11 in 17% (median: layer 10). The move is mostly lost in the final one or two layers.
-2. **The last-layer MLP is the main cause.**
+1. **It happens throughout, most often late.** The last layer with the solution on top is layer 12 in 28% of these
+   failures and layer 11 in 17%, so 45% are lost in the final two layers (median: layer 10). *Corrected 2026-12-27:
+   this said "mostly lost in the final one or two layers", which the counts do not support.*
+2. **The last-layer MLP is the largest single cause, for moves lost late.** (A12: it fixes 60% of failures lost at the
+   last layer but 25% of those lost by layer 9, close to the random control; part of this is built into the selection.)
    - *How it was found.* Attribution patching over all 104 heads and 13 MLPs ranks it first on the `dev`
      half.
    - *Held-out test.* Mean-ablating that one component on the held-out `test` half makes the network play
