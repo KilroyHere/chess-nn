@@ -13,15 +13,16 @@ def feats(b, a):
     return [move_facts(board_of(x, y)) for x, y in zip(b, a)]
 
 def engine(b, a, depth=8):
-    import chess.engine
+    import chess, chess.engine
     from pawn.board import cp_to_wp
     from tools.hooked import board_of
     e = chess.engine.SimpleEngine.popen_uci("/usr/games/stockfish"); e.configure({"Threads": 1, "Hash": 64}); out = []
     for x, y in zip(b, a):
-        d = {}
-        for l in e.analyse(board_of(x, y), chess.engine.Limit(depth=depth), multipv=300):
-            m, s = l["pv"][0], l["score"].white()
-            if m.promotion in (None, 5): c = s.score(mate_score=10000); d[m.from_square * 64 + m.to_square] = (float(cp_to_wp(c)), c)
+        bd, d = board_of(x, y), {}
+        if not bd.status() & chess.STATUS_TOO_MUCH_MATERIAL:  # one validation board has 48 pawns and crashes Stockfish 16; fit() leaves it out
+            for l in e.analyse(bd, chess.engine.Limit(depth=depth), multipv=bd.legal_moves.count()):
+                m = l["pv"][0]
+                if m.promotion in (None, 5): c = l["score"].white().score(mate_score=10000); d[m.from_square * 64 + m.to_square] = (float(cp_to_wp(c)), c)
         out.append(d)
     e.quit(); return out
 
@@ -56,7 +57,11 @@ def fit(path):
     from sklearn.tree import DecisionTreeRegressor, export_text
     from tools.tree_feats import MOVE_NAMES
     from tools.trepan import Trepan
-    D = dict(np.load(path)); rng = np.random.default_rng(0); W = ("9M", "1M", "SF"); L = {n: {"9M": D[n + "_9M"], "1M": D[n + "_1M"], "SF": D.get(n + "_cp")} for n in ("dev", "test", "dev_edit", "test_edit")}
+    D = dict(np.load(path)); nan = {n: np.unique(D[n + "_p"][np.isnan(D[n + "_cp"])]) for n in ("dev", "test")}
+    for n, bad in nan.items():
+        ok = ~np.isin(D[n + "_p"], bad)
+        for k in [k for k in D if k.startswith(n + "_") and "edit" not in k]: D[k] = D[k][ok]
+    print("positions left out (no engine score):", {n: len(b) for n, b in nan.items()}, flush=True); rng = np.random.default_rng(0); W = ("9M", "1M", "SF"); L = {n: {"9M": D[n + "_9M"], "1M": D[n + "_1M"], "SF": D.get(n + "_cp")} for n in ("dev", "test", "dev_edit", "test_edit")}
     X, Xt, p, pt = D["dev_X"], D["test_X"], D["dev_p"], D["test_p"]; Y = {n: {w: target(v, D[n + "_p"]) for w, v in L[n].items() if v is not None} for n in L}; cart = lambda k: DecisionTreeRegressor(max_leaf_nodes=k, min_samples_leaf=50, random_state=0); r2 = lambda y, q: float(1 - ((y - q) ** 2).sum() / ((y - y.mean()) ** 2).sum())
     st = np.flatnonzero(np.r_[True, pt[1:] != pt[:-1]]); grp = np.split(np.arange(len(pt)), st[1:]); mean_ci = lambda v, n=1000: [float(v.mean())] + [float(x) for x in np.quantile(np.random.default_rng(1).choice(v, (n, len(v))).mean(1), (.025, .975))]
     # pairs of moves from the same test position
@@ -64,7 +69,7 @@ def fit(path):
     def order(q, w):  # share of pairs with one of the oracle's top three that are ordered like the oracle; ties count half
         y = Y["test"][w]; k = (np.maximum(y[I], y[J]) >= 1 / np.log2(4) - 1e-9) & (y[I] != y[J]); d = np.sign(q[I] - q[J])[k] * np.sign(y[I] - y[J])[k]; return float(((d + 1) / 2).mean())
     def top1(q, w): y = Y["test"][w]; return float(np.mean([np.mean(y[g][q[g] >= q[g].max() - 1e-12] == y[g].max()) for g in grp]))
-    M, out = {}, {"positions": {n: int(D[n + "_p"].max() + 1) for n in L}, "random move top-1": float(np.mean([1 / len(g) for g in grp]))}
+    M, out = {}, {"positions": {n: len(np.unique(D[n + "_p"])) for n in L}, "random move top-1": float(np.mean([1 / len(g) for g in grp]))}
     m, s = X.mean(0), X.std(0) + 1e-6
     for w in W:
         y = Y["dev"][w]
@@ -96,14 +101,14 @@ def fit(path):
         out["contrast"][f"9M minus {o}"] = r
     # edits: change in the gap between the network's top move and its other top-five moves
     n = "test_edit"; key = {(int(a), int(b)): i for i, (a, b) in enumerate(zip(D[n + "_p"], D[n + "_m"]))}; P = []
-    for g in grp[:1500]:
-        if D["test_edit_sq"][pt[g[0]]] < 0: continue
+    for g in grp:
+        if pt[g[0]] >= len(D["test_edit_sq"]) or D["test_edit_sq"][pt[g[0]]] < 0: continue
         o = g[np.argsort(-a9[g])][:5]; e = [key.get((int(pt[i]), int(D["test_m"][i]))) for i in o]; P += [(o[0], i, e[0], x) for i, x in zip(o[1:], e[1:]) if e[0] is not None and x is not None]
     A, B, Ae, Be = np.array(P).T; act = (Y[n]["9M"][Ae] - Y[n]["9M"][Be]) - (Y["test"]["9M"][A] - Y["test"]["9M"][B]); ct = lambda f: (f(D[n + "_X"][Ae]) - f(D[n + "_X"][Be])) - (f(Xt[A]) - f(Xt[B]))
     out["edits"] = {"pairs": len(P)}
     for k in (("9M", "tree 16"), ("9M", "TREPAN 16"), ("9M", "tree 64"), ("9M", "boosted"), ("1M", "tree 16"), ("SF", "tree 16")): c = ct(M[k]); z = c != 0; out["edits"][" | ".join(k)] = {"correlation": round(float(np.corrcoef(c, act)[0, 1]), 3), "tree predicts a change": round(float(z.mean()), 3), "correlation where it does": round(float(np.corrcoef(c[z], act[z])[0, 1]), 3)}
     # stability
-    T, n = [], p.max() + 1; g = np.split(np.arange(len(p)), np.flatnonzero(p[1:] != p[:-1]) + 1)
+    T = []; g = np.split(np.arange(len(p)), np.flatnonzero(p[1:] != p[:-1]) + 1); n = len(g)
     for _ in range(10): q = np.concatenate([g[i] for i in rng.integers(0, n, n)]); T.append(cart(16).fit(X[q], Y["dev"]["9M"][q]))
     S = [set(int(f) for f in t.tree_.feature if f >= 0) for t in T]; pr = [(a, b) for a in range(10) for b in range(a)]; Z = np.stack([t.predict(Xt) for t in T]); out["stability"] = {"root facts": [MOVE_NAMES[t.tree_.feature[0]] for t in T], "overlap of facts (Jaccard)": round(float(np.mean([len(S[a] & S[b]) / len(S[a] | S[b]) for a, b in pr])), 3), "correlation of predictions": round(float(np.mean([np.corrcoef(Z[a], Z[b])[0, 1] for a, b in pr])), 3)}
     return out

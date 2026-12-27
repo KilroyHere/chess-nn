@@ -1,0 +1,503 @@
+{
+ "features": {
+  "796": {
+   "root": "our rook stands here > 0.5",
+   "piece fact": true
+  },
+  "2009": {
+   "root": "their queen stands here > 0.5",
+   "piece fact": true
+  },
+  "1574": {
+   "root": "distance to our king > 6.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "543": {
+   "root": "our pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "1364": {
+   "root": "our rook can move here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.544,
+   "left after the control": 0.987
+  },
+  "437": {
+   "root": "our pawn can push here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.019,
+   "left after the control": 0.827
+  },
+  "1533": {
+   "root": "our pawns attacking or defending > 1.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.271,
+   "left after the control": 0.953
+  },
+  "1151": {
+   "root": "material: ours minus theirs <= -5.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "927": {
+   "root": "our kings attacking or defending > 0.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "1190": {
+   "root": "our knight stands here > 0.5",
+   "piece fact": true
+  },
+  "857": {
+   "root": "their knight stands here > 0.5",
+   "piece fact": true
+  },
+  "359": {
+   "root": "our bishop can move here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.004,
+   "left after the control": 0.997
+  },
+  "1609": {
+   "root": "our pawn can push here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.04,
+   "left after the control": 1.078
+  },
+  "2032": {
+   "root": "their king can move here > 0.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "531": {
+   "root": "our pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "1027": {
+   "root": "material: ours minus theirs > 13.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "1030": {
+   "root": "their knight stands here > 0.5",
+   "piece fact": true
+  },
+  "627": {
+   "root": "our queen stands here > 0.5",
+   "piece fact": true
+  },
+  "951": {
+   "root": "our pawn can push here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.636,
+   "left after the control": 0.734
+  },
+  "608": {
+   "root": "their pawn can capture here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.009,
+   "left after the control": 1.012
+  },
+  "312": {
+   "root": "their pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "1460": {
+   "root": "distance to their king > 6.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "663": {
+   "root": "their knight stands here > 0.5",
+   "piece fact": true
+  },
+  "440": {
+   "root": "their pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "1154": {
+   "root": "their king can move here > 0.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "464": {
+   "root": "their bishop stands here > 0.5",
+   "piece fact": true
+  },
+  "986": {
+   "root": "their queen stands here > 0.5",
+   "piece fact": true
+  },
+  "365": {
+   "root": "their bishop stands here > 0.5",
+   "piece fact": true
+  },
+  "187": {
+   "root": "their rook can move here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.0,
+   "left after the control": 0.999
+  },
+  "899": {
+   "root": "their pawn can push here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.722,
+   "left after the control": 0.805
+  },
+  "1750": {
+   "root": "their bishop stands here > 0.5",
+   "piece fact": true
+  },
+  "310": {
+   "root": "our queen can move here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.007,
+   "left after the control": 0.977
+  },
+  "407": {
+   "root": "their knight stands here > 0.5",
+   "piece fact": true
+  },
+  "1527": {
+   "root": "their cheapest attacker <= 2.0",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.0,
+   "left after the control": 1.032
+  },
+  "972": {
+   "root": "number of pieces <= 3.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "816": {
+   "root": "their pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "1831": {
+   "root": "our pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "1281": {
+   "root": "their pawn can push here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.731,
+   "left after the control": 0.919
+  },
+  "406": {
+   "root": "material: ours minus theirs <= -4.5",
+   "piece fact": false,
+   "boards": 8
+  },
+  "617": {
+   "root": "distance to our king <= 0.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "272": {
+   "root": "their pawn can push here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.009,
+   "left after the control": 0.86
+  },
+  "385": {
+   "root": "material: ours minus theirs <= -5.5",
+   "piece fact": false,
+   "boards": 2
+  },
+  "1156": {
+   "root": "our pawns attacking or defending > 1.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.438,
+   "left after the control": 0.807
+  },
+  "873": {
+   "root": "our rook can move here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.03,
+   "left after the control": 0.995
+  },
+  "658": {
+   "root": "our queen stands here > 0.5",
+   "piece fact": true
+  },
+  "53": {
+   "root": "our pawn can capture here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.0,
+   "left after the control": 0.963
+  },
+  "26": {
+   "root": "our rook stands here > 0.5",
+   "piece fact": true
+  },
+  "450": {
+   "root": "their queen stands here > 0.5",
+   "piece fact": true
+  },
+  "1478": {
+   "root": "total material <= 6.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "1747": {
+   "root": "our pawns attacking or defending > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.0,
+   "left after the control": 0.998
+  },
+  "862": {
+   "root": "material: ours minus theirs > 3.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "1626": {
+   "root": "our pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "1987": {
+   "root": "their pawn can push here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.032,
+   "left after the control": 0.975
+  },
+  "1630": {
+   "root": "material: ours minus theirs <= -8.5",
+   "piece fact": false,
+   "boards": 13,
+   "left after the flip": 0.155,
+   "left after the control": 0.717
+  },
+  "238": {
+   "root": "our kings attacking or defending > 0.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "107": {
+   "root": "their pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "357": {
+   "root": "our pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "283": {
+   "root": "number of pieces <= 3.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "1388": {
+   "root": "we win by capturing here > 2.5",
+   "piece fact": false,
+   "boards": 30,
+   "left after the flip": 0.028,
+   "left after the control": 0.976
+  },
+  "1263": {
+   "root": "their queen stands here > 0.5",
+   "piece fact": true
+  },
+  "1267": {
+   "root": "their queen stands here > 0.5",
+   "piece fact": true
+  },
+  "965": {
+   "root": "our pawn can push here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.592,
+   "left after the control": 0.792
+  },
+  "1212": {
+   "root": "their queen stands here > 0.5",
+   "piece fact": true
+  },
+  "1686": {
+   "root": "we win by capturing here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.17,
+   "left after the control": 0.975
+  },
+  "819": {
+   "root": "distance to our king <= 0.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "2003": {
+   "root": "their rook stands here > 0.5",
+   "piece fact": true
+  },
+  "1500": {
+   "root": "their knight can move here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.021,
+   "left after the control": 0.818
+  },
+  "1070": {
+   "root": "our pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "1200": {
+   "root": "number of pieces <= 3.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "1101": {
+   "root": "distance to their king <= 0.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "1143": {
+   "root": "our knight stands here > 0.5",
+   "piece fact": true
+  },
+  "1498": {
+   "root": "their king stands here > 0.5",
+   "piece fact": true
+  },
+  "358": {
+   "root": "our bishop stands here > 0.5",
+   "piece fact": true
+  },
+  "1919": {
+   "root": "our rook can move here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.049,
+   "left after the control": 0.933
+  },
+  "1706": {
+   "root": "their pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "1023": {
+   "root": "number of pieces <= 3.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "1948": {
+   "root": "total material <= 6.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "527": {
+   "root": "our pawn stands here > 0.5",
+   "piece fact": true
+  },
+  "193": {
+   "root": "their queen stands here > 0.5",
+   "piece fact": true
+  },
+  "1238": {
+   "root": "their rook stands here > 0.5",
+   "piece fact": true
+  },
+  "503": {
+   "root": "their bishop stands here > 0.5",
+   "piece fact": true
+  },
+  "2": {
+   "root": "our pawn can push here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.032,
+   "left after the control": 0.99
+  },
+  "227": {
+   "root": "material: ours minus theirs <= -4.5",
+   "piece fact": false,
+   "boards": 15,
+   "left after the flip": 0.223,
+   "left after the control": 0.854
+  },
+  "96": {
+   "root": "distance from centre <= 1.0",
+   "piece fact": false,
+   "boards": 0
+  },
+  "582": {
+   "root": "material: ours minus theirs > 5.5",
+   "piece fact": false,
+   "boards": 5
+  },
+  "427": {
+   "root": "our cheapest attacker <= 2.0",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.237,
+   "left after the control": 0.888
+  },
+  "259": {
+   "root": "our queen stands here > 0.5",
+   "piece fact": true
+  },
+  "352": {
+   "root": "their rook stands here > 0.5",
+   "piece fact": true
+  },
+  "173": {
+   "root": "their king can move here > 0.5",
+   "piece fact": false,
+   "boards": 0
+  },
+  "1993": {
+   "root": "our knight can move here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.1,
+   "left after the control": 1.008
+  },
+  "1189": {
+   "root": "their knight can move here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.024,
+   "left after the control": 0.936
+  },
+  "636": {
+   "root": "our pawn can push here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.0,
+   "left after the control": 1.044
+  },
+  "1333": {
+   "root": "they win by capturing here > 0.5",
+   "piece fact": false,
+   "boards": 40,
+   "left after the flip": 0.018,
+   "left after the control": 0.954
+  }
+ },
+ "summary": {
+  "features tested": 31,
+  "root is a piece fact": 39,
+  "too few boards": 23,
+  "median left after flip / control": [
+   0.032,
+   0.963
+  ],
+  "share using the concept (>= 50 points)": 0.8064516129032258,
+  "median difference": 0.908
+ }
+}

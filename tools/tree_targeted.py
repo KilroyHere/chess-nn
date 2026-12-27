@@ -40,7 +40,7 @@ def code(b, a, f, s):
         try:
             with torch.no_grad(): hk.run(torch.tensor(b[i:i+200]), torch.tensor(a[i:i+200]), resid_patch={(7, "post"): g})
         except Stop: pass
-        x = box["x"][torch.arange(len(box["x"])), torch.tensor(s[i:i+200])]; z = torch.relu(((x - mu) / sd - bd) @ W.T + be); v, k = z.topk(32, -1); out.append(torch.zeros_like(z).scatter_(-1, k, v)[torch.arange(len(x)), torch.tensor(f[i:i+200])].numpy())
+        x = box["x"][torch.arange(len(box["x"])), torch.tensor(s[i:i+200])]; z = torch.relu(((x - mu) / sd - bd) @ W.T + be); v, k = z.topk(32, -1); out.append(torch.zeros_like(z).scatter_(-1, k, v)[torch.arange(len(x)), torch.tensor(f[i:i+200])].detach().numpy())
     return np.concatenate(out)
 f, r, s, y0 = (np.array([q[k] for q in jobs]) for k in range(4)); st = lambda k: np.stack([q[k] for q in jobs]); fl, ct = code(st(4), st(5), f, s), code(st(6), st(7), f, s); base = code(B[r], A[r], f, s); assert np.abs(base - y0).max() < 1e-2
 for g in F:
