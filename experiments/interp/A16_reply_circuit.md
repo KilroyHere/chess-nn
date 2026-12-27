@@ -71,6 +71,22 @@ at the move's own square, the natural next thing to trace.
 
 **Quiet replies are the gap.** Their signal is weaker, and these heads carry only about a sixth of it. That fits A14, where the network responds least to quiet replies.
 
+## The 1M model has the same circuit
+
+| 1M (14 layers) | Held-out half | Fresh cases | Random sets, held out |
+|---|---|---|---|
+| 1. Writers: top 12 of 81 | **97%** (90–104) | 151% (119–199) | 5% |
+| 2. Movers: top 8 of 224 | **66%** (60–72) | 42% (30–54) | 2% |
+| 3. Effect removed by holding the movers' heads (layer 10 on) | **90%** (79–103) | 52% (37–71) | 6% |
+| Verdict: top 8 of 126 parts | 77% (71–85) | 63% (47–82) | 5% |
+
+- All three rules are met on held-out cases, and as in the 9M the movers cover less of the fresh ones.
+- **Same roles, other heads.** The writers (L1.1, L3.2, L4.2, L6.8, L7.5, L8.8) look back at the attacker, with 33–54% of their attention along the told attack relation; blocking the reply cuts it from 13–26% to 6–15%.
+  The last build-up MLPs (layers 8 and 9) are the largest writers.
+- The three strongest movers (L13.7, L14.5, L10.2) find R-to by content (+2.1 to +3.0) and look there about half as much, or less, once the reply is off (25% to 8% for the top one).
+- **The verdict is less concentrated in the last MLP:** 20% there and 15% in the MLP of layer 13.
+- The two follow-ups (broadcast, what stands on R-to) were run on the 9M only.
+
 ## Limits
 
 - Swapping the MLPs' outputs also carries what the heads before them brought in, so "heads look, MLPs turn it into danger" is an order of events, not a clean split of the credit.

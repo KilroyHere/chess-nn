@@ -129,6 +129,7 @@ squares separates the two moves: +1.15 (0.80–1.52), with the 1M at +0.94. The 
 **13. The reply circuit, head by head** ([A16](A16_reply_circuit.md)). On the square where the reply lands, early heads look back along the told attack relation at the
 attacker, and MLPs turn that into a danger mark. Seven later heads read the mark from our move's square, and the last MLP gives the verdict. On held-out cases 12 of 63 parts write 94% of the signal, and holding the
 7 heads removes 82% of the effect (37% on fresh cases). The heads look at the danger almost equally for moves it does not concern, so where the per-move judgement is made is still open. Quiet replies are not covered.
+The 1M has the same circuit in other heads: 97% written by 12 parts, 90% removed by holding its movers (52% on fresh cases).
 
 **14. The most influential layer-8 features are maps of candidate moves** ([pilot](PILOT_RESULTS.md)). An LLM shown only measurements said of five unexplained features that they mark squares a given piece kind can move to
 (our bishop, our knight, their knight, our pawn, a strong move of theirs). On new boards four of five hold: 86–97% true when strongly active, 7–10% elsewhere. The test of the LLM against our own explanations was

@@ -1,0 +1,747 @@
+{
+ "cases": 429,
+ "writers": {
+  "L4.2": {
+   "reply works": {
+    "R-to": 0.024,
+    "R-from": 0.148,
+    "M-to": 0.015,
+    "M-from": 0.029,
+    "X before": 0.013,
+    "X after": 0.014,
+    "our pieces": 0.186,
+    "their pieces": 0.286,
+    "empty": 0.528
+   },
+   "reply off": {
+    "R-to": 0.023,
+    "R-from": 0.078,
+    "M-to": 0.015,
+    "M-from": 0.025,
+    "X before": 0.012,
+    "X after": 0.113,
+    "our pieces": 0.257,
+    "their pieces": 0.229,
+    "empty": 0.514
+   },
+   "attention along told relations (share of attention, share of squares)": {
+    "orth_vis": [
+     0.17,
+     0.134
+    ],
+    "diag_vis": [
+     0.236,
+     0.108
+    ],
+    "orth_xray_own": [
+     0.018,
+     0.031
+    ],
+    "orth_xray_opp": [
+     0.019,
+     0.03
+    ],
+    "diag_xray_own": [
+     0.01,
+     0.017
+    ],
+    "diag_xray_opp": [
+     0.011,
+     0.017
+    ],
+    "knight": [
+     0.148,
+     0.096
+    ],
+    "king": [
+     0.216,
+     0.114
+    ],
+    "attacks": [
+     0.362,
+     0.076
+    ],
+    "attacked_by": [
+     0.362,
+     0.076
+    ]
+   }
+  },
+  "L8.8": {
+   "reply works": {
+    "R-to": 0.039,
+    "R-from": 0.258,
+    "M-to": 0.015,
+    "M-from": 0.045,
+    "X before": 0.01,
+    "X after": 0.013,
+    "our pieces": 0.17,
+    "their pieces": 0.399,
+    "empty": 0.431
+   },
+   "reply off": {
+    "R-to": 0.034,
+    "R-from": 0.138,
+    "M-to": 0.016,
+    "M-from": 0.025,
+    "X before": 0.011,
+    "X after": 0.139,
+    "our pieces": 0.225,
+    "their pieces": 0.32,
+    "empty": 0.455
+   },
+   "attention along told relations (share of attention, share of squares)": {
+    "orth_vis": [
+     0.205,
+     0.134
+    ],
+    "diag_vis": [
+     0.337,
+     0.108
+    ],
+    "orth_xray_own": [
+     0.013,
+     0.031
+    ],
+    "orth_xray_opp": [
+     0.013,
+     0.03
+    ],
+    "diag_xray_own": [
+     0.005,
+     0.017
+    ],
+    "diag_xray_opp": [
+     0.004,
+     0.017
+    ],
+    "knight": [
+     0.169,
+     0.096
+    ],
+    "king": [
+     0.31,
+     0.114
+    ],
+    "attacks": [
+     0.535,
+     0.076
+    ],
+    "attacked_by": [
+     0.535,
+     0.076
+    ]
+   }
+  },
+  "L6.8": {
+   "reply works": {
+    "R-to": 0.101,
+    "R-from": 0.257,
+    "M-to": 0.008,
+    "M-from": 0.06,
+    "X before": 0.017,
+    "X after": 0.008,
+    "our pieces": 0.321,
+    "their pieces": 0.413,
+    "empty": 0.266
+   },
+   "reply off": {
+    "R-to": 0.108,
+    "R-from": 0.101,
+    "M-to": 0.01,
+    "M-from": 0.054,
+    "X before": 0.007,
+    "X after": 0.149,
+    "our pieces": 0.412,
+    "their pieces": 0.285,
+    "empty": 0.303
+   },
+   "attention along told relations (share of attention, share of squares)": {
+    "orth_vis": [
+     0.234,
+     0.134
+    ],
+    "diag_vis": [
+     0.337,
+     0.108
+    ],
+    "orth_xray_own": [
+     0.029,
+     0.031
+    ],
+    "orth_xray_opp": [
+     0.012,
+     0.03
+    ],
+    "diag_xray_own": [
+     0.016,
+     0.017
+    ],
+    "diag_xray_opp": [
+     0.003,
+     0.017
+    ],
+    "knight": [
+     0.079,
+     0.096
+    ],
+    "king": [
+     0.285,
+     0.114
+    ],
+    "attacks": [
+     0.527,
+     0.076
+    ],
+    "attacked_by": [
+     0.527,
+     0.076
+    ]
+   }
+  },
+  "L7.5": {
+   "reply works": {
+    "R-to": 0.023,
+    "R-from": 0.18,
+    "M-to": 0.018,
+    "M-from": 0.038,
+    "X before": 0.01,
+    "X after": 0.015,
+    "our pieces": 0.179,
+    "their pieces": 0.283,
+    "empty": 0.538
+   },
+   "reply off": {
+    "R-to": 0.021,
+    "R-from": 0.093,
+    "M-to": 0.02,
+    "M-from": 0.028,
+    "X before": 0.013,
+    "X after": 0.122,
+    "our pieces": 0.257,
+    "their pieces": 0.222,
+    "empty": 0.521
+   },
+   "attention along told relations (share of attention, share of squares)": {
+    "orth_vis": [
+     0.198,
+     0.134
+    ],
+    "diag_vis": [
+     0.208,
+     0.108
+    ],
+    "orth_xray_own": [
+     0.016,
+     0.031
+    ],
+    "orth_xray_opp": [
+     0.021,
+     0.03
+    ],
+    "diag_xray_own": [
+     0.006,
+     0.017
+    ],
+    "diag_xray_opp": [
+     0.007,
+     0.017
+    ],
+    "knight": [
+     0.278,
+     0.096
+    ],
+    "king": [
+     0.19,
+     0.114
+    ],
+    "attacks": [
+     0.408,
+     0.076
+    ],
+    "attacked_by": [
+     0.408,
+     0.076
+    ]
+   }
+  },
+  "L3.2": {
+   "reply works": {
+    "R-to": 0.045,
+    "R-from": 0.132,
+    "M-to": 0.013,
+    "M-from": 0.026,
+    "X before": 0.01,
+    "X after": 0.013,
+    "our pieces": 0.135,
+    "their pieces": 0.251,
+    "empty": 0.614
+   },
+   "reply off": {
+    "R-to": 0.043,
+    "R-from": 0.064,
+    "M-to": 0.013,
+    "M-from": 0.023,
+    "X before": 0.014,
+    "X after": 0.097,
+    "our pieces": 0.197,
+    "their pieces": 0.201,
+    "empty": 0.602
+   },
+   "attention along told relations (share of attention, share of squares)": {
+    "orth_vis": [
+     0.154,
+     0.134
+    ],
+    "diag_vis": [
+     0.249,
+     0.108
+    ],
+    "orth_xray_own": [
+     0.021,
+     0.031
+    ],
+    "orth_xray_opp": [
+     0.024,
+     0.03
+    ],
+    "diag_xray_own": [
+     0.011,
+     0.017
+    ],
+    "diag_xray_opp": [
+     0.012,
+     0.017
+    ],
+    "knight": [
+     0.085,
+     0.096
+    ],
+    "king": [
+     0.207,
+     0.114
+    ],
+    "attacks": [
+     0.327,
+     0.076
+    ],
+    "attacked_by": [
+     0.327,
+     0.076
+    ]
+   }
+  },
+  "L1.1": {
+   "reply works": {
+    "R-to": 0.047,
+    "R-from": 0.261,
+    "M-to": 0.006,
+    "M-from": 0.064,
+    "X before": 0.033,
+    "X after": 0.0,
+    "our pieces": 0.386,
+    "their pieces": 0.605,
+    "empty": 0.009
+   },
+   "reply off": {
+    "R-to": 0.052,
+    "R-from": 0.154,
+    "M-to": 0.007,
+    "M-from": 0.068,
+    "X before": 0.0,
+    "X after": 0.099,
+    "our pieces": 0.467,
+    "their pieces": 0.523,
+    "empty": 0.01
+   },
+   "attention along told relations (share of attention, share of squares)": {
+    "orth_vis": [
+     0.204,
+     0.134
+    ],
+    "diag_vis": [
+     0.254,
+     0.108
+    ],
+    "orth_xray_own": [
+     0.024,
+     0.031
+    ],
+    "orth_xray_opp": [
+     0.02,
+     0.03
+    ],
+    "diag_xray_own": [
+     0.011,
+     0.017
+    ],
+    "diag_xray_opp": [
+     0.012,
+     0.017
+    ],
+    "knight": [
+     0.132,
+     0.096
+    ],
+    "king": [
+     0.211,
+     0.114
+    ],
+    "attacks": [
+     0.477,
+     0.076
+    ],
+    "attacked_by": [
+     0.477,
+     0.076
+    ]
+   }
+  }
+ },
+ "movers": {
+  "L13.7 at Mt": {
+   "attention to R-to: reply works / off": [
+    0.25,
+    0.084
+   ],
+   "rank of R-to among 64 squares (median)": 1,
+   "why: score parts at R-to minus the average square": {
+    "content": 2.983,
+    "pos": -0.003,
+    "rel": -0.139
+   },
+   "attention to R-to by relation between the two squares (n)": {
+    "orth_vis": [
+     0.167,
+     82
+    ],
+    "diag_vis": [
+     0.07,
+     100
+    ],
+    "knight": [
+     0.263,
+     78
+    ],
+    "king": [
+     0.095,
+     109
+    ],
+    "attacks": [
+     0.122,
+     49
+    ],
+    "attacked_by": [
+     0.122,
+     49
+    ],
+    "no relation": [
+     0.393,
+     152
+    ]
+   }
+  },
+  "L14.5 at Mt": {
+   "attention to R-to: reply works / off": [
+    0.181,
+    0.089
+   ],
+   "rank of R-to among 64 squares (median)": 2,
+   "why: score parts at R-to minus the average square": {
+    "content": 2.495,
+    "pos": 0.203,
+    "rel": 0.163
+   },
+   "attention to R-to by relation between the two squares (n)": {
+    "orth_vis": [
+     0.123,
+     82
+    ],
+    "diag_vis": [
+     0.214,
+     100
+    ],
+    "knight": [
+     0.191,
+     78
+    ],
+    "king": [
+     0.171,
+     109
+    ],
+    "attacks": [
+     0.225,
+     49
+    ],
+    "attacked_by": [
+     0.225,
+     49
+    ],
+    "no relation": [
+     0.177,
+     152
+    ]
+   }
+  },
+  "L10.2 at Mt": {
+   "attention to R-to: reply works / off": [
+    0.141,
+    0.051
+   ],
+   "rank of R-to among 64 squares (median)": 3,
+   "why: score parts at R-to minus the average square": {
+    "content": 2.105,
+    "pos": -0.02,
+    "rel": -0.307
+   },
+   "attention to R-to by relation between the two squares (n)": {
+    "orth_vis": [
+     0.034,
+     82
+    ],
+    "diag_vis": [
+     0.017,
+     100
+    ],
+    "knight": [
+     0.255,
+     78
+    ],
+    "king": [
+     0.021,
+     109
+    ],
+    "attacks": [
+     0.136,
+     49
+    ],
+    "attacked_by": [
+     0.136,
+     49
+    ],
+    "no relation": [
+     0.225,
+     152
+    ]
+   }
+  },
+  "L12.6 at Mt": {
+   "attention to R-to: reply works / off": [
+    0.145,
+    0.068
+   ],
+   "rank of R-to among 64 squares (median)": 2,
+   "why: score parts at R-to minus the average square": {
+    "content": 1.995,
+    "pos": 0.025,
+    "rel": 0.078
+   },
+   "attention to R-to by relation between the two squares (n)": {
+    "orth_vis": [
+     0.105,
+     82
+    ],
+    "diag_vis": [
+     0.106,
+     100
+    ],
+    "knight": [
+     0.18,
+     78
+    ],
+    "king": [
+     0.108,
+     109
+    ],
+    "attacks": [
+     0.201,
+     49
+    ],
+    "attacked_by": [
+     0.201,
+     49
+    ],
+    "no relation": [
+     0.165,
+     152
+    ]
+   }
+  },
+  "L14.5 at Mf": {
+   "attention to R-to: reply works / off": [
+    0.194,
+    0.099
+   ],
+   "rank of R-to among 64 squares (median)": 4,
+   "why: score parts at R-to minus the average square": {
+    "content": 2.56,
+    "pos": -0.128,
+    "rel": 0.096
+   },
+   "attention to R-to by relation between the two squares (n)": {
+    "orth_vis": [
+     0.207,
+     81
+    ],
+    "diag_vis": [
+     0.251,
+     61
+    ],
+    "orth_xray_own": [
+     0.231,
+     13
+    ],
+    "knight": [
+     0.177,
+     60
+    ],
+    "king": [
+     0.21,
+     64
+    ],
+    "attacks": [
+     0.266,
+     109
+    ],
+    "attacked_by": [
+     0.266,
+     109
+    ],
+    "no relation": [
+     0.167,
+     205
+    ]
+   }
+  },
+  "L10.1 at Mt": {
+   "attention to R-to: reply works / off": [
+    0.049,
+    0.024
+   ],
+   "rank of R-to among 64 squares (median)": 19,
+   "why: score parts at R-to minus the average square": {
+    "content": 0.532,
+    "pos": -0.264,
+    "rel": 0.392
+   },
+   "attention to R-to by relation between the two squares (n)": {
+    "orth_vis": [
+     0.047,
+     82
+    ],
+    "diag_vis": [
+     0.028,
+     100
+    ],
+    "knight": [
+     0.113,
+     78
+    ],
+    "king": [
+     0.011,
+     109
+    ],
+    "attacks": [
+     0.041,
+     49
+    ],
+    "attacked_by": [
+     0.041,
+     49
+    ],
+    "no relation": [
+     0.031,
+     152
+    ]
+   }
+  },
+  "L10.4 at Mf": {
+   "attention to R-to: reply works / off": [
+    0.06,
+    0.031
+   ],
+   "rank of R-to among 64 squares (median)": 13,
+   "why: score parts at R-to minus the average square": {
+    "content": 1.139,
+    "pos": 0.004,
+    "rel": 0.123
+   },
+   "attention to R-to by relation between the two squares (n)": {
+    "orth_vis": [
+     0.122,
+     81
+    ],
+    "diag_vis": [
+     0.168,
+     61
+    ],
+    "orth_xray_own": [
+     0.024,
+     13
+    ],
+    "knight": [
+     0.069,
+     60
+    ],
+    "king": [
+     0.177,
+     64
+    ],
+    "attacks": [
+     0.218,
+     109
+    ],
+    "attacked_by": [
+     0.218,
+     109
+    ],
+    "no relation": [
+     0.006,
+     205
+    ]
+   }
+  },
+  "L9.6 at Mt": {
+   "attention to R-to: reply works / off": [
+    0.052,
+    0.035
+   ],
+   "rank of R-to among 64 squares (median)": 18,
+   "why: score parts at R-to minus the average square": {
+    "content": 0.496,
+    "pos": 0.261,
+    "rel": 0.291
+   },
+   "attention to R-to by relation between the two squares (n)": {
+    "orth_vis": [
+     0.004,
+     82
+    ],
+    "diag_vis": [
+     0.004,
+     100
+    ],
+    "knight": [
+     0.261,
+     78
+    ],
+    "king": [
+     0.003,
+     109
+    ],
+    "attacks": [
+     0.088,
+     49
+    ],
+    "attacked_by": [
+     0.088,
+     49
+    ],
+    "no relation": [
+     0.006,
+     152
+    ]
+   }
+  }
+ }
+}
