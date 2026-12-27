@@ -1,0 +1,204 @@
+{
+ "model": "weights/l1long_d14_ema",
+ "units": 160,
+ "dev": {
+  "bias, exact (logits on a sacrifice, controls held fixed)": -3.996926700538373,
+  "sum of linear unit attributions": -5.054945840261647,
+  "sum of negative units": -7.068388290301349,
+  "sum of positive units": 2.013442450039702,
+  "top units": [
+   [
+    157,
+    -0.894
+   ],
+   [
+    63,
+    -0.759
+   ],
+   [
+    114,
+    -0.574
+   ],
+   [
+    50,
+    -0.381
+   ],
+   [
+    88,
+    -0.357
+   ],
+   [
+    54,
+    -0.346
+   ],
+   [
+    8,
+    -0.298
+   ],
+   [
+    85,
+    -0.272
+   ],
+   [
+    57,
+    -0.213
+   ],
+   [
+    151,
+    -0.207
+   ],
+   [
+    84,
+    -0.177
+   ],
+   [
+    113,
+    -0.148
+   ]
+  ]
+ },
+ "test": {
+  "bias, exact": -3.944903159674479,
+  "raw mean effect on sacrifices / others": [
+   -3.3811984062194824,
+   1.21420419216156
+  ],
+  "n puzzles": [
+   688,
+   1500
+  ],
+  "val moves": 56956,
+  "sacrifice share": 0.2642214894294739
+ },
+ "ablations": [
+  {
+   "what": "intact",
+   "share of bias removed": -0.0,
+   "agreement": 0.5364999771118164,
+   "ce": 1.4397186040878296,
+   "puzzles, sacrifice": 0.7267441860465116,
+   "puzzles, other": 0.892
+  },
+  {
+   "what": "whole last MLP",
+   "share of bias removed": 1.0,
+   "agreement": 0.40549999475479126,
+   "ce": 1.8882237672805786,
+   "puzzles, sacrifice": 0.7005813953488372,
+   "puzzles, other": 0.804
+  },
+  {
+   "what": "top 1 by bias",
+   "share of bias removed": 0.15497643299315234,
+   "agreement": 0.527999997138977,
+   "ce": 1.453447699546814,
+   "puzzles, sacrifice": 0.7732558139534884,
+   "puzzles, other": 0.8953333333333333
+  },
+  {
+   "what": "top 2 by bias",
+   "share of bias removed": 0.329838462306236,
+   "agreement": 0.5214999914169312,
+   "ce": 1.4719048738479614,
+   "puzzles, sacrifice": 0.7805232558139535,
+   "puzzles, other": 0.892
+  },
+  {
+   "what": "top 4 by bias",
+   "share of bias removed": 0.4794277656466394,
+   "agreement": 0.5210000276565552,
+   "ce": 1.468934178352356,
+   "puzzles, sacrifice": 0.7703488372093024,
+   "puzzles, other": 0.8866666666666667
+  },
+  {
+   "what": "top 8 by bias",
+   "share of bias removed": 0.6842859826042949,
+   "agreement": 0.5084999799728394,
+   "ce": 1.5038453340530396,
+   "puzzles, sacrifice": 0.7659883720930233,
+   "puzzles, other": 0.882
+  },
+  {
+   "what": "top 16 by bias",
+   "share of bias removed": 1.0054489641695503,
+   "agreement": 0.5049999952316284,
+   "ce": 1.5404341220855713,
+   "puzzles, sacrifice": 0.7572674418604651,
+   "puzzles, other": 0.8766666666666667
+  },
+  {
+   "what": "top 32 by bias",
+   "share of bias removed": 1.2263745061221645,
+   "agreement": 0.4754999876022339,
+   "ce": 1.6504840850830078,
+   "puzzles, sacrifice": 0.7892441860465116,
+   "puzzles, other": 0.8553333333333333
+  },
+  {
+   "what": "top 64 by bias",
+   "share of bias removed": 1.4245313856963742,
+   "agreement": 0.4325000047683716,
+   "ce": 1.8336066007614136,
+   "puzzles, sacrifice": 0.8037790697674418,
+   "puzzles, other": 0.8333333333333334
+  },
+  {
+   "what": "top 8 by overall size",
+   "share of bias removed": 0.4673576488923398,
+   "agreement": 0.5105000138282776,
+   "ce": 1.510883092880249,
+   "puzzles, sacrifice": 0.7572674418604651,
+   "puzzles, other": 0.8606666666666667
+  },
+  {
+   "what": "top 32 by overall size",
+   "share of bias removed": 0.8960579187604711,
+   "agreement": 0.4620000123977661,
+   "ce": 1.7123645544052124,
+   "puzzles, sacrifice": 0.7194767441860465,
+   "puzzles, other": 0.7993333333333333
+  },
+  {
+   "what": "32 random (0)",
+   "share of bias removed": 0.36111377479749135,
+   "agreement": 0.5195000171661377,
+   "ce": 1.489535927772522,
+   "puzzles, sacrifice": 0.7674418604651163,
+   "puzzles, other": 0.89
+  },
+  {
+   "what": "32 random (1)",
+   "share of bias removed": 0.2895650731654986,
+   "agreement": 0.5145000219345093,
+   "ce": 1.5104583501815796,
+   "puzzles, sacrifice": 0.7020348837209303,
+   "puzzles, other": 0.882
+  },
+  {
+   "what": "32 random (2)",
+   "share of bias removed": 0.4372913901632368,
+   "agreement": 0.49149999022483826,
+   "ce": 1.5388586521148682,
+   "puzzles, sacrifice": 0.7194767441860465,
+   "puzzles, other": 0.8746666666666667
+  }
+ ],
+ "calibration": {
+  "best constant on sacrifices (dev)": -0.02693987637758255,
+  "test ce before": 1.43971848487854,
+  "test ce after": 1.4397037029266357,
+  "test ce at +1 / -1": [
+   1.454921841621399,
+   1.4493788480758667
+  ],
+  "puzzles at best constant": {
+   "puzzles, sacrifice": 0.7238372093023255,
+   "puzzles, other": 0.892
+  },
+  "puzzles at +1": {
+   "puzzles, sacrifice": 0.8313953488372093,
+   "puzzles, other": 0.88
+  }
+ }
+}

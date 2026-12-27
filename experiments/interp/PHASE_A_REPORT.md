@@ -17,6 +17,7 @@ controls and caveats:
 | A8 sparse features | [A8_sparse_features.md](A8_sparse_features.md) | `tools/sae.py` |
 | A9 the MLPs, layer by layer | [A9_mlp_ablations.md](A9_mlp_ablations.md) | `tools/mlp_ablation.py` |
 | A10 what drops a found move | [A10_dropped_moves.md](A10_dropped_moves.md) | `tools/dropped_move.py`, `tools/dropped_followup.py` |
+| A13 the last MLP and sacrifices | [A13_safety_bias.md](A13_safety_bias.md) | `tools/safety_pairs.py`, `tools/safety_units.py` |
 | A12 checks before going further | [A12_decision_checks.md](A12_decision_checks.md) | `tools/decision_checks.py`, `tools/mistake_signal.py` |
 | A11 look-ahead | [A11_lookahead.md](A11_lookahead.md) | `tools/lookahead_probe.py`, `tools/lookahead_followup.py` |
 
@@ -100,6 +101,9 @@ largest single cause for the late ones (A12), chosen on half the puzzles and ver
 - It overrides sacrifice-like moves most: 49% of failures fixed when the solution leaves the piece en prise,
   32% otherwise.
 
+*Superseded 2026-12-27 by [A13](A13_safety_bias.md): on ordinary positions this MLP raises sound sacrifices and lowers unsound ones.
+The "safety prior" reading came from looking at failures and puzzles.*
+
 It behaves like a learned safety prior, the pattern Sandmann et al. found in Leela, here located in one
 component (A10).
 
@@ -124,7 +128,7 @@ the opponent's best answer when choosing (A11).
 - **Inside the MLPs.** A9 says where they matter; what features the middle MLPs compute is open
   (transcoders not trained).
 - **A targeted fix for dropped moves.** A10 locates the cause (the last MLP) but removing it costs 6 points
-  overall; steering only its "safety" direction was not tried.
+  overall; removing only the units behind its sacrifice penalty does not pay either (A13).
 - **Why layer 1 is a lookup.** The optimiser-scale explanation (A2) is a hypothesis; testing it needs
   retraining.
 - **How the follow-up is computed.** A11 shows it is represented and used, not which heads move it to the

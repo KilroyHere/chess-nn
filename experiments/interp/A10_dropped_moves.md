@@ -24,6 +24,9 @@ and what kind of move do they take away?
    - Puzzles tagged "sacrifice" are 18% of dropped failures, against 6.5% of successes.
    - Removing the last MLP fixes 49% of failures whose solution is sacrifice-like and 32% of the others.
 
+   *Superseded 2026-12-27 by [A13](A13_safety_bias.md): on ordinary positions this MLP raises sound sacrifices and lowers unsound ones.
+   The "safety prior" reading came from looking at failures and puzzles.*
+
    The last MLP acts like a learned safety prior that vetoes moves which look like they lose material.
    This is the pattern Sandmann et al. (2025) found in Leela, where late layers override tactical look-ahead
    in favour of safe moves; here it is located in one component.

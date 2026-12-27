@@ -15,6 +15,7 @@ fix 16–24% of dropped failures. The claim holds for moves lost late, and hardl
 layer 10 or earlier.
 
 **3. The safety prior survives without selecting on failures.**
+*(A13 changes the reading: the penalty is real but calibrated, and the same MLP separates sound from unsound sacrifices.)*
 - All 10,000 puzzles: the last MLP raises the solution's margin by 0.89 ± 0.02 logits when the move is not en prise and
   0.33 ± 0.02 when it is. Removing it changes first-move accuracy 92.0% → 91.4% (n 7,845) and 84.9% → 87.5% (n 2,155).
 - All legal moves of 1,000 ordinary positions: −3.4 logits on en-prise moves, +1.1 on the others. Among moves of similar

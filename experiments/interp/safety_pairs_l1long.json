@@ -1,0 +1,258 @@
+{
+ "model": "weights/l1long_d14_ema",
+ "pairs dev/test": [
+  653,
+  338
+ ],
+ "last MLP effect, test [mean, ci]": {
+  "sound": [
+   3.555,
+   3.335,
+   3.799
+  ],
+  "unsound": [
+   -1.328,
+   -1.673,
+   -0.983
+  ],
+  "sound minus unsound": [
+   4.883,
+   4.477,
+   5.317
+  ],
+  "same, pairs within 2 logits before it": [
+   2.598,
+   2.121,
+   3.113,
+   90
+  ],
+  "regression: at equal prior / per logit of prior gap": [
+   2.551,
+   0.699
+  ]
+ },
+ "sound ranked above unsound, test": {
+  "before last MLP": [
+   0.964,
+   0.944,
+   0.982
+  ],
+  "after": [
+   0.988,
+   0.976,
+   0.997
+  ]
+ },
+ "probe: sound above unsound": {
+  "board facts": {
+   "test": [
+    0.787,
+    0.743,
+    0.828
+   ],
+   "5-fold, all pairs": [
+    0.817,
+    0.792,
+    0.842
+   ]
+  },
+  "board facts + layer 0": {
+   "test": [
+    0.799,
+    0.757,
+    0.84
+   ],
+   "minus facts, test": [
+    0.012,
+    -0.021,
+    0.044
+   ],
+   "5-fold, all pairs": [
+    0.819,
+    0.795,
+    0.844
+   ],
+   "minus facts, 5-fold": [
+    0.002,
+    -0.016,
+    0.019
+   ]
+  },
+  "board facts + layer 1": {
+   "test": [
+    0.828,
+    0.787,
+    0.87
+   ],
+   "minus facts, test": [
+    0.041,
+    0.003,
+    0.08
+   ],
+   "5-fold, all pairs": [
+    0.846,
+    0.822,
+    0.868
+   ],
+   "minus facts, 5-fold": [
+    0.028,
+    0.007,
+    0.049
+   ]
+  },
+  "board facts + layer 4": {
+   "test": [
+    0.861,
+    0.822,
+    0.896
+   ],
+   "minus facts, test": [
+    0.074,
+    0.036,
+    0.115
+   ],
+   "5-fold, all pairs": [
+    0.876,
+    0.856,
+    0.896
+   ],
+   "minus facts, 5-fold": [
+    0.059,
+    0.036,
+    0.081
+   ]
+  },
+  "board facts + layer 7": {
+   "test": [
+    0.888,
+    0.855,
+    0.92
+   ],
+   "minus facts, test": [
+    0.101,
+    0.056,
+    0.145
+   ],
+   "5-fold, all pairs": [
+    0.908,
+    0.89,
+    0.925
+   ],
+   "minus facts, 5-fold": [
+    0.091,
+    0.067,
+    0.113
+   ]
+  },
+  "board facts + layer 9": {
+   "test": [
+    0.908,
+    0.876,
+    0.938
+   ],
+   "minus facts, test": [
+    0.121,
+    0.077,
+    0.166
+   ],
+   "5-fold, all pairs": [
+    0.918,
+    0.901,
+    0.934
+   ],
+   "minus facts, 5-fold": [
+    0.101,
+    0.079,
+    0.124
+   ]
+  },
+  "board facts + layer 11": {
+   "test": [
+    0.938,
+    0.911,
+    0.962
+   ],
+   "minus facts, test": [
+    0.151,
+    0.109,
+    0.192
+   ],
+   "5-fold, all pairs": [
+    0.939,
+    0.923,
+    0.954
+   ],
+   "minus facts, 5-fold": [
+    0.122,
+    0.1,
+    0.145
+   ]
+  },
+  "board facts + layer 12": {
+   "test": [
+    0.956,
+    0.932,
+    0.976
+   ],
+   "minus facts, test": [
+    0.169,
+    0.127,
+    0.213
+   ],
+   "5-fold, all pairs": [
+    0.955,
+    0.94,
+    0.967
+   ],
+   "minus facts, 5-fold": [
+    0.137,
+    0.114,
+    0.159
+   ]
+  },
+  "board facts + layer 13": {
+   "test": [
+    0.967,
+    0.947,
+    0.985
+   ],
+   "minus facts, test": [
+    0.18,
+    0.139,
+    0.222
+   ],
+   "5-fold, all pairs": [
+    0.967,
+    0.955,
+    0.978
+   ],
+   "minus facts, 5-fold": [
+    0.149,
+    0.125,
+    0.175
+   ]
+  },
+  "board facts + layer 14": {
+   "test": [
+    0.964,
+    0.944,
+    0.982
+   ],
+   "minus facts, test": [
+    0.178,
+    0.139,
+    0.216
+   ],
+   "5-fold, all pairs": [
+    0.973,
+    0.962,
+    0.982
+   ],
+   "minus facts, 5-fold": [
+    0.155,
+    0.132,
+    0.179
+   ]
+  }
+ }
+}
