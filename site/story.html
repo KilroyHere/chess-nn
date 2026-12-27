@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chess-nn · the story</title>
+<meta name="description" content="How a 1M-parameter searchless chess transformer went from about 2,100 to 2,347 Elo, then a 9M model to 2,459 (2,912 with search), through pre-registered experiments on spot instances for about $185: what worked, what failed, and what it cost.">
+<meta name="claude:search" content="The story of the chess-nn project as a timeline of six chapters, from porting Pawn to a 9M model that nearly matches DeepMind's, with the cost of each step, a bar chart of where the money went, and lessons learned.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fafaf7,#0e1411);--ink:light-dark(#17211b,#e7ede9);--mute:light-dark(#58665e,#97a69d);
+  --panel:light-dark(#ffffff,#151d18);--line:light-dark(#e1e5df,#25312a);--felt:light-dark(#1d3a2a,#12241a);
+  --on:light-dark(#1d3a2a,#2e6a48);--acc:#e4572e;--acc-ink:light-dark(#c2410c,#ff8a5c);--alt:#2f7fd1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1080px;margin-inline:auto}
+header{background:var(--felt);color:#eef3ef}
+header .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;max-width:1280px}
+.brand{font:700 20px/1 "Inter Tight",Inter,sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand img{width:26px;height:26px}
+header nav{margin-left:auto;display:flex;gap:20px;font-size:15px}
+header nav a{text-decoration:none;opacity:.85;white-space:nowrap}header nav a:hover{opacity:1;text-decoration:underline}
+header nav a[aria-current]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+h1{font:700 clamp(32px,4.4vw,54px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 12px;letter-spacing:-.015em;text-wrap:balance;max-width:20ch}
+.lede{margin:0;color:var(--mute);font-size:18px;max-width:62ch}
+.h2{font:700 clamp(26px,3vw,36px)/1.1 "Inter Tight",Inter,sans-serif;margin:0 0 8px;letter-spacing:-.01em}
+.mute{color:var(--mute)}
+
+/* headline strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.strip div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.strip b{display:block;font:700 30px/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+.strip b em{font-style:normal;color:var(--acc-ink)}
+.strip span{font-size:14px;color:var(--mute)}
+
+/* timeline */
+.tl{list-style:none;margin:28px 0 0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:15px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.ch{position:relative;padding:0 0 34px 52px}
+.ch:last-child{padding-bottom:0}
+.dot{position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--on);color:#fff;display:grid;place-items:center;font:700 12px/1 "Inter Tight",Inter,sans-serif;box-shadow:0 0 0 4px var(--bg)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.meta .cost{color:var(--acc-ink);font-weight:600}
+.ch h3{margin:4px 0 6px;font:700 clamp(20px,2.2vw,26px)/1.2 "Inter Tight",Inter,sans-serif;text-wrap:balance}
+.ch p{margin:0 0 10px;max-width:72ch}
+.result{display:inline-flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 12px;padding:8px 12px;border-radius:10px;background:light-dark(#fff4ef,#2a1b15);border:1px solid light-dark(#f6c9b8,#5a2f22)}
+.result b{font:700 22px/1.1 "Inter Tight",Inter,sans-serif;color:var(--acc-ink)}
+.result span{font-size:14px}
+.tried{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;margin:0;padding:0;list-style:none;font-size:14.5px;max-width:860px}
+.tried li{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:8px;align-items:baseline}
+.tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:1px 0;text-align:center;border:1px solid var(--line)}
+.tag.kept{background:var(--on);border-color:var(--on);color:#fff}
+.tag.dropped{color:var(--mute)}
+.ch .more{font-size:14px;margin-top:10px}
+
+/* money */
+#money,#lessons{border-top:1px solid var(--line)}
+.bars{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;max-width:860px}
+.bars li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.bars .lab b{display:block;font-weight:600}.bars .lab span{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+.bars .track{height:14px}
+.bars .track i{display:block;height:100%;min-width:2px;background:var(--ink);opacity:.8;border-radius:0 4px 4px 0}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.total{margin:14px 0 0;font-size:15px;max-width:860px}
+.note{font-size:14px;color:var(--mute);max-width:80ch;margin:10px 0 0}
+
+/* lessons */
+.lessons{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 32px;counter-reset:l}
+.lessons li{counter-increment:l;position:relative;padding-left:40px}
+.lessons li::before{content:counter(l);position:absolute;left:0;top:2px;font:700 22px/1 "Inter Tight",Inter,sans-serif;color:var(--acc-ink)}
+.lessons h3{margin:0 0 4px;font:700 18px/1.25 "Inter Tight",Inter,sans-serif}
+.lessons p{margin:0;font-size:15px;color:var(--mute)}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.cta a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);text-decoration:none;font-weight:500}
+.cta a.main{background:var(--on);border-color:var(--on);color:#fff}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer p{margin:0 0 6px;max-width:90ch}
+@media (max-width:820px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.tried,.lessons{grid-template-columns:minmax(0,1fr)}header nav{margin-left:0}}
+@media (max-width:560px){.bars li{grid-template-columns:minmax(0,1fr) 4.5em}.bars .track{grid-column:1/-1;grid-row:2}
+  header nav{gap:14px;font-size:14px;overflow-x:auto;max-width:100%}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-block:14px">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="pieces/wN.svg" alt="">chess-nn</a>
+    <nav><a href="./#studio">Play</a><a href="./#inside">Inside</a><a href="./#tried">Experiments</a><a href="story.html" aria-current="page">Story</a><a href="https://github.com/KilroyHere/chess-nn">Code</a></nav>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap">
+    <p class="meta" style="margin:0 0 10px">December 2026 · about $185 of cloud compute</p>
+    <h1>From a 1M-parameter port to a 9M model that plays at 2,900 with search</h1>
+    <p class="lede">The project started as a PyTorch port of Pawn, a small open-source transformer that picks chess moves without searching. Two weeks later there were two models, a stack of pre-registered experiments (most of them failures), and a study of what the network does inside. This is how it went, with what each step cost.</p>
+    <div class="strip">
+      <div><b><em>2347</em></b><span>the final 1M model, one pass per move</span></div>
+      <div><b><em>2459</em></b><span>the 9M model, one pass; DeepMind's 9M scores 2474</span></div>
+      <div><b><em>2912</em></b><span>the 9M model with 128-simulation tree search</span></div>
+      <div><b>$161</b><span>AWS spend from the $150 goal on; ~$21–28 before it</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <ol class="tl">
+      <li class="ch"><span class="dot">1</span>
+        <p class="meta"><span>Dec 8–9</span><span>1M parameters</span><span class="cost">~$21–28</span></p>
+        <h3>Port Pawn, then retrain it properly</h3>
+        <p>Pawn (by Deven Joshi, MIT) is a 1M-parameter encoder that solves 74.6% of DeepMind's 10,000 Lichess puzzles. After porting it from MLX to PyTorch, small changes were tested at 2M positions with two seeds each, combined, checked at 20M, and then the winner was retrained on the full 180M positions.</p>
+        <p class="result"><b>76.4%</b><span>puzzles and 2132 Elo, against 2096 for the released model on the same harness</span></p>
+        <ul class="tried">
+          <li><span class="tag kept">kept</span>8 attention heads, a 2D relative-position bias, illegal moves masked in the loss</li>
+          <li><span class="tag kept">kept</span>Zero-padding heads to size 16: same outputs, 1.76× faster</li>
+          <li><span class="tag dropped">dropped</span>An action-value head on ChessBench: no gain for the policy</li>
+          <li><span class="tag dropped">dropped</span>DAgger relabelling: +27 Elo, about one standard error</li>
+        </ul>
+      </li>
+      <li class="ch"><span class="dot">2</span>
+        <p class="meta"><span>Dec 9–10</span><span>1M parameters</span></p>
+        <h3>Tell it the geometry</h3>
+        <p>Instead of hoping the network works out which squares attack which, code computes ten exact relations between every pair of squares (attacks, clear lines, pins, knight jumps) and the attention reads them. Predicting the best line rather than just the best move, and recurrent depth, were tested alongside.</p>
+        <p class="result"><b>+93 Elo</b><span>at 180M positions (keys180: 77.9% puzzles), the largest gain from a single change</span></p>
+        <ul class="tried">
+          <li><span class="tag kept">kept</span>Exact relations on the attention keys: +42 at 20M, +93 at 180M</li>
+          <li><span class="tag">later</span>Line refinement: +57 Elo, but 4× slower to train (back in chapter 6)</li>
+          <li><span class="tag dropped">dropped</span>Recurrent depth (reusing layers): no help</li>
+          <li><span class="tag dropped">dropped</span>Extra line-prediction heads: did not hold at 20M</li>
+        </ul>
+      </li>
+      <li class="ch"><span class="dot">3</span>
+        <p class="meta"><span>Dec 11–12</span><span>under 1M parameters</span><span class="cost">$101.10 of $150</span></p>
+        <h3>The $150 goal: the strongest model under a million parameters</h3>
+        <p>A stricter test came first: 900 games against Stockfish 19 at three levels, 150 openings with both colours, Elo with a 95% interval. Every idea then got a 20M-position pilot with its success bar written down before it ran; anything under the ±25 Elo noise counted as nothing.</p>
+        <p class="result"><b>2279 → 2347</b><span>one pass (new scale); 2454 with a top-5 lookahead, 2819 with tree search</span></p>
+        <ul class="tried">
+          <li><span class="tag kept">kept</span>Depth instead of the learned attention templates: +42 at equal size</li>
+          <li><span class="tag kept">kept</span>Learning from a 4M teacher (80% teacher, 20% Stockfish): +77, the biggest pilot gain</li>
+          <li><span class="tag kept">kept</span>Training for about 3 passes over the data; passes 4–5 added +4</li>
+          <li><span class="tag dropped">dropped</span>A stronger teacher (+7), learning from its own search (−10), on-policy distillation (−3), averaging two runs (broken)</li>
+        </ul>
+        <p class="more mute">Stopped with $48.90 unspent: three different kinds of extra signal no longer moved the one-pass model. It was full.</p>
+      </li>
+      <li class="ch"><span class="dot">4</span>
+        <p class="meta"><span>Dec 20</span><span>8.7M parameters</span><span class="cost">$35.90</span></p>
+        <h3>A 9M model, to meet DeepMind's on its own ground</h3>
+        <p>With the budget raised to $250, the same recipe was scaled to DeepMind's searchless 9M size. Five variants were piloted first; the winner then trained for 12.9 hours on one spot GPU.</p>
+        <p class="result"><b>2459</b><span>one pass, 2574 with lookahead, 2912 with search; DeepMind's 9M: 2474</span></p>
+        <ul class="tried">
+          <li><span class="tag kept">kept</span>13 layers × 256 wide, no attention templates, a win/draw/loss value head</li>
+          <li><span class="tag kept">kept</span>The teacher mix: cutting it to 30% cost 43 Elo</li>
+          <li><span class="tag dropped">dropped</span>18 layers × 216: +24, one point short of the bar</li>
+          <li><span class="tag dropped">dropped</span>Line refinement (+49): left out for data and budget</li>
+        </ul>
+        <p class="more mute">Head to head, DeepMind's model still wins by 33 Elo one pass against one pass; ours wins by 58 with its lookahead. It got there on 381M positions, against DeepMind's ~530M with a value for every legal move.</p>
+      </li>
+      <li class="ch"><span class="dot">5</span>
+        <p class="meta"><span>Dec 21–22</span><span>9M and 1M</span><span class="cost">$0 (CPU)</span></p>
+        <h3>Look inside</h3>
+        <p>An interpretability study of all 104 attention heads, the MLPs, and thousands of positions: a layer-1 lookup table, a queen-in-danger head, decisions that collect on the destination square, and the weakness behind most mistakes: it finds the right move mid-network and a late layer drops it.</p>
+        <p class="result"><b>62%</b><span>of failed puzzles: the right move was found, then dropped</span></p>
+        <p class="more"><a href="./#inside">See the five findings on the board →</a></p>
+      </li>
+      <li class="ch"><span class="dot">6</span>
+        <p class="meta"><span>Dec 22–24</span><span>9M size, 20M positions</span><span class="cost">$24.24</span></p>
+        <h3>Teach it to think before it moves</h3>
+        <p>If one pass does not look ahead, give it a scratchpad of imagined future moves. Refinement, a world model, two diffusion recipes and training-free recirculation were each tested against rules fixed in advance.</p>
+        <p class="result"><b>+29</b><span>for refinement; everything else at or below one pass</span></p>
+        <ul class="tried">
+          <li><span class="tag kept">works</span>Refinement: +29 Elo for twice the compute per move</li>
+          <li><span class="tag dropped">failed</span>Predicting future boards: learned, but no better moves</li>
+          <li><span class="tag dropped">failed</span>Diffusion: a training leak cost ~50 Elo; fixed, still below one pass</li>
+          <li><span class="tag dropped">failed</span>Recirculation: 96 settings, none helped on held-out positions</li>
+        </ul>
+        <p class="more"><a href="./#tried">See the experiments chart →</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="money" class="band">
+  <div class="wrap">
+    <h2 class="h2">Where the money went</h2>
+    <p class="mute" style="margin:0;max-width:72ch">Every box was a spot instance that recorded its own cost. From the $150 goal on, the ledger has every dollar:</p>
+    <ul class="bars" id="bars"></ul>
+    <p class="total"><b>$161.24</b> in total, of a $250 cap. Chapters 1 and 2 ran before the ledger existed: about $21–28 for chapter 1 by estimate from instance-hours; chapter 2 was not costed separately.</p>
+    <p class="note">The best value per dollar: depth for templates (~$4), distillation (~$19) and the first three passes of training (~$20) made almost all of the 1M model's gain. Search added 100 to 470 Elo for under $4, with no training at all.</p>
+  </div>
+</section>
+
+<section id="lessons" class="band">
+  <div class="wrap">
+    <h2 class="h2">What it taught</h2>
+    <ol class="lessons">
+      <li><h3>Write the bar down before the run</h3><p>Every pilot had its success rule fixed first, and 900 games resolve only about ±25 Elo. That turned “looks promising” into a clear yes or no, and stopped the $150 goal with money left over instead of chasing noise.</p></li>
+      <li><h3>Tell the network what you know</h3><p>Handing it exact board relations was the largest single gain (+93), and the study shows it leans on them in every layer. Learning the geometry from scratch is a waste of a small model's capacity.</p></li>
+      <li><h3>A small model fills up</h3><p>More passes, a stronger teacher and its own search all stopped moving the 1M model. Only more parameters (the 9M, +112) or more compute at play time (search, +470) did.</p></li>
+      <li><h3>Search beats imagined search</h3><p>Real tree search with the same network gains hundreds of Elo; training the network to imagine the future gained 29 at best. The interpretability work says why: one pass plans its own move but never weighs your reply.</p></li>
+      <li><h3>Leaks hide in training recipes</h3><p>The first diffusion model saw part of the answer while training and learned to lean on it, which cost about 50 Elo before any denoising. Checking the one-step setting against the plain model exposed it.</p></li>
+      <li><h3>Keep the failures</h3><p>Most experiments here failed, and each is written up with its numbers. They are what makes the successes believable, and what the next person would otherwise repeat.</p></li>
+    </ol>
+    <div class="cta"><a class="main" href="./#studio">Play the models</a><a href="./#inside">Take the tour</a><a href="https://github.com/KilroyHere/chess-nn">Read the code and ledgers</a></div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Built on <a href="https://github.com/d3xvn/pawn">Pawn</a> by Deven Joshi (MIT). Trained on the <a href="https://database.lichess.org/#evals">Lichess evaluation database</a>. Benchmarks and the 9M reference model from DeepMind's <a href="https://github.com/google-deepmind/searchless_chess">searchless_chess</a>.</p>
+    <p>Elo: chapter 1 uses the first harness (600 games, Stockfish 1600–2200); from chapter 3 on, protocol v2 (900 games at 1900/2200/2500, 95% intervals). The two scales differ: the same model scored 2211 on the first and 2279 on the second.</p>
+  </div>
+</footer>
+
+<script>
+// Spend by line item from the budget ledger (experiments/budget, `python infra/aws/cost.py report`).
+const ITEMS = [
+  ["1M long training runs", "two students, 762M and 1.27B positions", 52.79],
+  ["9M full run", "381M positions, 12.9 h", 25.46],
+  ["Thinking before moving", "refinement, world model, diffusion", 24.24],
+  ["1M pilots", "seven 20M-position pilots", 18.42],
+  ["4M teacher", "training and labelling 254M positions", 15.50],
+  ["9M pilot", "five variants at 20M", 10.44],
+  ["Expert iteration", "learning from its own search (failed)", 4.46],
+  ["Search and evaluation", "lookahead, MCTS, DeepMind baseline", 4.31],
+  ["Data storage", "145 GB on S3, one month", 3.34],
+  ["DAgger data", "positions from the model's own games", 2.29],
+];
+const max = ITEMS[0][2];
+document.getElementById("bars").innerHTML = ITEMS.map(([n, s, v]) =>
+  `<li title="${n}: $${v.toFixed(2)}"><span class="lab"><b>${n}</b><span>${s}</span></span><span class="track"><i style="width:${(v / max * 100).toFixed(1)}%"></i></span><span class="v">$${v.toFixed(2)}</span></li>`).join("");
+</script>
+</body>
+</html>
