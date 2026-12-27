@@ -1,6 +1,6 @@
 # Plan for the LLM pilot: can an LLM explain this network from its internal measurements?
 
-Status 2026-12-27: **plan and free gate only. No API call has been made. Needs the user's go, budget and key.** Replaces the Phase B proposal as the next step.
+Status 2026-12-27: approved by the user (Opus 5.6 in both roles, $20 cap) and running. Replaces the Phase B proposal as the next step.
 
 ## Question
 
@@ -90,3 +90,6 @@ The user approved Opus 5.6 in both roles with a $20 cap. Code: `tools/pilot.py` 
 - **Recovery** is the ratio of the mean gains over qualifying targets. The two LLM explanations per target are scored separately and averaged.
 - **Missing answers** are asked for again in the next run of the same stage; cases still missing in any arm are left out of all arms.
 - **Trial** uses spare K1 and K4 cases that are never scored.
+- **How the calls are made (changed before any scored call, at the user's request):** through headless Claude Code instead of the API (`PILOT_BACKEND=claude-code`, results in `pilot_cc/`).
+  Same model, effort, prompts, splits, rules and cap. Each call is isolated: no tools, no project files or instructions, empty folder. Differences: the JSON format is asked for in the prompt instead of enforced,
+  Claude Code adds a short note about the machine and account (nothing about this project), and there is no batch discount. Cost is Claude Code's own list-price figure. Trial: 8 calls, $0.23, full run projected at $13.66.

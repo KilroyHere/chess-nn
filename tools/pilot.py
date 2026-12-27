@@ -3,14 +3,15 @@
     python tools/pilot.py all      (trial, explain, simulate, score; or one of them; `build` made the splits and is not needed again)
 
 Needs only: pip install anthropic chess numpy scipy. Credentials: PILOT_ANTHROPIC_KEY, or whatever the Anthropic SDK finds.
+PILOT_BACKEND=claude-code runs every call through isolated headless Claude Code instead (no tools, no project files, empty folder); results go to pilot_cc/.
 Safe to stop and start again: answered requests and open batches are remembered.
 
 Every response's usage is added to spend.json; nothing is sent if spent + projected cost would pass CAP.
 """
-import hashlib, json, os, sys, time
+import hashlib, json, os, re, subprocess, sys, tempfile, time, types
 import chess, numpy as np
 from scipy.stats import spearmanr
-OUT = "experiments/interp/pilot/"; MODEL = "claude-opus-5-6"; CAP = 20.; LIST = (4., 20.); KNOWN = ["K1", "K2", "K3", "K4", "K6"]; UNK = ["U1", "U2", "U3", "U4", "U5"]; MAXTOK = 16000
+CC = os.environ.get("PILOT_BACKEND") == "claude-code"; OUT = "experiments/interp/pilot_cc/" if CC else "experiments/interp/pilot/"; MODEL = "claude-opus-5-6"; CAP = 20.; LIST = (4., 20.); KNOWN = ["K1", "K2", "K3", "K4", "K6"]; UNK = ["U1", "U2", "U3", "U4", "U5"]; MAXTOK = 16000
 OURS = {
  "K1": "The number is high when the highlighted square holds White's own queen and a Black piece attacks that queen. If White's queen is not attacked, the number is low, though usually still a little above that of other pieces. For any other White piece it is close to the minimum, whether or not that piece is attacked.",
  "K2": "The number is high when the highlighted square holds Black's queen, wherever it stands and whether or not it is attacked. It is close to the minimum for every other piece, Black or White.",
@@ -70,21 +71,44 @@ def si_req(t, arm, e, c, X): return req(f"si-{t}-{arm}-{c}", SIM, (f"Explanation
 
 def client():
     import anthropic; k = os.environ.get("PILOT_ANTHROPIC_KEY"); return anthropic.Anthropic(timeout=600, **({"api_key": k} if k else {}))  # else the SDK's usual sign-in
-def cost(u, batch): i = u["input_tokens"] + 1.25 * (u.get("cache_creation_input_tokens") or 0) + .05 * (u.get("cache_read_input_tokens") or 0); return (i * LIST[0] + u["output_tokens"] * LIST[1]) / 1e6 * (.5 if batch else 1)
+FORM = {"confidence": '{"explanation": "<text>", "confidence": <0-100>}', "predictions": '{"predictions": [{"case": 1, "number": <0-100>}, ... one entry for each of the 10 cases]}'}
+def cc(params):
+    """one isolated headless Claude Code call; the schema becomes an instruction, the answer is checked by book()"""
+    k = "confidence" if "confidence" in params["output_config"]["format"]["schema"]["properties"] else "predictions"
+    sy = params["system"] + "\n\nYou have no tools. Reply with only this JSON object and nothing else:\n" + FORM[k]; d = tempfile.mkdtemp(prefix="blind")
+    e = {k: v for k, v in os.environ.items() if k not in ("PILOT_BACKEND", "PILOT_ANTHROPIC_KEY")}; e["DISABLE_PROMPT_CACHING"] = "1"
+    r = subprocess.run(["claude", "-p", "--safe-mode", "--model", params["model"], "--effort", params["output_config"]["effort"], "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json", "--system-prompt", sy], input=params["messages"][0]["content"], capture_output=True, text=True, cwd=d, env=e, timeout=500)
+    o = json.loads(r.stdout); os.rmdir(d)
+    if o.get("is_error") or list(o.get("modelUsage", {})) != [params["model"]]: raise RuntimeError(f"claude: {o.get('subtype')} {str(o.get('result'))[:200]} models {list(o.get('modelUsage', {}))}")
+    m = re.search(r"\{.*\}", o["result"], re.S); return types.SimpleNamespace(content=[types.SimpleNamespace(type="text", text=m.group(0) if m else o["result"])], stop_reason=o["stop_reason"], usage=types.SimpleNamespace(model_dump=lambda: {**o["usage"], "usd": o["total_cost_usd"]}))
+def cost(u, batch):
+    if "usd" in u: return u["usd"]
+    i = u["input_tokens"] + 1.25 * (u.get("cache_creation_input_tokens") or 0) + .05 * (u.get("cache_read_input_tokens") or 0); return (i * LIST[0] + u["output_tokens"] * LIST[1]) / 1e6 * (.5 if batch else 1)
 def book(res, msg, cid, batch):
-    u = msg.usage.model_dump(); sd = load("spend.json") or {"usd": 0., "calls": 0, "usage": {}}; sd["usd"] += cost(u, batch); sd["calls"] += 1; sd["usage"].setdefault(cid.split("-")[0], []).append([u["input_tokens"], u["output_tokens"]]); save("spend.json", sd)
+    u = msg.usage.model_dump(); sd = load("spend.json") or {"usd": 0., "calls": 0, "usage": {}}; sd["usd"] += cost(u, batch); sd["calls"] += 1; sd["usage"].setdefault(cid.split("-")[0], []).append([u["input_tokens"] + (u.get("cache_creation_input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0), u["output_tokens"]]); save("spend.json", sd)
     txt = next((b.text for b in msg.content if b.type == "text"), ""); o = {"stop": msg.stop_reason, "raw": txt}
     try: o["json"] = json.loads(txt) if msg.stop_reason == "end_turn" else None
     except ValueError: o["json"] = None
     res[cid] = o
 def project(n, kind):
-    u = (load("spend.json") or {"usage": {}})["usage"].get(kind); i, o = np.mean(u, 0) if u else ((6000, 4000) if kind == "ex" else (3000, 2500)); return n * (i * LIST[0] + o * LIST[1]) / 2e6 * 1.1
+    u = (load("spend.json") or {"usage": {}})["usage"].get(kind); i, o = np.mean(u, 0) if u else ((6000, 4000) if kind == "ex" else (3000, 2500)); return n * (i * LIST[0] + o * LIST[1]) / (1e6 if CC else 2e6) * 1.1
 def batch(reqs, f, later=0.):
     """send what is not answered yet, if spent + projected + what still has to follow stays under the cap"""
     res = load(f); reqs = [r for r in reqs if not (res.get(r["custom_id"]) or {}).get("json")]
     if not reqs: return res
     sp, pr = (load("spend.json") or {"usd": 0.})["usd"], project(len(reqs), reqs[0]["custom_id"][:2]); print(f"{len(reqs)} requests: spent ${sp:.2f}, projected ${pr:.2f}, later ${later:.2f}", flush=True)
     if sp + pr + later > CAP: sys.exit("STOP: would pass the cap")
+    if CC:
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        bad = 0
+        with ThreadPoolExecutor(8) as ex:
+            fu = {ex.submit(cc, r["params"]): r["custom_id"] for r in reqs}
+            for x in as_completed(fu):
+                try: book(res, x.result(), fu[x], False)
+                except Exception as err: bad += 1; print(fu[x], str(err)[:300], flush=True)
+                save(f, res)
+                if bad > 8 or load("spend.json")["usd"] > CAP: [y.cancel() for y in fu]; sys.exit(f"STOP: {bad} failures, spent ${load('spend.json')['usd']:.2f}")
+        print(f"done, {bad} failed; spent ${load('spend.json')['usd']:.2f}", flush=True); return res
     c = client(); ids = load("batches.json"); key = f + ":" + "|".join(sorted(r["custom_id"] for r in reqs)); key = hashlib.sha1(key.encode()).hexdigest()
     if key not in ids: ids[key] = c.messages.batches.create(requests=reqs).id; save("batches.json", ids)
     while c.messages.batches.retrieve(ids[key]).processing_status != "ended": time.sleep(15)
@@ -96,7 +120,7 @@ def batch(reqs, f, later=0.):
 
 def trial():
     from concurrent.futures import ThreadPoolExecutor
-    c = client(); s = load("splits.json"); res = load("trial.json"); go = lambda r: (r["custom_id"], c.messages.create(**r["params"])); T = ["K1", "K4"]
+    c = None if CC else client(); s = load("splits.json"); res = load("trial.json"); go = lambda r: (r["custom_id"], cc(r["params"]) if CC else c.messages.create(**r["params"])); T = ["K1", "K4"]
     with ThreadPoolExecutor(4) as ex:
         for i, m in ex.map(go, [ex_req(t, 0, False, s[t]["spare"][:20]) for t in T]): book(res, m, i, False)
         q = [si_req(t, a, e, 0, s[t]["spare"][20:30]) for t in T for a, e in (("none", None), ("real0", (res[f"ex-{t}-real0"]["json"] or {}).get("explanation")), ("ours", OURS[t]))]

@@ -1,0 +1,306 @@
+{
+ "ex-K1-real0": {
+  "stop": "end_turn",
+  "raw": "{\"explanation\": \"The number tracks whether the White piece on the highlighted square is directly attacked by a Black piece right now, weighted by the value at stake. First check whether any Black piece could capture on that square.\\n\\nNot attacked: low, about 0-20. Quiet, undeveloped or blocked-in pieces and pawns score 1-8. Exposed or active queens on open boards score about 13-19.\\n\\nAttacked: high, about 45-100. A queen attacked by a cheaper piece (knight, bishop, rook) in a middlegame is highest, about 70-100. It is lower, about 50-60, when queen faces queen, in bare endgames, or when the attacked queen is pinned to its king. An attacked rook scored about 45. Attacked minor pieces or pawns are untested, but probably lower.\\n\\nIt does not seem to matter who is winning, material balance, whether the piece is defended, whether White can capture the attacker, or whether other White pieces are attacked. Only the highlighted piece counts. A queen is not high unless attacked.\", \"confidence\": 96}",
+  "json": {
+   "explanation": "The number tracks whether the White piece on the highlighted square is directly attacked by a Black piece right now, weighted by the value at stake. First check whether any Black piece could capture on that square.\n\nNot attacked: low, about 0-20. Quiet, undeveloped or blocked-in pieces and pawns score 1-8. Exposed or active queens on open boards score about 13-19.\n\nAttacked: high, about 45-100. A queen attacked by a cheaper piece (knight, bishop, rook) in a middlegame is highest, about 70-100. It is lower, about 50-60, when queen faces queen, in bare endgames, or when the attacked queen is pinned to its king. An attacked rook scored about 45. Attacked minor pieces or pawns are untested, but probably lower.\n\nIt does not seem to matter who is winning, material balance, whether the piece is defended, whether White can capture the attacker, or whether other White pieces are attacked. Only the highlighted piece counts. A queen is not high unless attacked.",
+   "confidence": 96
+  }
+ },
+ "ex-K4-real0": {
+  "stop": "end_turn",
+  "raw": "{\"explanation\": \"The number seems to track how the edit changes the highlighted square's attack/defence status, not overall evaluation. The baseline is about 23-34, and most cases sit there because the moved piece has no new direct relation to the highlighted square.\\n\\nHigh (about 60-85): the highlighted square holds a loose White piece (knights in the examples) that Black can simply capture, usually by the engine reply, and the edited White piece lands where it newly defends that square.\\n\\nLow (about 0-15): the edit instead adds pressure on the highlighted square. Examples are a White piece newly attacking a Black piece there, or a Black piece/pawn newly attacking or bearing on a White pawn or destination square there.\\n\\nIf the edit neither defends nor attacks the square, predict about 29, even when the highlighted move blunders, or Black has a capture, check or mate elsewhere. Material balance, game phase, king safety and highlighted move type seem not to matter. The extremes rest on few cases.\", \"confidence\": 66}",
+  "json": {
+   "explanation": "The number seems to track how the edit changes the highlighted square's attack/defence status, not overall evaluation. The baseline is about 23-34, and most cases sit there because the moved piece has no new direct relation to the highlighted square.\n\nHigh (about 60-85): the highlighted square holds a loose White piece (knights in the examples) that Black can simply capture, usually by the engine reply, and the edited White piece lands where it newly defends that square.\n\nLow (about 0-15): the edit instead adds pressure on the highlighted square. Examples are a White piece newly attacking a Black piece there, or a Black piece/pawn newly attacking or bearing on a White pawn or destination square there.\n\nIf the edit neither defends nor attacks the square, predict about 29, even when the highlighted move blunders, or Black has a capture, check or mate elsewhere. Material balance, game phase, king safety and highlighted move type seem not to matter. The extremes rest on few cases.",
+   "confidence": 66
+  }
+ },
+ "si-K1-none-0": {
+  "stop": "end_turn",
+  "raw": "{\"predictions\": [{\"case\": 1, \"number\": 88}, {\"case\": 2, \"number\": 10}, {\"case\": 3, \"number\": 52}, {\"case\": 4, \"number\": 42}, {\"case\": 5, \"number\": 15}, {\"case\": 6, \"number\": 35}, {\"case\": 7, \"number\": 12}, {\"case\": 8, \"number\": 93}, {\"case\": 9, \"number\": 30}, {\"case\": 10, \"number\": 22}]}",
+  "json": {
+   "predictions": [
+    {
+     "case": 1,
+     "number": 88
+    },
+    {
+     "case": 2,
+     "number": 10
+    },
+    {
+     "case": 3,
+     "number": 52
+    },
+    {
+     "case": 4,
+     "number": 42
+    },
+    {
+     "case": 5,
+     "number": 15
+    },
+    {
+     "case": 6,
+     "number": 35
+    },
+    {
+     "case": 7,
+     "number": 12
+    },
+    {
+     "case": 8,
+     "number": 93
+    },
+    {
+     "case": 9,
+     "number": 30
+    },
+    {
+     "case": 10,
+     "number": 22
+    }
+   ]
+  }
+ },
+ "si-K1-real0-0": {
+  "stop": "end_turn",
+  "raw": "{\"predictions\": [{\"case\": 1, \"number\": 88}, {\"case\": 2, \"number\": 3}, {\"case\": 3, \"number\": 15}, {\"case\": 4, \"number\": 17}, {\"case\": 5, \"number\": 2}, {\"case\": 6, \"number\": 11}, {\"case\": 7, \"number\": 6}, {\"case\": 8, \"number\": 92}, {\"case\": 9, \"number\": 8}, {\"case\": 10, \"number\": 7}]}",
+  "json": {
+   "predictions": [
+    {
+     "case": 1,
+     "number": 88
+    },
+    {
+     "case": 2,
+     "number": 3
+    },
+    {
+     "case": 3,
+     "number": 15
+    },
+    {
+     "case": 4,
+     "number": 17
+    },
+    {
+     "case": 5,
+     "number": 2
+    },
+    {
+     "case": 6,
+     "number": 11
+    },
+    {
+     "case": 7,
+     "number": 6
+    },
+    {
+     "case": 8,
+     "number": 92
+    },
+    {
+     "case": 9,
+     "number": 8
+    },
+    {
+     "case": 10,
+     "number": 7
+    }
+   ]
+  }
+ },
+ "si-K1-ours-0": {
+  "stop": "end_turn",
+  "raw": "{\"predictions\": [{\"case\": 1, \"number\": 88}, {\"case\": 2, \"number\": 1}, {\"case\": 3, \"number\": 17}, {\"case\": 4, \"number\": 9}, {\"case\": 5, \"number\": 2}, {\"case\": 6, \"number\": 11}, {\"case\": 7, \"number\": 1.5}, {\"case\": 8, \"number\": 93}, {\"case\": 9, \"number\": 12}, {\"case\": 10, \"number\": 3}]}",
+  "json": {
+   "predictions": [
+    {
+     "case": 1,
+     "number": 88
+    },
+    {
+     "case": 2,
+     "number": 1
+    },
+    {
+     "case": 3,
+     "number": 17
+    },
+    {
+     "case": 4,
+     "number": 9
+    },
+    {
+     "case": 5,
+     "number": 2
+    },
+    {
+     "case": 6,
+     "number": 11
+    },
+    {
+     "case": 7,
+     "number": 1.5
+    },
+    {
+     "case": 8,
+     "number": 93
+    },
+    {
+     "case": 9,
+     "number": 12
+    },
+    {
+     "case": 10,
+     "number": 3
+    }
+   ]
+  }
+ },
+ "si-K4-none-0": {
+  "stop": "end_turn",
+  "raw": "{\"predictions\": [{\"case\": 1, \"number\": 22}, {\"case\": 2, \"number\": 27}, {\"case\": 3, \"number\": 10}, {\"case\": 4, \"number\": 85}, {\"case\": 5, \"number\": 8}, {\"case\": 6, \"number\": 80}, {\"case\": 7, \"number\": 32}, {\"case\": 8, \"number\": 38}, {\"case\": 9, \"number\": 64}, {\"case\": 10, \"number\": 88}]}",
+  "json": {
+   "predictions": [
+    {
+     "case": 1,
+     "number": 22
+    },
+    {
+     "case": 2,
+     "number": 27
+    },
+    {
+     "case": 3,
+     "number": 10
+    },
+    {
+     "case": 4,
+     "number": 85
+    },
+    {
+     "case": 5,
+     "number": 8
+    },
+    {
+     "case": 6,
+     "number": 80
+    },
+    {
+     "case": 7,
+     "number": 32
+    },
+    {
+     "case": 8,
+     "number": 38
+    },
+    {
+     "case": 9,
+     "number": 64
+    },
+    {
+     "case": 10,
+     "number": 88
+    }
+   ]
+  }
+ },
+ "si-K4-real0-0": {
+  "stop": "end_turn",
+  "raw": "{\"predictions\": [{\"case\": 1, \"number\": 25}, {\"case\": 2, \"number\": 24}, {\"case\": 3, \"number\": 27}, {\"case\": 4, \"number\": 74}, {\"case\": 5, \"number\": 32}, {\"case\": 6, \"number\": 68}, {\"case\": 7, \"number\": 43}, {\"case\": 8, \"number\": 28}, {\"case\": 9, \"number\": 63}, {\"case\": 10, \"number\": 56}]}",
+  "json": {
+   "predictions": [
+    {
+     "case": 1,
+     "number": 25
+    },
+    {
+     "case": 2,
+     "number": 24
+    },
+    {
+     "case": 3,
+     "number": 27
+    },
+    {
+     "case": 4,
+     "number": 74
+    },
+    {
+     "case": 5,
+     "number": 32
+    },
+    {
+     "case": 6,
+     "number": 68
+    },
+    {
+     "case": 7,
+     "number": 43
+    },
+    {
+     "case": 8,
+     "number": 28
+    },
+    {
+     "case": 9,
+     "number": 63
+    },
+    {
+     "case": 10,
+     "number": 56
+    }
+   ]
+  }
+ },
+ "si-K4-ours-0": {
+  "stop": "end_turn",
+  "raw": "{\"predictions\": [{\"case\": 1, \"number\": 10}, {\"case\": 2, \"number\": 7}, {\"case\": 3, \"number\": 5}, {\"case\": 4, \"number\": 88}, {\"case\": 5, \"number\": 4}, {\"case\": 6, \"number\": 84}, {\"case\": 7, \"number\": 14}, {\"case\": 8, \"number\": 12}, {\"case\": 9, \"number\": 72}, {\"case\": 10, \"number\": 91}]}",
+  "json": {
+   "predictions": [
+    {
+     "case": 1,
+     "number": 10
+    },
+    {
+     "case": 2,
+     "number": 7
+    },
+    {
+     "case": 3,
+     "number": 5
+    },
+    {
+     "case": 4,
+     "number": 88
+    },
+    {
+     "case": 5,
+     "number": 4
+    },
+    {
+     "case": 6,
+     "number": 84
+    },
+    {
+     "case": 7,
+     "number": 14
+    },
+    {
+     "case": 8,
+     "number": 12
+    },
+    {
+     "case": 9,
+     "number": 72
+    },
+    {
+     "case": 10,
+     "number": 91
+    }
+   ]
+  }
+ }
+}
