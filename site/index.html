@@ -393,18 +393,18 @@ footer p{margin:0 0 6px;max-width:90ch}
         <button class="btn show" data-show="queen">Show me on the board</button></li>
       <li class="stop" data-stop="dropped"><span class="st-n">4</span>
         <h3>It finds the right move, then drops it</h3>
-        <p>Read its choice after every layer and you can watch a decision form. When it fails a puzzle, the right move was usually its favourite somewhere in the middle. The last layer's MLP does most of the dropping, mostly of sacrifices: a learned safety rule.</p>
+        <p>Read its choice after every layer and you can watch a decision form. When it fails a puzzle, the right move was usually its favourite somewhere in the middle. Almost half are lost in the last two layers, and the last layer's MLP is the largest single cause. On ordinary positions that same part is a useful check: it raises sound sacrifices and lowers unsound ones.</p>
         <p class="st-k"><b>62%</b> of failed puzzles: found mid-network, then dropped</p>
         <button class="btn show" data-show="dropped">Show me on the board</button></li>
       <li class="stop" data-stop="search"><span class="st-n">5</span>
         <h3>Search catches what one pass drops</h3>
-        <p>Tree search asks the same network 128 times, trying each idea and judging what follows. One pass plans its own next move but does not weigh your best reply; search does.</p>
+        <p>Tree search asks the same network 128 times, trying each idea and judging what follows. One pass does weigh your best reply, but often too lightly, and it marks quiet replies only faintly; search plays them out.</p>
         <p class="st-k"><b>89.8% → 99.0%</b> of puzzle first moves right, one pass vs search</p>
         <button class="btn show" data-show="search">Show me on the board</button></li>
     </ol>
     <div class="more">
       <div><h3>Decisions collect on the destination square</h3><p>Remove one piece so the best move changes, and trace where the change travels: it ends up on the square the chosen piece moves <em>to</em> (61% of the effect), almost never on the square it moves from.</p></div>
-      <div><h3>It plans its own next move, not your reply</h3><p>While choosing a move, it already represents where its <em>next</em> move will land (right 40% of the time out of 64 squares), and erasing that hurts the choice. Your best reply is readable too, but erasing it changes nothing: it is not used.</p></div>
+      <div><h3>It weighs its own next move and your reply</h3><p>While choosing a move, it already represents where its <em>next</em> move will land (right 40% of the time out of 64 squares), and erasing that hurts the choice. It also marks danger on the square where your best reply would land. Change the board so that reply stops working, and its opinion of the move rises in 89% of cases.</p></div>
       <div><h3>It learned piece values nobody gave it</h3><p class="pv" role="img" aria-label="Learned piece values: pawn 1, knight 3.6, bishop 3.9, rook 4.5, queen 6.8"><span>Pawn<i style="width:15%"></i><em>1</em></span><span>Knight<i style="width:53%"></i><em>3.6</em></span><span>Bishop<i style="width:57%"></i><em>3.9</em></span><span>Rook<i style="width:66%"></i><em>4.5</em></span><span>Queen<i style="width:100%"></i><em>6.8</em></span></p><p>The value head's worth of each piece in the middlegame, from positions alone. Its verdicts match Stockfish's (correlation 0.97).</p></div>
       <div><h3>The 1M and 9M are the same kind of network</h3><p>The same layer-1 lookup, the same reliance on the told facts, the same queen watcher. They play the same move 86% of the time; the 9M settles on it earlier in its depth.</p></div>
     </div>
@@ -441,8 +441,8 @@ footer p{margin:0 0 6px;max-width:90ch}
         <li>Which piece is in danger, and its own follow-up move</li>
         <li>Where a decision lives: on the destination square</li></ul></div>
       <div class="tl-col miss"><h3>Missed</h3><p class="small">what search has to supply</p><ul>
-        <li>Your best reply to its move: readable inside it, but not used</li>
-        <li>Sacrifices: a late safety habit overrides moves that give material away</li></ul></div>
+        <li>Your best reply to its move, when that reply is quiet (no capture, no check): it marks the danger only about half as strongly</li>
+        <li>Sacrifices in puzzles: its last check, sound on ordinary positions, sometimes drops the winning one</li></ul></div>
     </div>
     <p class="cap">Relation bias: before each attention step, every pair of squares gets a learned bonus for the exact relations between them: attacks, defences, clear lines, pins. The Relations lens shows that input. Trained on 254M positions from the Lichess evaluation database, with a 4M-parameter teacher's move choices mixed into Stockfish's (80/20). No hand-written evaluation.</p>
   </div>
