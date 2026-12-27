@@ -18,6 +18,7 @@ controls and caveats:
 | A9 the MLPs, layer by layer | [A9_mlp_ablations.md](A9_mlp_ablations.md) | `tools/mlp_ablation.py` |
 | A10 what drops a found move | [A10_dropped_moves.md](A10_dropped_moves.md) | `tools/dropped_move.py`, `tools/dropped_followup.py` |
 | LLM pilot | [PILOT_RESULTS.md](PILOT_RESULTS.md) | `tools/pilot.py`, `tools/move_features.py` |
+| A18 quiet replies | [A18_quiet_replies.md](A18_quiet_replies.md) | `tools/quiet_data.py`, `tools/quiet_test.py` |
 | A17 the per-move step | [A17_per_move.md](A17_per_move.md) | `tools/per_move.py`, `tools/per_move_heads.py` |
 | A16 the reply circuit | [A16_reply_circuit.md](A16_reply_circuit.md) | `tools/reply_circuit.py` |
 | A15 look-ahead or pattern | [A15_lookahead_or_pattern.md](A15_lookahead_or_pattern.md) | `tools/twin_test.py`, `tools/deeper_test.py`, `tools/deeper_split.py` |
@@ -129,7 +130,7 @@ squares separates the two moves: +1.15 (0.80–1.52), with the 1M at +0.94. The 
 
 **13. The reply circuit, head by head** ([A16](A16_reply_circuit.md)). On the square where the reply lands, early heads look back along the told attack relation at the
 attacker, and MLPs turn that into a danger mark. Seven later heads read the mark from our move's square, and the last MLP gives the verdict. On held-out cases 12 of 63 parts write 94% of the signal, and holding the
-7 heads removes 82% of the effect (37% on fresh cases). Quiet replies are not covered.
+7 heads removes 82% of the effect (37% on fresh cases). For quiet replies only the writing half applies (item 15).
 The 1M has the same circuit in other heads: 97% written by 12 parts, 90% removed by holding its movers (52% on fresh cases).
 
 **The per-move step** ([A17](A17_per_move.md)). Two moves by the same piece get different messages about the same danger: heads tuned to different geometry (a knight's move away, along a line, from anywhere) look
@@ -139,6 +140,10 @@ Which heads matter is spread out and varies by case. Both models agree on this.
 **14. The most influential layer-8 features are maps of candidate moves** ([pilot](PILOT_RESULTS.md)). An LLM shown only measurements said of five unexplained features that they mark squares a given piece kind can move to
 (our bishop, our knight, their knight, our pawn, a strong move of theirs). On new boards four of five hold: 86–97% true when strongly active, 7–10% elsewhere. The test of the LLM against our own explanations was
 inconclusive by its fixed rule.
+
+**15. Quiet replies are known but underused** ([A18](A18_quiet_replies.md)). When the refutation is neither a capture nor a check, the danger is written on the same square by the same parts, at about half the strength, and the
+heads that usually pick it up look a third as much. The response per point of win probability is 0.62 of that to forcing replies in the 9M (0.30–1.10, not settled) and 0.53 in the 1M (0.21–0.99). One move later, as the
+opponent, the network plays the quiet refutation in 90–96% of cases.
 
 ## What is not understood
 

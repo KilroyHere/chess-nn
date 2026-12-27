@@ -71,6 +71,8 @@ at the move's own square, the natural next thing to trace.
 | reply gives check | 85 | +1.35 | 17% | 57% |
 | empty, no check (quiet reply) | 71 | +0.57 | 8% | 9% |
 
+*Refined by [A18](A18_quiet_replies.md): the writing half of the circuit is the same for quiet replies; only the carrying differs.*
+
 **Quiet replies are the gap.** Their signal is weaker, and these heads carry only about a sixth of it. That fits A14, where the network responds least to quiet replies.
 
 ## The 1M model has the same circuit
