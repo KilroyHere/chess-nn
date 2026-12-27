@@ -2,9 +2,9 @@
 
     PYTHONPATH=. python tools/deeper_data.py experiments/interp/deeper_twins.jsonl <first> <count>
 """
-import json, sys, time
+import asyncio, json, sys, time
 from concurrent.futures import ProcessPoolExecutor
-import chess, numpy as np, torch
+import chess, chess.engine, numpy as np, torch
 import tools.reply_data as rd
 from tools.hooked import Hooked, Val, board_of, idx_of, splits
 from tools.reply_data import ev, without
@@ -69,12 +69,26 @@ def work(job):
                 break
     return []
 
-def chunk(js):
-    rd.init()
-    try: r = [x for j in js for x in work(j)]
-    finally: rd.W["e"].quit()
-    for x, t in zip(r, threat(r)): x["threat"] = [t[0], round(t[1], 3)]
-    return r
+class Capped:
+    """Engine with a wall-clock cap, so a wedged search raises instead of hanging (normal searches here take milliseconds)."""
+    def __init__(self, e): self.e = e
+    def analyse(self, bd, lim, **k): return self.e.analyse(bd, chess.engine.Limit(depth=lim.depth, time=3), **k)
+
+def start(): rd.init(); rd.W["e"] = Capped(rd.W["e"])
+def stop():
+    try: rd.W["e"].e.quit()
+    except Exception: rd.W["e"].e.close()
+
+def chunk(a):
+    js, path = a; start(); n = bad = 0
+    for j in js:
+        try: r = work(j)
+        except (chess.engine.EngineError, asyncio.TimeoutError, TimeoutError): bad += 1; stop(); start(); continue
+        if not r: continue
+        try: t = threat(r)
+        except (chess.engine.EngineError, asyncio.TimeoutError, TimeoutError): bad += 1; continue
+        for x, y in zip(r, t): x["threat"] = [y[0], round(y[1], 3)]; n += 1; open(path, "a").write(json.dumps(x) + "\n")
+    stop(); return n, bad
 
 if __name__ == "__main__":
     t0 = time.time(); val = Val(); S = splits(len(val)); a, n = int(sys.argv[2]), int(sys.argv[3])
@@ -82,5 +96,5 @@ if __name__ == "__main__":
     torch.set_num_threads(4); hk = Hooked("weights/n9_full_ema"); pol, _ = hk.batched(*val.tensors(rows)); jobs = []
     for k, i in enumerate(rows):
         g = val.legal(i); b = val.best(i); jobs.append((int(i), board_of(val.boards[i], val.aux[i]).fen(), int(b), [int(g[j]) for j in torch.argsort(-pol[k, g]).tolist() if g[j] != b][:8]))
-    with ProcessPoolExecutor(4) as ex: R = [x for r in ex.map(chunk, [jobs[k::32] for k in range(32)]) for x in r]
-    open(sys.argv[1], "a").write("".join(json.dumps(x) + "\n" for x in R)); print(len(rows), "positions,", len(R), "cases,", sum(x["threat"][0] != "in check" and x["threat"][1] < .05 for x in R), "strict", f"{time.time() - t0:.0f}s")
+    with ProcessPoolExecutor(4) as ex: R = list(ex.map(chunk, [(jobs[k::40], sys.argv[1]) for k in range(40)]))
+    print(len(rows), "positions,", sum(r[0] for r in R), "cases,", sum(r[1] for r in R), "positions skipped (engine crash)", f"{time.time() - t0:.0f}s")
