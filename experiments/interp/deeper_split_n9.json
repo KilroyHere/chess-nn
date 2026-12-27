@@ -1,0 +1,52 @@
+{
+ "reply then attacks M's landing square, not T's": {
+  "n": 54,
+  "M - T": 1.583,
+  "ci": [
+   0.958,
+   2.217
+  ],
+  "median": 1.218,
+  "M rises more": 0.759
+ },
+ "all other cases": {
+  "n": 93,
+  "M - T": 0.903,
+  "ci": [
+   0.468,
+   1.363
+  ],
+  "median": 0.647,
+  "M rises more": 0.645
+ },
+ "reply checks": {
+  "n": 53,
+  "M - T": 1.556,
+  "ci": [
+   0.839,
+   2.298
+  ],
+  "median": 0.941,
+  "M rises more": 0.698
+ },
+ "reply captures": {
+  "n": 39,
+  "M - T": 1.254,
+  "ci": [
+   0.541,
+   1.949
+  ],
+  "median": 1.11,
+  "M rises more": 0.744
+ },
+ "quiet reply": {
+  "n": 55,
+  "M - T": 0.693,
+  "ci": [
+   0.296,
+   1.111
+  ],
+  "median": 0.599,
+  "M rises more": 0.636
+ }
+}

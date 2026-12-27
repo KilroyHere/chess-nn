@@ -80,6 +80,7 @@ lose. Here the reply decides whether the move is good, and only that is changed.
 
 - This shows that the reply's consequences are represented at its square and used. It does not show that the network simulates a move and
   then an answer. "This square stops being covered if that piece leaves" would look the same.
+  *Tested since in [A15](A15_lookahead_or_pattern.md): the effect is specific to the move, not the piece.*
 - Moves were taken from the 9M's own top choices (the 1M was tested on the same set), and both signs of edit come from the same positions, so selection cannot favour rescue over control.
 - Cases have a single refutation and a one-piece fix. Messier positions may behave differently.
 - The strict cut was designed after the main result; its shares are ratios of sums and noisy at n 164.

@@ -17,6 +17,7 @@ controls and caveats:
 | A8 sparse features | [A8_sparse_features.md](A8_sparse_features.md) | `tools/sae.py` |
 | A9 the MLPs, layer by layer | [A9_mlp_ablations.md](A9_mlp_ablations.md) | `tools/mlp_ablation.py` |
 | A10 what drops a found move | [A10_dropped_moves.md](A10_dropped_moves.md) | `tools/dropped_move.py`, `tools/dropped_followup.py` |
+| A15 look-ahead or pattern | [A15_lookahead_or_pattern.md](A15_lookahead_or_pattern.md) | `tools/twin_test.py`, `tools/deeper_test.py`, `tools/deeper_split.py` |
 | A14 the opponent's reply | [A14_reply_test.md](A14_reply_test.md) | `tools/reply_test.py`, `tools/reply_strict.py` |
 | A13 the last MLP and sacrifices | [A13_safety_bias.md](A13_safety_bias.md) | `tools/safety_pairs.py`, `tools/safety_units.py` |
 | A12 checks before going further | [A12_decision_checks.md](A12_decision_checks.md) | `tools/decision_checks.py`, `tools/mistake_signal.py` |
@@ -119,8 +120,13 @@ component (A10).
 
 The 1M has the same mechanism. A14 corrects the conclusion first drawn here: the network does weigh the opponent's best answer when choosing.
 
+**12. The reply is weighed per move** ([A15](A15_lookahead_or_pattern.md)). Compare two moves by the same piece where the reply punishes only one. Switching
+the reply off lifts that one and not the other: +1.87 logits (1.41–2.34) over 123 cases. On 147 fresh cases where nothing obvious about the
+squares separates the two moves: +1.15 (0.80–1.52), with the 1M at +0.94. The signal is real but weak: the 9M still prefers the refuted move in 40% of those cases.
+
 ## What is not understood
 
+- **Whether replies are played out inside.** A15 rules out a "trouble if this piece moves" pattern and several squares-only shortcuts, not all learned rules.
 - **The middle of the network.** Layers 3–10 hold 80 heads, most of them geometry readers or "distributed",
   and no single head matters much (ablation KL ≤ 0.04 each). What they compute together, for example how a
   consequence two moves ahead is (or is not) represented, is open. Head-level tools have reached their
