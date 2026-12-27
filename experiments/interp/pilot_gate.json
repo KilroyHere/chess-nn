@@ -1,0 +1,86 @@
+{
+ "K1": {
+  "n": 180,
+  "mean value, rule yes / no": [
+   0.521,
+   0.069
+  ],
+  "our rule, Spearman": 0.781,
+  "ci": [
+   0.712,
+   0.83
+  ],
+  "our rule, AUC": 0.978,
+  "naive guess, Spearman": 0.705
+ },
+ "K2": {
+  "n": 180,
+  "mean value, rule yes / no": [
+   0.286,
+   0.023
+  ],
+  "our rule, Spearman": 0.795,
+  "ci": [
+   0.735,
+   0.836
+  ],
+  "our rule, AUC": 0.987,
+  "naive guess, Spearman": 0.74
+ },
+ "K3": {
+  "n": 120,
+  "mean value, rule yes / no": [
+   4.579,
+   -2.192
+  ],
+  "our rule, Spearman": 0.821,
+  "ci": [
+   0.776,
+   0.85
+  ],
+  "our rule, AUC": 0.974,
+  "naive guess, Spearman": 0.637
+ },
+ "K4": {
+  "n": 238,
+  "mean value, rule yes / no": [
+   0.705,
+   -0.061
+  ],
+  "our rule, Spearman": 0.417,
+  "ci": [
+   0.275,
+   0.538
+  ],
+  "our rule, AUC": 0.777,
+  "naive guess, Spearman": 0.337
+ },
+ "K5": {
+  "n": 238,
+  "mean value, rule yes / no": [
+   0.418,
+   0.031
+  ],
+  "our rule, Spearman": 0.222,
+  "ci": [
+   0.063,
+   0.381
+  ],
+  "our rule, AUC": 0.649,
+  "naive guess, Spearman": 0.371
+ },
+ "K6": {
+  "n": 180,
+  "mean value, rule yes / no": [
+   0.345,
+   0.003
+  ],
+  "our rule, Spearman": 0.586,
+  "ci": [
+   0.469,
+   0.698
+  ],
+  "our rule, AUC": 0.838,
+  "naive guess, Spearman": 0.055
+ }
+}

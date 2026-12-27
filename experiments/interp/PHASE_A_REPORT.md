@@ -144,6 +144,7 @@ squares separates the two moves: +1.15 (0.80–1.52), with the 1M at +0.94. The 
 
 > **On hold (2026-12-27, A12).** A free classifier test found that most of the mistake signal in the 9M's activations is
 > also in the 1M's, so the mistake task below has little 9M-specific signal. Redesign before spending.
+> The redesign is a ~$16 pilot that uses the Phase A findings as an answer key: [PILOT_PLAN.md](PILOT_PLAN.md).
 
 **Question.** On held-out positions, does an LLM given white-box information about the 9M network predict
 what the network does, and especially its mistakes, better than an LLM given only the board, the move and
