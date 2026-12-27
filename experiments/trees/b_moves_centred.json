@@ -1,0 +1,534 @@
+{
+ "positions": {
+  "dev": 5999,
+  "test": 2500,
+  "dev_edit": 3000,
+  "test_edit": 1500
+ },
+ "random move top-1": 0.0837231802786019,
+ "text": {
+  "9M": "|--- exchange result (SEE) <= 0.5\n|   |--- best safe threat after the move <= 0.5\n|   |   |--- exchange result (SEE) <= -0.5\n|   |   |   |--- value: [-0.1]\n|   |   |--- exchange result (SEE) >  -0.5\n|   |   |   |--- piece is in danger where it stands <= 0.5\n|   |   |   |   |--- distance from centre: change <= -0.5\n|   |   |   |   |   |--- moves a knight <= 0.5\n|   |   |   |   |   |   |--- recaptures or trades equal <= 0.5\n|   |   |   |   |   |   |   |--- opens a line for our rook or queen <= 0.5\n|   |   |   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |   |   |   |--- opens a line for our rook or queen >  0.5\n|   |   |   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |   |   |--- recaptures or trades equal >  0.5\n|   |   |   |   |   |   |   |--- value: [0.3]\n|   |   |   |   |   |--- moves a knight >  0.5\n|   |   |   |   |   |   |--- distance from centre: change <= -1.5\n|   |   |   |   |   |   |   |--- value: [0.2]\n|   |   |   |   |   |   |--- distance from centre: change >  -1.5\n|   |   |   |   |   |   |   |--- value: [0.1]\n|   |   |   |   |--- distance from centre: change >  -0.5\n|   |   |   |   |   |--- castles <= 0.5\n|   |   |   |   |   |   |--- recaptures or trades equal <= 0.5\n|   |   |   |   |   |   |   |--- distance to their king after <= 2.5\n|   |   |   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |   |   |   |--- distance to their king after >  2.5\n|   |   |   |   |   |   |   |   |--- value: [-0.0]\n|   |   |   |   |   |   |--- recaptures or trades equal >  0.5\n|   |   |   |   |   |   |   |--- value: [0.2]\n|   |   |   |   |   |--- castles >  0.5\n|   |   |   |   |   |   |--- value: [0.3]\n|   |   |   |--- piece is in danger where it stands >  0.5\n|   |   |   |   |--- value: [0.1]\n|   |--- best safe threat after the move >  0.5\n|   |   |--- value captured <= 0.5\n|   |   |   |--- their mobility after the move <= 1.5\n|   |   |   |   |--- value: [0.4]\n|   |   |   |--- their mobility after the move >  1.5\n|   |   |   |   |--- best exchange available (any move) <= 0.5\n|   |   |   |   |   |--- value: [0.1]\n|   |   |   |   |--- best exchange available (any move) >  0.5\n|   |   |   |   |   |--- value: [0.1]\n|   |   |--- value captured >  0.5\n|   |   |   |--- value: [0.3]\n|--- exchange result (SEE) >  0.5\n|   |--- value: [0.4]\n",
+  "1M": "|--- exchange result (SEE) <= 0.5\n|   |--- best safe threat after the move <= 0.5\n|   |   |--- exchange result (SEE) <= -0.5\n|   |   |   |--- value: [-0.1]\n|   |   |--- exchange result (SEE) >  -0.5\n|   |   |   |--- piece is in danger where it stands <= 0.5\n|   |   |   |   |--- distance from centre: change <= -0.5\n|   |   |   |   |   |--- moves a knight <= 0.5\n|   |   |   |   |   |   |--- recaptures or trades equal <= 0.5\n|   |   |   |   |   |   |   |--- opens a line for our rook or queen <= 0.5\n|   |   |   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |   |   |   |--- opens a line for our rook or queen >  0.5\n|   |   |   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |   |   |--- recaptures or trades equal >  0.5\n|   |   |   |   |   |   |   |--- value: [0.3]\n|   |   |   |   |   |--- moves a knight >  0.5\n|   |   |   |   |   |   |--- distance from centre: change <= -1.5\n|   |   |   |   |   |   |   |--- value: [0.2]\n|   |   |   |   |   |   |--- distance from centre: change >  -1.5\n|   |   |   |   |   |   |   |--- value: [0.1]\n|   |   |   |   |--- distance from centre: change >  -0.5\n|   |   |   |   |   |--- castles <= 0.5\n|   |   |   |   |   |   |--- recaptures or trades equal <= 0.5\n|   |   |   |   |   |   |   |--- distance to their king after <= 2.5\n|   |   |   |   |   |   |   |   |--- value: [0.1]\n|   |   |   |   |   |   |   |--- distance to their king after >  2.5\n|   |   |   |   |   |   |   |   |--- value: [-0.0]\n|   |   |   |   |   |   |--- recaptures or trades equal >  0.5\n|   |   |   |   |   |   |   |--- value: [0.2]\n|   |   |   |   |   |--- castles >  0.5\n|   |   |   |   |   |   |--- value: [0.3]\n|   |   |   |--- piece is in danger where it stands >  0.5\n|   |   |   |   |--- value: [0.1]\n|   |--- best safe threat after the move >  0.5\n|   |   |--- value captured <= 0.5\n|   |   |   |--- their mobility after the move <= 1.5\n|   |   |   |   |--- value: [0.4]\n|   |   |   |--- their mobility after the move >  1.5\n|   |   |   |   |--- gain below the best exchange <= 0.5\n|   |   |   |   |   |--- value: [0.1]\n|   |   |   |   |--- gain below the best exchange >  0.5\n|   |   |   |   |   |--- value: [0.1]\n|   |   |--- value captured >  0.5\n|   |   |   |--- value: [0.3]\n|--- exchange result (SEE) >  0.5\n|   |--- value: [0.4]\n",
+  "SF": "|--- loses material (SEE < 0) <= 0.5\n|   |--- value captured <= 0.5\n|   |   |--- material at risk where it stands <= 1.5\n|   |   |   |--- best safe threat after the move <= 0.5\n|   |   |   |   |--- distance from centre: change <= -1.5\n|   |   |   |   |   |--- moves a knight <= 0.5\n|   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |   |--- moves a knight >  0.5\n|   |   |   |   |   |   |--- value: [0.2]\n|   |   |   |   |--- distance from centre: change >  -1.5\n|   |   |   |   |   |--- castles <= 0.5\n|   |   |   |   |   |   |--- most material we have in danger <= 1.5\n|   |   |   |   |   |   |   |--- most valuable piece we leave in danger <= 0.5\n|   |   |   |   |   |   |   |   |--- to rank <= 1.5\n|   |   |   |   |   |   |   |   |   |--- value: [-0.0]\n|   |   |   |   |   |   |   |   |--- to rank >  1.5\n|   |   |   |   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |   |   |   |--- most valuable piece we leave in danger >  0.5\n|   |   |   |   |   |   |   |   |--- value: [-0.1]\n|   |   |   |   |   |   |--- most material we have in danger >  1.5\n|   |   |   |   |   |   |   |--- saves another piece from danger <= 0.5\n|   |   |   |   |   |   |   |   |--- value: [-0.0]\n|   |   |   |   |   |   |   |--- saves another piece from danger >  0.5\n|   |   |   |   |   |   |   |   |--- value: [0.1]\n|   |   |   |   |   |--- castles >  0.5\n|   |   |   |   |   |   |--- value: [0.2]\n|   |   |   |--- best safe threat after the move >  0.5\n|   |   |   |   |--- checkmate <= 0.5\n|   |   |   |   |   |--- gain below the best exchange <= 0.5\n|   |   |   |   |   |   |--- value: [0.1]\n|   |   |   |   |   |--- gain below the best exchange >  0.5\n|   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |--- checkmate >  0.5\n|   |   |   |   |   |--- value: [0.6]\n|   |   |--- material at risk where it stands >  1.5\n|   |   |   |--- value: [0.1]\n|   |--- value captured >  0.5\n|   |   |--- exchange result (SEE) <= 2.5\n|   |   |   |--- value: [0.2]\n|   |   |--- exchange result (SEE) >  2.5\n|   |   |   |--- value: [0.4]\n|--- loses material (SEE < 0) >  0.5\n|   |--- exchange result (SEE) <= -2.5\n|   |   |--- value: [-0.1]\n|   |--- exchange result (SEE) >  -2.5\n|   |   |--- value: [-0.0]\n",
+  "TREPAN 16, no queries": "if at least 3 of [loses material (SEE < 0) > 0.5; value captured <= 0.5; castles <= 0.5; piece is attacked by something cheaper <= 0.5]:\n   if loses material (SEE < 0) <= 0.5 AND to rank > 1.5 AND most valuable piece we leave in danger <= 0.5:\n      if at least 2 of [best enemy target after the move > 2; distance from centre: change <= -1.5; saves another piece from danger > 0.5; best safe threat after the move > -4]:\n         if at least 2 of [moves a pawn > 0.5; moves a knight > 0.5; gives check > 0.5; change in distance to their king <= 0.5]:\n            if at least 3 of [most material we have in danger > 2; distance to their king after > 2.5; distance from centre: change > -1.5; from rank <= 3.5]:\n               -> 0.12  (n 1225)\n            else:\n               if material: ours minus theirs > 0.5 AND attackers of destination: theirs <= 0.5 AND checkmate <= 0.5 AND forward steps <= 4.5:\n                  -> 0.13  (n 404)\n               else:\n                  if to rank <= 7.5 AND checkmate <= 0.5 AND forward steps > -4 AND material at risk where it stands <= 4.5:\n                     -> 0.25  (n 881)\n                  else:\n                     -> 0.56  (n 52)\n         else:\n            -> 0.06  (n 3963)\n      else:\n         if at least 2 of [most material we have in danger <= 0.5; piece is in danger where it stands > 0.5; distance from centre: change <= 0.5; distance to their king after <= 2.5]:\n            if at least 3 of [distance to their king after > 3.5; destination attacked by their pawn <= 0.5; moves a bishop <= 0.5; change in distance to their king > 0.5]:\n               if at least 3 of [most material we have in danger <= 0.5; moves a knight <= 0.5; to file distance from edge <= 0.5; attackers of destination: theirs <= 1.5]:\n                  -> -0.00  (n 9602)\n               else:\n                  -> 0.08  (n 781)\n            else:\n               -> 0.06  (n 3384)\n         else:\n            -> -0.03  (n 9979)\n   else:\n      if at least 3 of [exchange result (SEE) > -2; piece is in danger where it stands > 0.5; most valuable piece we leave in danger <= 2.5; to file distance from edge > 1.5]:\n         if at least 2 of [best enemy target after the move <= 2; gain below the best exchange > 2; saves another piece from danger <= 0.5; total material > 75]:\n            -> -0.03  (n 7208)\n         else:\n            -> 0.08  (n 782)\n      else:\n         -> -0.06  (n 19019)\nelse:\n   if at least 2 of [gain below the best exchange <= 0.5; recaptures or trades equal > 0.5; most valuable piece we leave in danger <= 2.5; best safe threat after the move > 5]:\n      if at least 3 of [best exchange available (any move) > 0.5; saves another piece from danger > 0.5; number of legal moves > 12.5; gain below the best exchange <= 0.5]:\n         -> 0.39  (n 612)\n      else:\n         if at least 2 of [most material we have in danger > 2; distance to their king after > 2.5; most valuable piece we leave in danger > 0.5; distance from centre: change > 1.5]:\n            -> 0.17  (n 509)\n         else:\n            -> 0.30  (n 855)\n   else:\n      -> 0.10  (n 744)\n",
+  "TREPAN 16": "if at least 3 of [loses material (SEE < 0) > 0.5; value captured <= 0.5; castles <= 0.5; piece is attacked by something cheaper <= 0.5]:\n   if loses material (SEE < 0) <= 0.5 AND to rank > 1.5 AND most valuable piece we leave in danger <= 0.5:\n      if at least 2 of [best enemy target after the move > 2; distance from centre: change <= -1.5; saves another piece from danger > 0.5; best safe threat after the move > -4]:\n         if at least 2 of [moves a pawn > 0.5; moves a knight > 0.5; gives check > 0.5; change in distance to their king <= 0.5]:\n            if at least 2 of [most material we have in danger > 2; best enemy target after the move <= 4; gain below the best exchange > 2; distance from centre: change > 1.5]:\n               -> 0.07  (n 416, +605 queried)\n            else:\n               if distance from centre: change > -1.5 AND distance to their king after > 1.5 AND piece is in danger where it stands <= 0.5 AND checkmate <= 0.5:\n                  -> 0.15  (n 1324, +1676 queried)\n               else:\n                  -> 0.26  (n 822, +1164 queried)\n         else:\n            -> 0.06  (n 3963)\n      else:\n         if at least 2 of [most material we have in danger <= 0.5; piece is in danger where it stands > 0.5; distance from centre: change <= 0.5; distance to their king after <= 2.5]:\n            if at least 3 of [distance to their king after > 3.5; destination attacked by their pawn <= 0.5; moves a bishop <= 0.5; change in distance to their king > 0.5]:\n               if at least 3 of [most material we have in danger <= 0.5; moves a knight <= 0.5; to file distance from edge <= 0.5; attackers of destination: theirs <= 1.5]:\n                  if at least 3 of [moves a pawn <= 0.5; to file distance from edge <= 2.5; passed pawn move <= 0.5; most material we have in danger <= 0.5]:\n                     -> -0.00  (n 9247)\n                  else:\n                     -> 0.11  (n 355, +541 queried)\n               else:\n                  -> 0.08  (n 781, +1076 queried)\n            else:\n               -> 0.06  (n 3384)\n         else:\n            -> -0.03  (n 9979)\n   else:\n      if at least 3 of [exchange result (SEE) > -2; piece is in danger where it stands > 0.5; most valuable piece we leave in danger <= 2.5; to file distance from edge > 1.5]:\n         if at least 2 of [best enemy target after the move <= 2; gain below the best exchange > 2; saves another piece from danger <= 0.5; total material > 75]:\n            -> -0.03  (n 7208)\n         else:\n            -> 0.07  (n 782, +1202 queried)\n      else:\n         if at least 2 of [exchange result (SEE) > -2; value captured > 0.5; number of legal moves > 43.5; exchange result (SEE) > -6]:\n            -> -0.05  (n 9740)\n         else:\n            -> -0.08  (n 9279)\nelse:\n   if at least 2 of [gain below the best exchange > 0.5; recaptures or trades equal <= 0.5; most valuable piece we leave in danger > 2.5; we are in check > 0.5]:\n      -> 0.12  (n 807, +1156 queried)\n   else:\n      if at least 3 of [best exchange available (any move) <= 0.5; gain below the best exchange > 0.5; value captured <= 4; saves another piece from danger <= 0.5]:\n         -> 0.26  (n 1228, +1516 queried)\n      else:\n         -> 0.40  (n 685, +1053 queried)\n",
+  "9M minus 1M": "|--- castles <= 0.5\n|   |--- exchange result (SEE) <= 0.5\n|   |   |--- value captured <= 4.0\n|   |   |   |--- value: [0.0]\n|   |   |--- value captured >  4.0\n|   |   |   |--- gain in mobility of the piece <= 2.5\n|   |   |   |   |--- forward steps <= 0.5\n|   |   |   |   |   |--- value: [-0.0]\n|   |   |   |   |--- forward steps >  0.5\n|   |   |   |   |   |--- value: [0.0]\n|   |   |   |--- gain in mobility of the piece >  2.5\n|   |   |   |   |--- to file distance from edge <= 2.5\n|   |   |   |   |   |--- value: [-0.0]\n|   |   |   |   |--- to file distance from edge >  2.5\n|   |   |   |   |   |--- value: [-0.1]\n|   |--- exchange result (SEE) >  0.5\n|   |   |--- their mobility after the move <= 3.5\n|   |   |   |--- value: [0.0]\n|   |   |--- their mobility after the move >  3.5\n|   |   |   |--- best safe threat after the move <= 1.5\n|   |   |   |   |--- total material <= 77.5\n|   |   |   |   |   |--- value: [-0.0]\n|   |   |   |   |--- total material >  77.5\n|   |   |   |   |   |--- value: [0.0]\n|   |   |   |--- best safe threat after the move >  1.5\n|   |   |   |   |--- from rank <= 4.5\n|   |   |   |   |   |--- value of the moving piece <= 4.0\n|   |   |   |   |   |   |--- value: [-0.0]\n|   |   |   |   |   |--- value of the moving piece >  4.0\n|   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |--- from rank >  4.5\n|   |   |   |   |   |--- best exchange available (any move) <= 1.5\n|   |   |   |   |   |   |--- value: [-0.1]\n|   |   |   |   |   |--- best exchange available (any move) >  1.5\n|   |   |   |   |   |   |--- value: [-0.0]\n|--- castles >  0.5\n|   |--- gain in mobility of the piece <= -0.5\n|   |   |--- most material we have in danger <= 0.5\n|   |   |   |--- defenders of destination: ours <= 1.5\n|   |   |   |   |--- value: [-0.0]\n|   |   |   |--- defenders of destination: ours >  1.5\n|   |   |   |   |--- value: [-0.0]\n|   |   |--- most material we have in danger >  0.5\n|   |   |   |--- value: [-0.0]\n|   |--- gain in mobility of the piece >  -0.5\n|   |   |--- value: [0.0]\n",
+  "9M minus SF": "|--- best safe threat after the move <= 1.5\n|   |--- value captured <= 0.5\n|   |   |--- distance from centre: change <= -0.5\n|   |   |   |--- moves a knight <= 0.5\n|   |   |   |   |--- total material <= 9.5\n|   |   |   |   |   |--- moves a king <= 0.5\n|   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |   |--- moves a king >  0.5\n|   |   |   |   |   |   |--- value: [0.1]\n|   |   |   |   |--- total material >  9.5\n|   |   |   |   |   |--- value: [0.0]\n|   |   |   |--- moves a knight >  0.5\n|   |   |   |   |--- gain below the best exchange <= 0.5\n|   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |--- gain below the best exchange >  0.5\n|   |   |   |   |   |--- value: [0.0]\n|   |   |--- distance from centre: change >  -0.5\n|   |   |   |--- castles <= 0.5\n|   |   |   |   |--- best enemy target after the move <= 0.5\n|   |   |   |   |   |--- passed pawn move <= 0.5\n|   |   |   |   |   |   |--- distance to their king after <= 2.5\n|   |   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |   |   |--- distance to their king after >  2.5\n|   |   |   |   |   |   |   |--- their mobility after the move <= 22.5\n|   |   |   |   |   |   |   |   |--- value: [-0.0]\n|   |   |   |   |   |   |   |--- their mobility after the move >  22.5\n|   |   |   |   |   |   |   |   |--- value: [-0.0]\n|   |   |   |   |   |--- passed pawn move >  0.5\n|   |   |   |   |   |   |--- value: [0.0]\n|   |   |   |   |--- best enemy target after the move >  0.5\n|   |   |   |   |   |--- value: [-0.0]\n|   |   |   |--- castles >  0.5\n|   |   |   |   |--- value: [0.1]\n|   |--- value captured >  0.5\n|   |   |--- exchange result (SEE) <= -0.5\n|   |   |   |--- value: [0.0]\n|   |   |--- exchange result (SEE) >  -0.5\n|   |   |   |--- value: [0.1]\n|--- best safe threat after the move >  1.5\n|   |--- their mobility after the move <= 3.5\n|   |   |--- value: [0.1]\n|   |--- their mobility after the move >  3.5\n|   |   |--- passed pawn move <= 0.5\n|   |   |   |--- value: [0.0]\n|   |   |--- passed pawn move >  0.5\n|   |   |   |--- value: [0.1]\n"
+ },
+ "TREPAN conditions": 59,
+ "models": {
+  "9M | tree 4": {
+   "top-1 with 9M": 0.2421,
+   "top-1 with 1M": 0.2411,
+   "top-1 with SF": 0.2198,
+   "order with 9M": 0.693,
+   "order with 1M": 0.6973,
+   "order with SF": 0.6741,
+   "R2": 0.1424
+  },
+  "9M | tree 8": {
+   "top-1 with 9M": 0.2683,
+   "top-1 with 1M": 0.2691,
+   "top-1 with SF": 0.2454,
+   "order with 9M": 0.7735,
+   "order with 1M": 0.7772,
+   "order with SF": 0.7462,
+   "R2": 0.2004
+  },
+  "9M | tree 16": {
+   "top-1 with 9M": 0.3064,
+   "top-1 with 1M": 0.3087,
+   "top-1 with SF": 0.2686,
+   "order with 9M": 0.7938,
+   "order with 1M": 0.7974,
+   "order with SF": 0.7616,
+   "R2": 0.2388
+  },
+  "9M | tree 32": {
+   "top-1 with 9M": 0.3219,
+   "top-1 with 1M": 0.3202,
+   "top-1 with SF": 0.2779,
+   "order with 9M": 0.8195,
+   "order with 1M": 0.8232,
+   "order with SF": 0.7841,
+   "R2": 0.2716
+  },
+  "9M | tree 64": {
+   "top-1 with 9M": 0.3488,
+   "top-1 with 1M": 0.351,
+   "top-1 with SF": 0.2967,
+   "order with 9M": 0.8353,
+   "order with 1M": 0.8383,
+   "order with SF": 0.7985,
+   "R2": 0.303
+  },
+  "9M | tree 256": {
+   "top-1 with 9M": 0.3697,
+   "top-1 with 1M": 0.3767,
+   "top-1 with SF": 0.3166,
+   "order with 9M": 0.8497,
+   "order with 1M": 0.8531,
+   "order with SF": 0.8125,
+   "R2": 0.3401
+  },
+  "9M | linear": {
+   "top-1 with 9M": 0.3196,
+   "top-1 with 1M": 0.3272,
+   "top-1 with SF": 0.2762,
+   "order with 9M": 0.8333,
+   "order with 1M": 0.8369,
+   "order with SF": 0.7974,
+   "R2": 0.2419
+  },
+  "9M | boosted": {
+   "top-1 with 9M": 0.4188,
+   "top-1 with 1M": 0.4176,
+   "top-1 with SF": 0.3468,
+   "order with 9M": 0.8781,
+   "order with 1M": 0.8822,
+   "order with SF": 0.8384,
+   "R2": 0.4069
+  },
+  "9M | tree 16, moves shuffled": {
+   "top-1 with 9M": 0.0925,
+   "top-1 with 1M": 0.0932,
+   "top-1 with SF": 0.0985,
+   "order with 9M": 0.5108,
+   "order with 1M": 0.5111,
+   "order with SF": 0.5011,
+   "R2": -0.0005
+  },
+  "1M | tree 4": {
+   "top-1 with 9M": 0.2421,
+   "top-1 with 1M": 0.2411,
+   "top-1 with SF": 0.2198,
+   "order with 9M": 0.693,
+   "order with 1M": 0.6973,
+   "order with SF": 0.6741,
+   "R2": 0.1457
+  },
+  "1M | tree 8": {
+   "top-1 with 9M": 0.2626,
+   "top-1 with 1M": 0.2646,
+   "top-1 with SF": 0.2397,
+   "order with 9M": 0.7727,
+   "order with 1M": 0.7761,
+   "order with SF": 0.7458,
+   "R2": 0.2044
+  },
+  "1M | tree 16": {
+   "top-1 with 9M": 0.3064,
+   "top-1 with 1M": 0.3087,
+   "top-1 with SF": 0.2686,
+   "order with 9M": 0.7938,
+   "order with 1M": 0.7974,
+   "order with SF": 0.7616,
+   "R2": 0.244
+  },
+  "1M | tree 32": {
+   "top-1 with 9M": 0.3245,
+   "top-1 with 1M": 0.3234,
+   "top-1 with SF": 0.2785,
+   "order with 9M": 0.817,
+   "order with 1M": 0.8212,
+   "order with SF": 0.779,
+   "R2": 0.277
+  },
+  "1M | tree 64": {
+   "top-1 with 9M": 0.354,
+   "top-1 with 1M": 0.3577,
+   "top-1 with SF": 0.2973,
+   "order with 9M": 0.8341,
+   "order with 1M": 0.8369,
+   "order with SF": 0.796,
+   "R2": 0.308
+  },
+  "1M | tree 256": {
+   "top-1 with 9M": 0.3759,
+   "top-1 with 1M": 0.376,
+   "top-1 with SF": 0.3153,
+   "order with 9M": 0.8506,
+   "order with 1M": 0.8551,
+   "order with SF": 0.8133,
+   "R2": 0.3469
+  },
+  "1M | linear": {
+   "top-1 with 9M": 0.3192,
+   "top-1 with 1M": 0.3264,
+   "top-1 with SF": 0.2762,
+   "order with 9M": 0.8334,
+   "order with 1M": 0.8369,
+   "order with SF": 0.7974,
+   "R2": 0.2481
+  },
+  "1M | boosted": {
+   "top-1 with 9M": 0.4154,
+   "top-1 with 1M": 0.4174,
+   "top-1 with SF": 0.3416,
+   "order with 9M": 0.8778,
+   "order with 1M": 0.8818,
+   "order with SF": 0.8374,
+   "R2": 0.4094
+  },
+  "1M | tree 16, moves shuffled": {
+   "top-1 with 9M": 0.0843,
+   "top-1 with 1M": 0.085,
+   "top-1 with SF": 0.0925,
+   "order with 9M": 0.4856,
+   "order with 1M": 0.4856,
+   "order with SF": 0.4924,
+   "R2": -0.002
+  },
+  "SF | tree 4": {
+   "top-1 with 9M": 0.2349,
+   "top-1 with 1M": 0.2352,
+   "top-1 with SF": 0.2197,
+   "order with 9M": 0.6817,
+   "order with 1M": 0.6843,
+   "order with SF": 0.6735,
+   "R2": 0.1295
+  },
+  "SF | tree 8": {
+   "top-1 with 9M": 0.288,
+   "top-1 with 1M": 0.2903,
+   "top-1 with SF": 0.2554,
+   "order with 9M": 0.7572,
+   "order with 1M": 0.7613,
+   "order with SF": 0.7307,
+   "R2": 0.1626
+  },
+  "SF | tree 16": {
+   "top-1 with 9M": 0.3072,
+   "top-1 with 1M": 0.31,
+   "top-1 with SF": 0.2718,
+   "order with 9M": 0.7887,
+   "order with 1M": 0.7916,
+   "order with SF": 0.7626,
+   "R2": 0.1879
+  },
+  "SF | tree 32": {
+   "top-1 with 9M": 0.3129,
+   "top-1 with 1M": 0.3123,
+   "top-1 with SF": 0.2831,
+   "order with 9M": 0.8114,
+   "order with 1M": 0.8138,
+   "order with SF": 0.7843,
+   "R2": 0.2128
+  },
+  "SF | tree 64": {
+   "top-1 with 9M": 0.3321,
+   "top-1 with 1M": 0.3337,
+   "top-1 with SF": 0.2982,
+   "order with 9M": 0.825,
+   "order with 1M": 0.8292,
+   "order with SF": 0.7946,
+   "R2": 0.2322
+  },
+  "SF | tree 256": {
+   "top-1 with 9M": 0.3559,
+   "top-1 with 1M": 0.3546,
+   "top-1 with SF": 0.3091,
+   "order with 9M": 0.841,
+   "order with 1M": 0.8456,
+   "order with SF": 0.8124,
+   "R2": 0.2546
+  },
+  "SF | linear": {
+   "top-1 with 9M": 0.3292,
+   "top-1 with 1M": 0.336,
+   "top-1 with SF": 0.2866,
+   "order with 9M": 0.8325,
+   "order with 1M": 0.8361,
+   "order with SF": 0.8007,
+   "R2": 0.1862
+  },
+  "SF | boosted": {
+   "top-1 with 9M": 0.4122,
+   "top-1 with 1M": 0.417,
+   "top-1 with SF": 0.3542,
+   "order with 9M": 0.8711,
+   "order with 1M": 0.873,
+   "order with SF": 0.8358,
+   "R2": 0.2973
+  },
+  "SF | tree 16, moves shuffled": {
+   "top-1 with 9M": 0.1002,
+   "top-1 with 1M": 0.0989,
+   "top-1 with SF": 0.1061,
+   "order with 9M": 0.5185,
+   "order with 1M": 0.5213,
+   "order with SF": 0.5125,
+   "R2": -0.0001
+  },
+  "9M | TREPAN 16, no queries": {
+   "top-1 with 9M": 0.3286,
+   "top-1 with 1M": 0.328,
+   "top-1 with SF": 0.285,
+   "order with 9M": 0.81,
+   "order with 1M": 0.8134,
+   "order with SF": 0.777,
+   "R2": 0.2746
+  },
+  "9M | TREPAN 16": {
+   "top-1 with 9M": 0.3264,
+   "top-1 with 1M": 0.3241,
+   "top-1 with SF": 0.2787,
+   "order with 9M": 0.8176,
+   "order with 1M": 0.8209,
+   "order with SF": 0.7842,
+   "R2": 0.2841
+  },
+  "9M | tree, equal conditions": {
+   "top-1 with 9M": 0.3462,
+   "top-1 with 1M": 0.3463,
+   "top-1 with SF": 0.2957,
+   "order with 9M": 0.834,
+   "order with 1M": 0.837,
+   "order with SF": 0.7969,
+   "R2": 0.3005
+  }
+ },
+ "oracles against each other": {
+  "9M vs 1M": [
+   0.852,
+   0.9878
+  ],
+  "9M vs SF": [
+   0.5608,
+   0.9312
+  ],
+  "1M vs SF": [
+   0.5448,
+   0.9274
+  ]
+ },
+ "specificity": {
+  "9M against 1M": {
+   "pairs": 145,
+   "positions": 81,
+   "9M | tree 16 sides with the 9M": [
+    0.358,
+    0.25,
+    0.48,
+    "decided 0.85"
+   ],
+   "9M | tree 64 sides with the 9M": [
+    0.36,
+    0.261,
+    0.473,
+    "decided 0.94"
+   ],
+   "9M | linear sides with the 9M": [
+    0.434,
+    0.34,
+    0.547,
+    "decided 1.0"
+   ],
+   "9M | boosted sides with the 9M": [
+    0.421,
+    0.323,
+    0.534,
+    "decided 1.0"
+   ],
+   "1M | tree 16 sides with the 9M": [
+    0.358,
+    0.25,
+    0.48,
+    "decided 0.85"
+   ],
+   "1M | tree 64 sides with the 9M": [
+    0.368,
+    0.273,
+    0.479,
+    "decided 0.94"
+   ],
+   "1M | linear sides with the 9M": [
+    0.421,
+    0.321,
+    0.535,
+    "decided 1.0"
+   ],
+   "1M | boosted sides with the 9M": [
+    0.441,
+    0.34,
+    0.555,
+    "decided 1.0"
+   ],
+   "SF | tree 16 sides with the 9M": [
+    0.339,
+    0.228,
+    0.454,
+    "decided 0.81"
+   ],
+   "SF | tree 64 sides with the 9M": [
+    0.363,
+    0.259,
+    0.487,
+    "decided 0.93"
+   ],
+   "SF | linear sides with the 9M": [
+    0.407,
+    0.3,
+    0.524,
+    "decided 1.0"
+   ],
+   "SF | boosted sides with the 9M": [
+    0.372,
+    0.268,
+    0.485,
+    "decided 1.0"
+   ],
+   "9M | TREPAN 16 sides with the 9M": [
+    0.397,
+    0.288,
+    0.515,
+    "decided 0.9"
+   ]
+  },
+  "9M against Stockfish": {
+   "pairs": 3335,
+   "positions": 528,
+   "9M | tree 16 sides with the 9M": [
+    0.669,
+    0.615,
+    0.724,
+    "decided 0.84"
+   ],
+   "9M | tree 64 sides with the 9M": [
+    0.702,
+    0.654,
+    0.744,
+    "decided 0.94"
+   ],
+   "9M | linear sides with the 9M": [
+    0.712,
+    0.674,
+    0.748,
+    "decided 1.0"
+   ],
+   "9M | boosted sides with the 9M": [
+    0.714,
+    0.668,
+    0.757,
+    "decided 1.0"
+   ],
+   "1M | tree 16 sides with the 9M": [
+    0.669,
+    0.615,
+    0.724,
+    "decided 0.84"
+   ],
+   "1M | tree 64 sides with the 9M": [
+    0.689,
+    0.639,
+    0.733,
+    "decided 0.93"
+   ],
+   "1M | linear sides with the 9M": [
+    0.715,
+    0.676,
+    0.75,
+    "decided 1.0"
+   ],
+   "1M | boosted sides with the 9M": [
+    0.722,
+    0.677,
+    0.762,
+    "decided 1.0"
+   ],
+   "SF | tree 16 sides with the 9M": [
+    0.659,
+    0.601,
+    0.712,
+    "decided 0.78"
+   ],
+   "SF | tree 64 sides with the 9M": [
+    0.644,
+    0.588,
+    0.693,
+    "decided 0.9"
+   ],
+   "SF | linear sides with the 9M": [
+    0.668,
+    0.625,
+    0.709,
+    "decided 1.0"
+   ],
+   "SF | boosted sides with the 9M": [
+    0.668,
+    0.62,
+    0.714,
+    "decided 1.0"
+   ],
+   "9M | TREPAN 16 sides with the 9M": [
+    0.688,
+    0.636,
+    0.731,
+    "decided 0.88"
+   ]
+  }
+ },
+ "contrast": {
+  "9M minus 1M": {
+   "tree 16": -0.0013,
+   "tree 64": -0.0039,
+   "boosted": -0.0004,
+   "tree 16, target shuffled": -0.0008
+  },
+  "9M minus SF": {
+   "tree 16": 0.0243,
+   "tree 64": 0.0273,
+   "boosted": 0.0418,
+   "tree 16, target shuffled": -0.0007
+  }
+ },
+ "edits": {
+  "pairs": 4870,
+  "9M | tree 16": {
+   "correlation": 0.241,
+   "tree predicts a change": 0.102,
+   "correlation where it does": 0.49
+  },
+  "9M | TREPAN 16": {
+   "correlation": 0.257,
+   "tree predicts a change": 0.11,
+   "correlation where it does": 0.523
+  },
+  "9M | tree 64": {
+   "correlation": 0.248,
+   "tree predicts a change": 0.141,
+   "correlation where it does": 0.47
+  },
+  "9M | boosted": {
+   "correlation": 0.287,
+   "tree predicts a change": 0.97,
+   "correlation where it does": 0.289
+  },
+  "1M | tree 16": {
+   "correlation": 0.24,
+   "tree predicts a change": 0.102,
+   "correlation where it does": 0.489
+  },
+  "SF | tree 16": {
+   "correlation": 0.239,
+   "tree predicts a change": 0.097,
+   "correlation where it does": 0.492
+  }
+ },
+ "stability": {
+  "root facts": [
+   "best safe threat after the move",
+   "exchange result (SEE)",
+   "exchange result (SEE)",
+   "exchange result (SEE)",
+   "best safe threat after the move",
+   "exchange result (SEE)",
+   "exchange result (SEE)",
+   "exchange result (SEE)",
+   "exchange result (SEE)",
+   "exchange result (SEE)"
+  ],
+  "overlap of facts (Jaccard)": 0.686,
+  "correlation of predictions": 0.966
+ }
+}

@@ -1,11 +1,13 @@
 """Question B: do readable trees of the network's move preferences say anything about this network? Design: experiments/trees/DESIGN.md
 
     PYTHONPATH=. python tools/tree_moves.py data DATA.npz        9M, 1M and Stockfish 16 (depth 8) on every legal move
-    PYTHONPATH=. python tools/tree_moves.py fit  DATA.npz OUT.json
+    PYTHONPATH=. python tools/tree_moves.py fit  DATA.npz OUT.json [centred]
 """
 import json, sys, time
 import numpy as np
 from joblib import Parallel, delayed
+
+CENTRE = "centred" in sys.argv  # exploratory: subtract each position's mean from the target, so that no split is spent on how many moves there are
 
 def feats(b, a):
     from tools.hooked import board_of
@@ -62,13 +64,15 @@ def fit(path):
         ok = ~np.isin(D[n + "_p"], bad)
         for k in [k for k in D if k.startswith(n + "_") and "edit" not in k]: D[k] = D[k][ok]
     print("positions left out (no engine score):", {n: len(b) for n, b in nan.items()}, flush=True); rng = np.random.default_rng(0); W = ("9M", "1M", "SF"); L = {n: {"9M": D[n + "_9M"], "1M": D[n + "_1M"], "SF": D.get(n + "_cp")} for n in ("dev", "test", "dev_edit", "test_edit")}
-    X, Xt, p, pt = D["dev_X"], D["test_X"], D["dev_p"], D["test_p"]; Y = {n: {w: target(v, D[n + "_p"]) for w, v in L[n].items() if v is not None} for n in L}; cart = lambda k: DecisionTreeRegressor(max_leaf_nodes=k, min_samples_leaf=50, random_state=0); r2 = lambda y, q: float(1 - ((y - q) ** 2).sum() / ((y - y.mean()) ** 2).sum())
+    X, Xt, p, pt = D["dev_X"], D["test_X"], D["dev_p"], D["test_p"]; Y = {n: {w: target(v, D[n + "_p"]) for w, v in L[n].items() if v is not None} for n in L}; Yo = Y["test"]
+    if CENTRE: Y = {n: {w: v - (np.bincount(D[n + "_p"], v) / np.maximum(np.bincount(D[n + "_p"]), 1))[D[n + "_p"]] for w, v in Y[n].items()} for n in Y}
+    cart = lambda k: DecisionTreeRegressor(max_leaf_nodes=k, min_samples_leaf=50, random_state=0); r2 = lambda y, q: float(1 - ((y - q) ** 2).sum() / ((y - y.mean()) ** 2).sum())
     st = np.flatnonzero(np.r_[True, pt[1:] != pt[:-1]]); grp = np.split(np.arange(len(pt)), st[1:]); mean_ci = lambda v, n=1000: [float(v.mean())] + [float(x) for x in np.quantile(np.random.default_rng(1).choice(v, (n, len(v))).mean(1), (.025, .975))]
     # pairs of moves from the same test position
     I, J = map(np.concatenate, zip(*[(g[a], g[b]) for g in grp for a, b in [np.triu_indices(len(g), 1)]]))
     def order(q, w):  # share of pairs with one of the oracle's top three that are ordered like the oracle; ties count half
-        y = Y["test"][w]; k = (np.maximum(y[I], y[J]) >= 1 / np.log2(4) - 1e-9) & (y[I] != y[J]); d = np.sign(q[I] - q[J])[k] * np.sign(y[I] - y[J])[k]; return float(((d + 1) / 2).mean())
-    def top1(q, w): y = Y["test"][w]; return float(np.mean([np.mean(y[g][q[g] >= q[g].max() - 1e-12] == y[g].max()) for g in grp]))
+        y = Yo[w]; k = (np.maximum(y[I], y[J]) >= 1 / np.log2(4) - 1e-9) & (y[I] != y[J]); d = np.sign(q[I] - q[J])[k] * np.sign(y[I] - y[J])[k]; return float(((d + 1) / 2).mean())
+    def top1(q, w): y = Yo[w]; return float(np.mean([np.mean(y[g][q[g] >= q[g].max() - 1e-12] == y[g].max()) for g in grp]))
     M, out = {}, {"positions": {n: len(np.unique(D[n + "_p"])) for n in L}, "random move top-1": float(np.mean([1 / len(g) for g in grp]))}
     m, s = X.mean(0), X.std(0) + 1e-6
     for w in W:
