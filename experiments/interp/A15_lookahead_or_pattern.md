@@ -22,3 +22,17 @@ If leak ≤ 40% also holds for *deeper*, the network goes beyond local geometry.
 **Route.** Put the original residual of R's to-square into the rescue run (after layers 3–9) and compare the drop for M and for same-piece M′.
 
 What this cannot settle: whether anything like playing the moves out happens inside. It tests whether the answer is specific to the move.
+
+---
+
+## A15b. Design of a fresh sample for *deeper* twins (written after the A15 result below was seen, before any A15b network measurement)
+
+A15's *deeper* split passes its rule on the mean but not convincingly: 63 cases, median near 0, M moves more than its twin in 56% (43–67%),
+and the subset where R is harmless if M is skipped is not distinguishable from 0. Adding to that sample after seeing it would not be fair, so:
+
+- **New positions**: the 10,000 `test` rows and the 5,000 `dev` rows A14 did not use (`reserve` stays untouched).
+- **Cases built around the twin** (`tools/deeper_data.py`): one *deeper* same-piece twin T per case; the edit must lift M by ≥ 0.15 and move T by < 0.05, the control must move neither.
+- **Beyond local geometry** if, in both models, all three hold: M − T above 0 (95% interval); leak ≤ 40% with the interval's upper end below 75%; M rises more than T in
+  over half of the cases (interval above 50%).
+- **Not shown** if M − T includes 0 or leak ≥ 75%. Anything else: *partly*.
+- The same numbers are reported for the strict subset (R harmless if M is skipped, not in check). A15 and A15b are not pooled.

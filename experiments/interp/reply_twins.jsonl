@@ -1,0 +1,561 @@
+{"row": 91123, "same": [], "other": [], "threat": ["legal", 0.413]}
+{"row": 117085, "same": [{"m": 3494, "geometric": true, "gain": 0.329}], "other": [], "threat": ["legal", -0.158]}
+{"row": 96478, "same": [], "other": [], "threat": ["legal", 0.275]}
+{"row": 71866, "same": [{"m": 258, "geometric": true, "gain": 0.149}], "other": [{"m": 391, "geometric": false, "gain": 0.147}], "threat": ["legal", -0.403]}
+{"row": 39375, "same": [{"m": 1959, "geometric": false, "gain": 0.335}, {"m": 1941, "geometric": true, "gain": 0.348}], "other": [], "threat": ["in check", 9.0]}
+{"row": 46385, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 116244, "same": [], "other": [], "threat": ["legal", 0.373]}
+{"row": 107924, "same": [], "other": [], "threat": ["legal", 0.244]}
+{"row": 63891, "same": [], "other": [{"m": 398, "geometric": false, "gain": 0.141}], "threat": ["legal", 0.171]}
+{"row": 52024, "same": [], "other": [], "threat": ["legal", 0.3]}
+{"row": 90681, "same": [{"m": 1356, "geometric": false, "gain": 0.191}], "other": [{"m": 324, "geometric": false, "gain": 0.199}, {"m": 1, "geometric": false, "gain": 0.21}], "threat": ["legal", -0.085]}
+{"row": 35087, "same": [], "other": [], "threat": ["legal", 0.653]}
+{"row": 104370, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 33945, "same": [{"m": 324, "geometric": false, "gain": 0.199}], "other": [], "threat": ["legal", 0.0]}
+{"row": 55691, "same": [], "other": [], "threat": ["legal", -0.273]}
+{"row": 65580, "same": [], "other": [], "threat": ["legal", 0.188]}
+{"row": 101855, "same": [{"m": 651, "geometric": false, "gain": 0.222}], "other": [], "threat": ["legal", 0.41]}
+{"row": 70992, "same": [], "other": [], "threat": ["legal", 0.244]}
+{"row": 102370, "same": [{"m": 1210, "geometric": true, "gain": 0.343}], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 49367, "same": [], "other": [{"m": 1749, "geometric": true, "gain": 0.162}], "threat": ["legal", 0.248]}
+{"row": 82443, "same": [], "other": [{"m": 853, "geometric": true, "gain": 0.247}], "threat": ["legal", 0.411]}
+{"row": 111257, "same": [], "other": [], "threat": ["legal", -0.011]}
+{"row": 41705, "same": [], "other": [], "threat": ["legal", 0.462]}
+{"row": 59262, "same": [], "other": [{"m": 1749, "geometric": true, "gain": 0.223}], "threat": ["legal", 0.261]}
+{"row": 67238, "same": [], "other": [], "threat": ["legal", 0.265]}
+{"row": 103347, "same": [{"m": 204, "geometric": true, "gain": 0.459}], "other": [], "threat": ["legal", 0.539]}
+{"row": 95330, "same": [], "other": [{"m": 1610, "geometric": true, "gain": 0.172}], "threat": ["legal", 0.463]}
+{"row": 84804, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 82455, "same": [], "other": [], "threat": ["legal", 0.428]}
+{"row": 52829, "same": [], "other": [], "threat": ["legal", 0.37]}
+{"row": 44460, "same": [], "other": [{"m": 1810, "geometric": false, "gain": 0.251}], "threat": ["legal", -0.056]}
+{"row": 96961, "same": [{"m": 4094, "geometric": true, "gain": 0.458}], "other": [], "threat": ["legal", 0.47]}
+{"row": 78947, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 96826, "same": [], "other": [], "threat": ["legal", 0.231]}
+{"row": 60775, "same": [], "other": [], "threat": ["legal", 0.425]}
+{"row": 67263, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 77734, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 82673, "same": [], "other": [], "threat": ["legal", 0.443]}
+{"row": 118549, "same": [], "other": [], "threat": ["legal", 0.391]}
+{"row": 97026, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 60159, "same": [], "other": [], "threat": ["legal", 0.149]}
+{"row": 90015, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 103678, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 96851, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 86456, "same": [], "other": [], "threat": ["legal", 0.417]}
+{"row": 47658, "same": [], "other": [{"m": 139, "geometric": true, "gain": 0.155}, {"m": 131, "geometric": true, "gain": 0.15}], "threat": ["illegal before M", 0.0]}
+{"row": 38162, "same": [], "other": [], "threat": ["legal", 0.307]}
+{"row": 45101, "same": [], "other": [], "threat": ["legal", 0.468]}
+{"row": 98872, "same": [{"m": 1178, "geometric": true, "gain": 0.661}], "other": [], "threat": ["legal", 0.703]}
+{"row": 92693, "same": [], "other": [], "threat": ["legal", 0.221]}
+{"row": 50132, "same": [], "other": [], "threat": ["legal", 0.179]}
+{"row": 39472, "same": [{"m": 3730, "geometric": true, "gain": 0.647}], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 102092, "same": [], "other": [], "threat": ["legal", -0.479]}
+{"row": 89548, "same": [], "other": [], "threat": ["legal", 0.345]}
+{"row": 44894, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 98973, "same": [{"m": 1698, "geometric": false, "gain": 0.251}], "other": [{"m": 528, "geometric": false, "gain": 0.327}], "threat": ["legal", 0.366]}
+{"row": 98279, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 115466, "same": [], "other": [], "threat": ["legal", 0.468]}
+{"row": 60575, "same": [], "other": [{"m": 216, "geometric": true, "gain": 0.405}], "threat": ["legal", -0.199]}
+{"row": 50053, "same": [], "other": [], "threat": ["legal", 0.41]}
+{"row": 38226, "same": [], "other": [{"m": 405, "geometric": true, "gain": 0.254}, {"m": 80, "geometric": false, "gain": 0.149}], "threat": ["legal", 0.0]}
+{"row": 95632, "same": [{"m": 796, "geometric": true, "gain": 0.17}], "other": [{"m": 82, "geometric": false, "gain": 0.202}, {"m": 983, "geometric": true, "gain": 0.158}], "threat": ["legal", -0.032]}
+{"row": 64203, "same": [], "other": [], "threat": ["legal", 0.616]}
+{"row": 71927, "same": [], "other": [], "threat": ["legal", 0.344]}
+{"row": 97069, "same": [{"m": 1812, "geometric": true, "gain": 0.298}, {"m": 1811, "geometric": true, "gain": 0.319}], "other": [], "threat": ["in check", 9.0]}
+{"row": 96004, "same": [], "other": [{"m": 674, "geometric": true, "gain": 0.254}], "threat": ["legal", 0.324]}
+{"row": 45812, "same": [], "other": [], "threat": ["legal", 0.204]}
+{"row": 66981, "same": [{"m": 1757, "geometric": true, "gain": 0.555}, {"m": 1764, "geometric": true, "gain": 0.534}], "other": [{"m": 1423, "geometric": false, "gain": 0.456}, {"m": 1438, "geometric": false, "gain": 0.512}], "threat": ["legal", 0.334]}
+{"row": 61873, "same": [], "other": [{"m": 131, "geometric": true, "gain": 0.153}], "threat": ["legal", 0.173]}
+{"row": 68810, "same": [{"m": 326, "geometric": true, "gain": 0.125}], "other": [{"m": 724, "geometric": true, "gain": 0.826}, {"m": 718, "geometric": true, "gain": 0.769}], "threat": ["legal", 1.0]}
+{"row": 96305, "same": [{"m": 2528, "geometric": true, "gain": 0.311}, {"m": 2517, "geometric": false, "gain": 0.199}, {"m": 2508, "geometric": false, "gain": 0.298}, {"m": 2499, "geometric": false, "gain": 0.268}], "other": [], "threat": ["legal", 0.411]}
+{"row": 100748, "same": [], "other": [], "threat": ["legal", 0.327]}
+{"row": 76672, "same": [], "other": [{"m": 1942, "geometric": true, "gain": 0.208}], "threat": ["legal", 0.44]}
+{"row": 38903, "same": [], "other": [], "threat": ["legal", 0.167]}
+{"row": 92351, "same": [{"m": 1, "geometric": false, "gain": 0.166}], "other": [{"m": 1034, "geometric": false, "gain": 0.219}, {"m": 203, "geometric": false, "gain": 0.132}], "threat": ["legal", 0.349]}
+{"row": 32402, "same": [], "other": [], "threat": ["legal", 0.305]}
+{"row": 69066, "same": [{"m": 1282, "geometric": true, "gain": 0.223}], "other": [], "threat": ["legal", -0.0]}
+{"row": 96162, "same": [], "other": [{"m": 213, "geometric": true, "gain": 0.218}], "threat": ["legal", 0.08]}
+{"row": 79224, "same": [], "other": [], "threat": ["legal", -0.015]}
+{"row": 70483, "same": [{"m": 1837, "geometric": true, "gain": 0.366}, {"m": 1803, "geometric": false, "gain": 0.312}], "other": [{"m": 1698, "geometric": false, "gain": 0.204}], "threat": ["legal", 0.098]}
+{"row": 112468, "same": [{"m": 2121, "geometric": false, "gain": 0.393}], "other": [{"m": 2203, "geometric": false, "gain": 0.385}], "threat": ["legal", -0.08]}
+{"row": 90106, "same": [], "other": [{"m": 536, "geometric": false, "gain": 0.201}, {"m": 219, "geometric": false, "gain": 0.189}], "threat": ["legal", 0.001]}
+{"row": 116973, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 102839, "same": [], "other": [], "threat": ["legal", -0.0]}
+{"row": 78832, "same": [], "other": [{"m": 1748, "geometric": false, "gain": 0.216}, {"m": 1747, "geometric": false, "gain": 0.241}], "threat": ["legal", 0.318]}
+{"row": 56737, "same": [], "other": [], "threat": ["legal", 0.404]}
+{"row": 104056, "same": [{"m": 2434, "geometric": true, "gain": 0.292}, {"m": 2452, "geometric": true, "gain": 0.325}, {"m": 2461, "geometric": true, "gain": 0.124}, {"m": 2463, "geometric": true, "gain": 0.269}], "other": [], "threat": ["legal", 0.295]}
+{"row": 119851, "same": [{"m": 713, "geometric": true, "gain": 0.168}], "other": [{"m": 399, "geometric": false, "gain": 0.16}, {"m": 133, "geometric": false, "gain": 0.139}], "threat": ["legal", 0.067]}
+{"row": 45460, "same": [{"m": 1299, "geometric": false, "gain": 0.221}], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 95730, "same": [], "other": [{"m": 3313, "geometric": true, "gain": 0.349}], "threat": ["legal", 0.009]}
+{"row": 41245, "same": [], "other": [{"m": 668, "geometric": false, "gain": 0.367}, {"m": 324, "geometric": false, "gain": 0.333}], "threat": ["legal", 0.454]}
+{"row": 93273, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 30223, "same": [], "other": [{"m": 139, "geometric": false, "gain": 0.124}], "threat": ["legal", 0.266]}
+{"row": 50962, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 46150, "same": [], "other": [], "threat": ["legal", 0.525]}
+{"row": 39346, "same": [], "other": [], "threat": ["legal", 0.51]}
+{"row": 46407, "same": [], "other": [{"m": 593, "geometric": true, "gain": 0.157}], "threat": ["legal", 0.329]}
+{"row": 31850, "same": [], "other": [{"m": 601, "geometric": true, "gain": 0.218}], "threat": ["legal", 0.451]}
+{"row": 81298, "same": [], "other": [], "threat": ["legal", 0.613]}
+{"row": 69881, "same": [{"m": 407, "geometric": false, "gain": 0.204}, {"m": 396, "geometric": false, "gain": 0.178}], "other": [{"m": 2285, "geometric": true, "gain": 0.225}, {"m": 166, "geometric": false, "gain": 0.271}], "threat": ["legal", 0.268]}
+{"row": 38642, "same": [], "other": [{"m": 1674, "geometric": true, "gain": 0.359}], "threat": ["illegal before M", 0.0]}
+{"row": 37289, "same": [], "other": [{"m": 406, "geometric": true, "gain": 0.454}], "threat": ["legal", 0.716]}
+{"row": 84348, "same": [{"m": 1437, "geometric": false, "gain": 0.269}], "other": [], "threat": ["in check", 9.0]}
+{"row": 113317, "same": [], "other": [], "threat": ["legal", -0.298]}
+{"row": 43721, "same": [], "other": [{"m": 3503, "geometric": true, "gain": 0.257}], "threat": ["legal", 0.311]}
+{"row": 113965, "same": [], "other": [], "threat": ["legal", 0.753]}
+{"row": 48524, "same": [{"m": 2138, "geometric": false, "gain": 0.231}, {"m": 2154, "geometric": false, "gain": 0.351}, {"m": 2117, "geometric": false, "gain": 0.219}], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 47393, "same": [], "other": [{"m": 723, "geometric": true, "gain": 0.209}], "threat": ["legal", -0.406]}
+{"row": 35717, "same": [], "other": [{"m": 203, "geometric": false, "gain": 0.161}], "threat": ["legal", 0.074]}
+{"row": 81940, "same": [], "other": [], "threat": ["legal", 0.18]}
+{"row": 96873, "same": [{"m": 1893, "geometric": false, "gain": 0.299}], "other": [{"m": 2517, "geometric": true, "gain": 0.328}, {"m": 926, "geometric": false, "gain": 0.324}], "threat": ["legal", -0.056]}
+{"row": 50595, "same": [{"m": 1153, "geometric": false, "gain": 0.189}], "other": [], "threat": ["legal", -0.013]}
+{"row": 117725, "same": [], "other": [], "threat": ["legal", 0.264]}
+{"row": 106464, "same": [{"m": 3, "geometric": false, "gain": 0.145}], "other": [], "threat": ["legal", 0.229]}
+{"row": 104536, "same": [], "other": [], "threat": ["legal", 0.482]}
+{"row": 98377, "same": [], "other": [], "threat": ["legal", 0.308]}
+{"row": 48429, "same": [], "other": [], "threat": ["legal", 0.324]}
+{"row": 98896, "same": [], "other": [{"m": 2323, "geometric": true, "gain": 0.148}], "threat": ["legal", 0.373]}
+{"row": 40821, "same": [], "other": [{"m": 324, "geometric": false, "gain": 0.18}, {"m": 1163, "geometric": false, "gain": 0.184}], "threat": ["legal", 0.207]}
+{"row": 52025, "same": [], "other": [], "threat": ["legal", 0.302]}
+{"row": 80573, "same": [], "other": [], "threat": ["legal", 0.46]}
+{"row": 85499, "same": [], "other": [{"m": 2737, "geometric": true, "gain": 0.145}], "threat": ["legal", 0.747]}
+{"row": 81238, "same": [], "other": [], "threat": ["legal", 0.656]}
+{"row": 55629, "same": [], "other": [], "threat": ["legal", 0.742]}
+{"row": 93069, "same": [], "other": [{"m": 211, "geometric": false, "gain": 0.121}, {"m": 332, "geometric": false, "gain": 0.124}], "threat": ["legal", -0.414]}
+{"row": 32742, "same": [], "other": [{"m": 594, "geometric": true, "gain": 0.391}], "threat": ["legal", 0.612]}
+{"row": 117704, "same": [{"m": 2477, "geometric": true, "gain": 0.382}], "other": [], "threat": ["legal", 0.435]}
+{"row": 84202, "same": [], "other": [{"m": 2128, "geometric": true, "gain": 0.249}], "threat": ["legal", 0.315]}
+{"row": 81562, "same": [{"m": 3619, "geometric": true, "gain": 0.144}], "other": [], "threat": ["legal", 0.104]}
+{"row": 60410, "same": [], "other": [], "threat": ["legal", -0.105]}
+{"row": 41898, "same": [], "other": [{"m": 2323, "geometric": false, "gain": 0.329}, {"m": 2355, "geometric": true, "gain": 0.313}], "threat": ["legal", 0.348]}
+{"row": 95629, "same": [{"m": 642, "geometric": false, "gain": 0.141}, {"m": 643, "geometric": false, "gain": 0.145}], "other": [{"m": 261, "geometric": false, "gain": 0.183}, {"m": 258, "geometric": false, "gain": 0.163}], "threat": ["legal", -0.005]}
+{"row": 77826, "same": [{"m": 332, "geometric": false, "gain": 0.279}, {"m": 339, "geometric": false, "gain": 0.242}], "other": [{"m": 204, "geometric": false, "gain": 0.138}, {"m": 405, "geometric": false, "gain": 0.312}], "threat": ["legal", 0.009]}
+{"row": 69072, "same": [], "other": [{"m": 454, "geometric": false, "gain": 0.845}], "threat": ["legal", 1.0]}
+{"row": 95045, "same": [{"m": 1284, "geometric": false, "gain": 0.252}], "other": [], "threat": ["legal", 0.091]}
+{"row": 34397, "same": [], "other": [{"m": 198, "geometric": false, "gain": 0.323}, {"m": 199, "geometric": false, "gain": 0.303}], "threat": ["legal", -0.023]}
+{"row": 46218, "same": [{"m": 203, "geometric": false, "gain": 0.342}], "other": [{"m": 1221, "geometric": true, "gain": 0.246}], "threat": ["legal", -0.029]}
+{"row": 29658, "same": [], "other": [], "threat": ["legal", 0.572]}
+{"row": 67262, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 104002, "same": [], "other": [], "threat": ["legal", 0.349]}
+{"row": 49318, "same": [], "other": [], "threat": ["legal", 0.268]}
+{"row": 90753, "same": [], "other": [{"m": 1958, "geometric": true, "gain": 0.296}], "threat": ["legal", 0.38]}
+{"row": 34912, "same": [], "other": [], "threat": ["legal", 0.358]}
+{"row": 117991, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 109603, "same": [], "other": [], "threat": ["legal", 0.358]}
+{"row": 96373, "same": [], "other": [], "threat": ["legal", 0.426]}
+{"row": 93621, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 60767, "same": [], "other": [{"m": 2313, "geometric": true, "gain": 0.147}], "threat": ["legal", 0.249]}
+{"row": 54340, "same": [{"m": 2, "geometric": false, "gain": 0.192}], "other": [], "threat": ["legal", -0.109]}
+{"row": 91602, "same": [{"m": 129, "geometric": false, "gain": 0.333}], "other": [], "threat": ["in check", 9.0]}
+{"row": 72482, "same": [], "other": [], "threat": ["legal", 0.543]}
+{"row": 100328, "same": [], "other": [{"m": 2907, "geometric": true, "gain": 0.277}, {"m": 725, "geometric": true, "gain": 0.332}], "threat": ["legal", 0.158]}
+{"row": 56095, "same": [], "other": [], "threat": ["legal", 0.222]}
+{"row": 55208, "same": [], "other": [{"m": 2128, "geometric": true, "gain": 0.357}], "threat": ["legal", 0.362]}
+{"row": 100474, "same": [], "other": [{"m": 2846, "geometric": true, "gain": 0.582}], "threat": ["legal", 0.128]}
+{"row": 61743, "same": [], "other": [], "threat": ["legal", -0.041]}
+{"row": 40572, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 97996, "same": [], "other": [], "threat": ["legal", 0.335]}
+{"row": 101461, "same": [], "other": [{"m": 724, "geometric": true, "gain": 0.147}, {"m": 708, "geometric": true, "gain": 0.16}], "threat": ["legal", 0.123]}
+{"row": 37511, "same": [], "other": [], "threat": ["legal", 0.628]}
+{"row": 74593, "same": [{"m": 658, "geometric": false, "gain": 0.427}], "other": [{"m": 983, "geometric": false, "gain": 0.4}], "threat": ["legal", -0.0]}
+{"row": 53539, "same": [], "other": [], "threat": ["legal", 0.289]}
+{"row": 55756, "same": [], "other": [{"m": 788, "geometric": false, "gain": 0.246}, {"m": 262, "geometric": false, "gain": 0.245}], "threat": ["legal", -0.153]}
+{"row": 51533, "same": [], "other": [], "threat": ["legal", 0.544]}
+{"row": 82888, "same": [], "other": [], "threat": ["legal", -0.135]}
+{"row": 117716, "same": [], "other": [], "threat": ["legal", -0.26]}
+{"row": 64922, "same": [], "other": [], "threat": ["legal", 0.409]}
+{"row": 106888, "same": [], "other": [{"m": 918, "geometric": false, "gain": 0.171}, {"m": 261, "geometric": false, "gain": 0.129}], "threat": ["legal", 0.029]}
+{"row": 68731, "same": [], "other": [], "threat": ["legal", 0.067]}
+{"row": 97904, "same": [{"m": 2260, "geometric": true, "gain": 0.255}], "other": [], "threat": ["legal", 0.238]}
+{"row": 34895, "same": [], "other": [], "threat": ["legal", 0.347]}
+{"row": 107337, "same": [], "other": [{"m": 2455, "geometric": true, "gain": 0.199}], "threat": ["legal", 0.331]}
+{"row": 98020, "same": [], "other": [{"m": 2163, "geometric": true, "gain": 0.198}, {"m": 2124, "geometric": true, "gain": 0.233}], "threat": ["legal", 0.373]}
+{"row": 95020, "same": [{"m": 1813, "geometric": true, "gain": 0.3}], "other": [], "threat": ["in check", 9.0]}
+{"row": 61257, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 77588, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 110539, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 99240, "same": [], "other": [], "threat": ["legal", 0.219]}
+{"row": 41513, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 51890, "same": [{"m": 3787, "geometric": true, "gain": 0.302}], "other": [{"m": 658, "geometric": true, "gain": 0.327}, {"m": 262, "geometric": false, "gain": 0.341}], "threat": ["legal", 0.628]}
+{"row": 79008, "same": [], "other": [{"m": 2258, "geometric": true, "gain": 0.196}], "threat": ["legal", 0.315]}
+{"row": 51137, "same": [], "other": [], "threat": ["legal", 0.292]}
+{"row": 87497, "same": [], "other": [], "threat": ["legal", 0.016]}
+{"row": 91369, "same": [], "other": [{"m": 1717, "geometric": true, "gain": 0.209}], "threat": ["legal", 0.657]}
+{"row": 101019, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 60509, "same": [], "other": [], "threat": ["legal", 0.888]}
+{"row": 60480, "same": [], "other": [{"m": 196, "geometric": false, "gain": 0.245}], "threat": ["in check", 9.0]}
+{"row": 117000, "same": [], "other": [{"m": 918, "geometric": true, "gain": 0.19}, {"m": 731, "geometric": true, "gain": 0.175}], "threat": ["legal", 0.072]}
+{"row": 42407, "same": [{"m": 643, "geometric": false, "gain": 0.157}, {"m": 668, "geometric": false, "gain": 0.173}], "other": [{"m": 323, "geometric": true, "gain": 0.237}, {"m": 983, "geometric": true, "gain": 0.219}], "threat": ["legal", -0.016]}
+{"row": 79317, "same": [], "other": [], "threat": ["legal", 0.269]}
+{"row": 89649, "same": [], "other": [], "threat": ["legal", 0.312]}
+{"row": 84766, "same": [], "other": [], "threat": ["legal", 0.517]}
+{"row": 96394, "same": [], "other": [], "threat": ["legal", 0.392]}
+{"row": 66618, "same": [{"m": 1681, "geometric": false, "gain": 0.34}], "other": [], "threat": ["legal", 0.008]}
+{"row": 32930, "same": [], "other": [], "threat": ["legal", 0.666]}
+{"row": 48948, "same": [], "other": [], "threat": ["legal", -0.004]}
+{"row": 87084, "same": [{"m": 216, "geometric": true, "gain": 0.34}], "other": [{"m": 2461, "geometric": false, "gain": 0.325}], "threat": ["legal", 0.37]}
+{"row": 39202, "same": [{"m": 2461, "geometric": true, "gain": 0.367}, {"m": 2452, "geometric": true, "gain": 0.369}, {"m": 2469, "geometric": false, "gain": 0.329}, {"m": 2466, "geometric": true, "gain": 0.367}], "other": [], "threat": ["legal", -0.046]}
+{"row": 68688, "same": [{"m": 918, "geometric": false, "gain": 0.256}, {"m": 917, "geometric": false, "gain": 0.267}], "other": [], "threat": ["in check", 9.0]}
+{"row": 103296, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 114644, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 34872, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 39069, "same": [], "other": [], "threat": ["legal", 0.509]}
+{"row": 113725, "same": [], "other": [], "threat": ["legal", 0.526]}
+{"row": 86214, "same": [], "other": [], "threat": ["legal", 0.203]}
+{"row": 74418, "same": [], "other": [{"m": 1683, "geometric": true, "gain": 0.167}], "threat": ["legal", 0.353]}
+{"row": 109788, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 97857, "same": [{"m": 1177, "geometric": false, "gain": 0.376}, {"m": 1163, "geometric": true, "gain": 0.382}, {"m": 1161, "geometric": false, "gain": 0.374}], "other": [], "threat": ["in check", 9.0]}
+{"row": 31978, "same": [], "other": [], "threat": ["legal", 0.468]}
+{"row": 113357, "same": [], "other": [], "threat": ["legal", 0.014]}
+{"row": 111676, "same": [], "other": [], "threat": ["legal", 0.84]}
+{"row": 65898, "same": [], "other": [], "threat": ["legal", 0.006]}
+{"row": 30059, "same": [], "other": [{"m": 1684, "geometric": true, "gain": 0.289}, {"m": 1700, "geometric": true, "gain": 0.286}], "threat": ["legal", -0.341]}
+{"row": 37832, "same": [], "other": [], "threat": ["legal", 0.5]}
+{"row": 89107, "same": [], "other": [], "threat": ["legal", 0.264]}
+{"row": 88862, "same": [], "other": [], "threat": ["legal", 0.477]}
+{"row": 75452, "same": [{"m": 1739, "geometric": true, "gain": 0.403}], "other": [], "threat": ["legal", -0.184]}
+{"row": 109537, "same": [], "other": [{"m": 1366, "geometric": false, "gain": 0.29}, {"m": 1357, "geometric": true, "gain": 0.289}], "threat": ["legal", 0.318]}
+{"row": 119011, "same": [], "other": [], "threat": ["legal", 0.368]}
+{"row": 100436, "same": [], "other": [], "threat": ["legal", 0.363]}
+{"row": 113834, "same": [{"m": 407, "geometric": true, "gain": 0.886}], "other": [{"m": 919, "geometric": true, "gain": 0.824}, {"m": 1293, "geometric": true, "gain": 0.808}], "threat": ["in check", 9.0]}
+{"row": 93794, "same": [], "other": [{"m": 2863, "geometric": false, "gain": 0.735}, {"m": 2333, "geometric": false, "gain": 0.744}], "threat": ["legal", -0.002]}
+{"row": 71101, "same": [], "other": [], "threat": ["legal", 0.319]}
+{"row": 46010, "same": [], "other": [], "threat": ["legal", 0.228]}
+{"row": 95728, "same": [], "other": [], "threat": ["legal", 0.546]}
+{"row": 43877, "same": [], "other": [], "threat": ["legal", 0.316]}
+{"row": 106327, "same": [], "other": [{"m": 716, "geometric": true, "gain": 0.34}], "threat": ["legal", 0.691]}
+{"row": 103517, "same": [{"m": 3439, "geometric": true, "gain": 0.788}], "other": [], "threat": ["legal", 0.779]}
+{"row": 82703, "same": [{"m": 75, "geometric": true, "gain": 0.238}], "other": [], "threat": ["legal", 0.238]}
+{"row": 35921, "same": [{"m": 1876, "geometric": true, "gain": 0.151}], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 58960, "same": [], "other": [], "threat": ["legal", -0.51]}
+{"row": 88770, "same": [], "other": [], "threat": ["legal", 0.485]}
+{"row": 55256, "same": [{"m": 3378, "geometric": true, "gain": 0.292}], "other": [], "threat": ["legal", 0.375]}
+{"row": 118308, "same": [], "other": [], "threat": ["legal", 0.73]}
+{"row": 67820, "same": [], "other": [], "threat": ["legal", 0.184]}
+{"row": 30215, "same": [], "other": [], "threat": ["legal", 0.635]}
+{"row": 77059, "same": [], "other": [], "threat": ["legal", 0.293]}
+{"row": 97754, "same": [], "other": [{"m": 1219, "geometric": true, "gain": 0.319}], "threat": ["legal", 0.348]}
+{"row": 59492, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 85669, "same": [], "other": [], "threat": ["legal", 0.367]}
+{"row": 54927, "same": [], "other": [{"m": 3039, "geometric": false, "gain": 0.577}], "threat": ["legal", 0.659]}
+{"row": 72796, "same": [], "other": [], "threat": ["legal", -0.154]}
+{"row": 68513, "same": [], "other": [], "threat": ["legal", -0.066]}
+{"row": 59732, "same": [], "other": [], "threat": ["legal", 0.416]}
+{"row": 87340, "same": [], "other": [], "threat": ["legal", 0.39]}
+{"row": 80648, "same": [], "other": [], "threat": ["legal", 0.38]}
+{"row": 115519, "same": [], "other": [], "threat": ["legal", 0.016]}
+{"row": 50551, "same": [], "other": [], "threat": ["legal", -0.226]}
+{"row": 79798, "same": [], "other": [], "threat": ["legal", 0.158]}
+{"row": 116293, "same": [], "other": [{"m": 1091, "geometric": true, "gain": 0.354}], "threat": ["legal", 0.349]}
+{"row": 37637, "same": [{"m": 2224, "geometric": true, "gain": 0.169}], "other": [], "threat": ["legal", -0.01]}
+{"row": 50651, "same": [{"m": 1291, "geometric": false, "gain": 0.295}], "other": [{"m": 211, "geometric": true, "gain": 0.337}, {"m": 853, "geometric": true, "gain": 0.324}], "threat": ["legal", 0.17]}
+{"row": 114607, "same": [], "other": [{"m": 1292, "geometric": true, "gain": 0.218}, {"m": 451, "geometric": true, "gain": 0.271}], "threat": ["legal", -0.136]}
+{"row": 74063, "same": [], "other": [], "threat": ["legal", 0.271]}
+{"row": 45314, "same": [{"m": 1351, "geometric": true, "gain": 0.258}, {"m": 1358, "geometric": false, "gain": 0.252}], "other": [], "threat": ["legal", -0.089]}
+{"row": 49255, "same": [], "other": [], "threat": ["legal", 0.31]}
+{"row": 114840, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 67626, "same": [], "other": [], "threat": ["legal", 0.236]}
+{"row": 35290, "same": [], "other": [], "threat": ["legal", 0.282]}
+{"row": 33168, "same": [], "other": [], "threat": ["legal", 0.388]}
+{"row": 59115, "same": [], "other": [], "threat": ["legal", 0.27]}
+{"row": 90927, "same": [{"m": 197, "geometric": true, "gain": 0.168}], "other": [{"m": 861, "geometric": true, "gain": 0.157}], "threat": ["legal", 0.182]}
+{"row": 35707, "same": [], "other": [], "threat": ["legal", 0.892]}
+{"row": 116140, "same": [], "other": [], "threat": ["legal", 0.55]}
+{"row": 64750, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 114142, "same": [], "other": [], "threat": ["legal", 0.362]}
+{"row": 88280, "same": [], "other": [{"m": 751, "geometric": false, "gain": 0.633}, {"m": 3616, "geometric": false, "gain": 0.585}], "threat": ["legal", 0.669]}
+{"row": 82566, "same": [], "other": [], "threat": ["legal", 0.129]}
+{"row": 67851, "same": [{"m": 2461, "geometric": true, "gain": 0.32}, {"m": 2452, "geometric": true, "gain": 0.344}], "other": [], "threat": ["legal", 0.338]}
+{"row": 84097, "same": [], "other": [], "threat": ["legal", 0.416]}
+{"row": 87675, "same": [], "other": [{"m": 2991, "geometric": true, "gain": 0.587}], "threat": ["legal", 0.803]}
+{"row": 30193, "same": [{"m": 2397, "geometric": true, "gain": 0.314}], "other": [], "threat": ["in check", 9.0]}
+{"row": 50698, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 78397, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 64916, "same": [], "other": [], "threat": ["legal", 0.037]}
+{"row": 31399, "same": [{"m": 1697, "geometric": true, "gain": 0.378}, {"m": 1681, "geometric": true, "gain": 0.377}], "other": [], "threat": ["in check", 9.0]}
+{"row": 69095, "same": [], "other": [], "threat": ["legal", 0.438]}
+{"row": 107953, "same": [], "other": [], "threat": ["legal", 0.164]}
+{"row": 54124, "same": [], "other": [{"m": 2461, "geometric": true, "gain": 0.302}], "threat": ["legal", 0.322]}
+{"row": 114354, "same": [], "other": [], "threat": ["legal", 0.577]}
+{"row": 90425, "same": [], "other": [], "threat": ["legal", 0.071]}
+{"row": 74606, "same": [], "other": [{"m": 1187, "geometric": true, "gain": 0.187}], "threat": ["legal", 0.329]}
+{"row": 39302, "same": [], "other": [], "threat": ["legal", 0.546]}
+{"row": 64766, "same": [], "other": [{"m": 203, "geometric": true, "gain": 0.367}, {"m": 204, "geometric": true, "gain": 0.359}], "threat": ["legal", 0.373]}
+{"row": 81373, "same": [], "other": [], "threat": ["legal", 0.171]}
+{"row": 57379, "same": [], "other": [], "threat": ["legal", 0.313]}
+{"row": 44131, "same": [], "other": [], "threat": ["legal", 0.458]}
+{"row": 57671, "same": [{"m": 3957, "geometric": false, "gain": 0.555}, {"m": 3920, "geometric": false, "gain": 0.503}], "other": [], "threat": ["legal", 0.531]}
+{"row": 46352, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 97287, "same": [], "other": [], "threat": ["legal", -0.283]}
+{"row": 90693, "same": [], "other": [], "threat": ["legal", 0.048]}
+{"row": 119981, "same": [], "other": [], "threat": ["legal", 0.136]}
+{"row": 33160, "same": [{"m": 1817, "geometric": true, "gain": 0.679}], "other": [{"m": 2154, "geometric": true, "gain": 0.235}], "threat": ["legal", 0.064]}
+{"row": 60521, "same": [], "other": [], "threat": ["legal", 0.528]}
+{"row": 114733, "same": [{"m": 836, "geometric": false, "gain": 0.39}], "other": [], "threat": ["in check", 9.0]}
+{"row": 104220, "same": [], "other": [], "threat": ["legal", 0.124]}
+{"row": 108920, "same": [], "other": [], "threat": ["legal", -0.148]}
+{"row": 56952, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 87682, "same": [], "other": [], "threat": ["legal", 0.225]}
+{"row": 66752, "same": [], "other": [], "threat": ["legal", 0.332]}
+{"row": 54636, "same": [{"m": 2737, "geometric": true, "gain": 0.374}, {"m": 2739, "geometric": true, "gain": 0.379}], "other": [], "threat": ["in check", 9.0]}
+{"row": 78835, "same": [], "other": [], "threat": ["legal", 0.015]}
+{"row": 74807, "same": [], "other": [{"m": 2720, "geometric": true, "gain": 0.556}, {"m": 2477, "geometric": false, "gain": 0.506}], "threat": ["legal", 0.554]}
+{"row": 89114, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 77959, "same": [], "other": [], "threat": ["legal", 0.211]}
+{"row": 63759, "same": [{"m": 2989, "geometric": true, "gain": 0.348}], "other": [], "threat": ["legal", 0.351]}
+{"row": 34221, "same": [], "other": [], "threat": ["legal", 0.313]}
+{"row": 68074, "same": [], "other": [{"m": 1238, "geometric": true, "gain": 0.352}, {"m": 1253, "geometric": true, "gain": 0.359}], "threat": ["legal", 0.753]}
+{"row": 101804, "same": [], "other": [], "threat": ["legal", 0.523]}
+{"row": 45152, "same": [], "other": [], "threat": ["legal", -0.353]}
+{"row": 85524, "same": [], "other": [{"m": 222, "geometric": true, "gain": 0.299}], "threat": ["legal", 0.412]}
+{"row": 78603, "same": [], "other": [{"m": 454, "geometric": false, "gain": 0.15}, {"m": 204, "geometric": true, "gain": 0.153}], "threat": ["legal", 0.242]}
+{"row": 60683, "same": [{"m": 332, "geometric": false, "gain": 0.399}], "other": [{"m": 211, "geometric": false, "gain": 0.38}, {"m": 203, "geometric": true, "gain": 0.368}], "threat": ["legal", -0.06]}
+{"row": 73450, "same": [], "other": [], "threat": ["legal", -0.412]}
+{"row": 54867, "same": [], "other": [], "threat": ["legal", 0.334]}
+{"row": 94459, "same": [], "other": [{"m": 2463, "geometric": false, "gain": 0.397}, {"m": 353, "geometric": true, "gain": 0.358}], "threat": ["legal", 0.02]}
+{"row": 81971, "same": [], "other": [{"m": 196, "geometric": false, "gain": 0.166}, {"m": 193, "geometric": false, "gain": 0.135}], "threat": ["legal", 0.35]}
+{"row": 60971, "same": [{"m": 219, "geometric": false, "gain": 0.271}], "other": [{"m": 1180, "geometric": false, "gain": 0.146}], "threat": ["legal", 0.172]}
+{"row": 78788, "same": [{"m": 1359, "geometric": false, "gain": 0.148}], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 96704, "same": [], "other": [{"m": 1106, "geometric": true, "gain": 0.285}, {"m": 594, "geometric": true, "gain": 0.334}], "threat": ["legal", 0.392]}
+{"row": 53525, "same": [{"m": 1164, "geometric": true, "gain": 0.221}], "other": [], "threat": ["legal", 0.423]}
+{"row": 72671, "same": [{"m": 3047, "geometric": true, "gain": 0.388}], "other": [], "threat": ["legal", 0.396]}
+{"row": 119169, "same": [], "other": [], "threat": ["legal", 0.31]}
+{"row": 93117, "same": [{"m": 1176, "geometric": false, "gain": 0.222}], "other": [], "threat": ["legal", -0.138]}
+{"row": 29951, "same": [{"m": 1692, "geometric": true, "gain": 0.15}], "other": [], "threat": ["legal", -0.366]}
+{"row": 81198, "same": [], "other": [{"m": 2138, "geometric": true, "gain": 0.227}, {"m": 2592, "geometric": true, "gain": 0.234}], "threat": ["legal", 0.525]}
+{"row": 99990, "same": [], "other": [{"m": 2453, "geometric": true, "gain": 0.224}, {"m": 796, "geometric": true, "gain": 0.226}], "threat": ["legal", -0.443]}
+{"row": 62160, "same": [{"m": 1942, "geometric": false, "gain": 0.5}], "other": [], "threat": ["in check", 9.0]}
+{"row": 114440, "same": [], "other": [], "threat": ["legal", 0.307]}
+{"row": 112096, "same": [{"m": 587, "geometric": true, "gain": 0.362}, {"m": 593, "geometric": true, "gain": 0.353}], "other": [], "threat": ["legal", -0.324]}
+{"row": 51033, "same": [], "other": [], "threat": ["legal", 0.223]}
+{"row": 104230, "same": [], "other": [], "threat": ["legal", 0.033]}
+{"row": 37212, "same": [{"m": 1793, "geometric": false, "gain": 0.165}], "other": [{"m": 836, "geometric": false, "gain": 0.142}, {"m": 852, "geometric": false, "gain": 0.164}], "threat": ["legal", -0.0]}
+{"row": 89969, "same": [], "other": [], "threat": ["legal", -0.012]}
+{"row": 91762, "same": [], "other": [], "threat": ["legal", 0.361]}
+{"row": 113403, "same": [], "other": [], "threat": ["legal", 0.468]}
+{"row": 64840, "same": [{"m": 139, "geometric": false, "gain": 0.217}, {"m": 132, "geometric": true, "gain": 0.202}, {"m": 131, "geometric": false, "gain": 0.232}, {"m": 137, "geometric": false, "gain": 0.229}], "other": [{"m": 73, "geometric": false, "gain": 0.241}, {"m": 911, "geometric": false, "gain": 0.23}], "threat": ["legal", -0.39]}
+{"row": 43422, "same": [], "other": [], "threat": ["legal", 0.365]}
+{"row": 73329, "same": [], "other": [], "threat": ["legal", 0.22]}
+{"row": 90665, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 90646, "same": [], "other": [], "threat": ["legal", 0.393]}
+{"row": 48016, "same": [], "other": [{"m": 2802, "geometric": true, "gain": 0.314}, {"m": 1672, "geometric": true, "gain": 0.31}], "threat": ["legal", 0.367]}
+{"row": 77218, "same": [{"m": 4039, "geometric": false, "gain": 0.317}], "other": [], "threat": ["legal", 0.0]}
+{"row": 66529, "same": [], "other": [], "threat": ["legal", 0.425]}
+{"row": 91248, "same": [{"m": 1893, "geometric": true, "gain": 0.363}], "other": [{"m": 2534, "geometric": true, "gain": 0.444}, {"m": 2533, "geometric": true, "gain": 0.373}], "threat": ["illegal before M", 0.0]}
+{"row": 61818, "same": [], "other": [{"m": 389, "geometric": true, "gain": 0.811}], "threat": ["illegal before M", 0.0]}
+{"row": 71688, "same": [], "other": [], "threat": ["legal", 0.209]}
+{"row": 78502, "same": [{"m": 157, "geometric": false, "gain": 0.202}], "other": [{"m": 789, "geometric": true, "gain": 0.208}], "threat": ["legal", 0.328]}
+{"row": 44599, "same": [{"m": 1870, "geometric": true, "gain": 0.31}, {"m": 1879, "geometric": true, "gain": 0.268}], "other": [], "threat": ["legal", -0.353]}
+{"row": 64815, "same": [{"m": 1486, "geometric": false, "gain": 0.221}], "other": [], "threat": ["legal", 0.415]}
+{"row": 37177, "same": [{"m": 2056, "geometric": false, "gain": 0.202}], "other": [{"m": 1393, "geometric": false, "gain": 0.261}], "threat": ["legal", 0.005]}
+{"row": 67344, "same": [{"m": 3308, "geometric": false, "gain": 0.174}, {"m": 3306, "geometric": false, "gain": 0.131}], "other": [], "threat": ["legal", 0.252]}
+{"row": 101210, "same": [], "other": [], "threat": ["legal", 0.161]}
+{"row": 113953, "same": [], "other": [{"m": 267, "geometric": true, "gain": 0.573}], "threat": ["legal", 0.726]}
+{"row": 103047, "same": [], "other": [], "threat": ["legal", 0.0]}
+{"row": 76897, "same": [], "other": [], "threat": ["legal", 0.187]}
+{"row": 36609, "same": [], "other": [], "threat": ["legal", 0.501]}
+{"row": 64773, "same": [], "other": [], "threat": ["legal", 0.65]}
+{"row": 73467, "same": [], "other": [{"m": 729, "geometric": false, "gain": 0.242}, {"m": 3169, "geometric": true, "gain": 0.245}], "threat": ["legal", -0.008]}
+{"row": 65225, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 36093, "same": [], "other": [], "threat": ["legal", 0.338]}
+{"row": 52064, "same": [{"m": 148, "geometric": true, "gain": 0.328}], "other": [], "threat": ["legal", -0.039]}
+{"row": 113080, "same": [{"m": 256, "geometric": true, "gain": 0.903}, {"m": 261, "geometric": true, "gain": 0.908}, {"m": 259, "geometric": true, "gain": 0.939}, {"m": 257, "geometric": true, "gain": 0.88}], "other": [{"m": 991, "geometric": true, "gain": 0.365}, {"m": 1731, "geometric": true, "gain": 0.912}], "threat": ["legal", -0.034]}
+{"row": 100635, "same": [], "other": [], "threat": ["legal", 0.36]}
+{"row": 51003, "same": [], "other": [{"m": 983, "geometric": false, "gain": 0.198}], "threat": ["legal", 0.177]}
+{"row": 83036, "same": [{"m": 1380, "geometric": true, "gain": 0.226}, {"m": 1355, "geometric": false, "gain": 0.171}], "other": [{"m": 652, "geometric": true, "gain": 0.181}, {"m": 528, "geometric": true, "gain": 0.208}], "threat": ["legal", -0.249]}
+{"row": 106059, "same": [{"m": 82, "geometric": false, "gain": 0.328}], "other": [], "threat": ["legal", 0.374]}
+{"row": 95591, "same": [], "other": [{"m": 528, "geometric": true, "gain": 0.261}, {"m": 926, "geometric": true, "gain": 0.138}], "threat": ["legal", -0.009]}
+{"row": 44141, "same": [], "other": [{"m": 918, "geometric": true, "gain": 0.156}, {"m": 926, "geometric": true, "gain": 0.134}], "threat": ["legal", -0.373]}
+{"row": 60879, "same": [], "other": [], "threat": ["legal", 0.509]}
+{"row": 82426, "same": [], "other": [{"m": 1681, "geometric": true, "gain": 0.134}, {"m": 262, "geometric": false, "gain": 0.127}], "threat": ["legal", 0.43]}
+{"row": 110638, "same": [{"m": 1363, "geometric": true, "gain": 0.25}], "other": [], "threat": ["legal", 0.182]}
+{"row": 47787, "same": [], "other": [{"m": 3307, "geometric": true, "gain": 0.411}], "threat": ["legal", 0.762]}
+{"row": 43822, "same": [], "other": [], "threat": ["legal", 0.18]}
+{"row": 76132, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 105492, "same": [{"m": 2367, "geometric": false, "gain": 0.718}], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 91561, "same": [], "other": [], "threat": ["legal", 0.388]}
+{"row": 30006, "same": [], "other": [], "threat": ["legal", 0.523]}
+{"row": 118909, "same": [], "other": [], "threat": ["legal", 0.311]}
+{"row": 79149, "same": [], "other": [{"m": 203, "geometric": false, "gain": 0.201}, {"m": 194, "geometric": false, "gain": 0.2}], "threat": ["legal", -0.367]}
+{"row": 44239, "same": [], "other": [{"m": 2154, "geometric": false, "gain": 0.249}, {"m": 204, "geometric": false, "gain": 0.241}], "threat": ["legal", -0.034]}
+{"row": 62607, "same": [], "other": [], "threat": ["legal", 0.435]}
+{"row": 84798, "same": [], "other": [], "threat": ["legal", 0.071]}
+{"row": 81663, "same": [], "other": [], "threat": ["legal", 0.311]}
+{"row": 87345, "same": [], "other": [], "threat": ["legal", 0.152]}
+{"row": 106430, "same": [], "other": [], "threat": ["legal", 0.422]}
+{"row": 71718, "same": [], "other": [{"m": 194, "geometric": true, "gain": 0.198}], "threat": ["legal", 0.27]}
+{"row": 52592, "same": [], "other": [], "threat": ["legal", 0.03]}
+{"row": 72372, "same": [{"m": 1366, "geometric": false, "gain": 0.504}, {"m": 1356, "geometric": false, "gain": 0.5}], "other": [], "threat": ["in check", 9.0]}
+{"row": 93099, "same": [], "other": [], "threat": ["legal", 0.263]}
+{"row": 54804, "same": [{"m": 1876, "geometric": true, "gain": 0.438}], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 32225, "same": [{"m": 3641, "geometric": false, "gain": 0.157}], "other": [{"m": 2283, "geometric": false, "gain": 0.255}], "threat": ["legal", 0.09]}
+{"row": 98682, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 56479, "same": [], "other": [], "threat": ["legal", 0.18]}
+{"row": 42351, "same": [], "other": [], "threat": ["legal", 0.341]}
+{"row": 54542, "same": [], "other": [{"m": 536, "geometric": false, "gain": 0.229}], "threat": ["legal", 0.296]}
+{"row": 82116, "same": [], "other": [], "threat": ["legal", 0.01]}
+{"row": 99959, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 57936, "same": [], "other": [], "threat": ["legal", 0.087]}
+{"row": 73378, "same": [{"m": 1291, "geometric": true, "gain": 0.238}], "other": [{"m": 381, "geometric": true, "gain": 0.203}], "threat": ["legal", 0.254]}
+{"row": 85587, "same": [{"m": 2247, "geometric": true, "gain": 0.95}, {"m": 2293, "geometric": true, "gain": 0.408}, {"m": 2279, "geometric": true, "gain": 0.95}], "other": [{"m": 771, "geometric": false, "gain": 0.21}], "threat": ["legal", 0.936]}
+{"row": 99310, "same": [], "other": [{"m": 2982, "geometric": true, "gain": 0.489}], "threat": ["legal", 0.511]}
+{"row": 98240, "same": [{"m": 1107, "geometric": true, "gain": 0.305}], "other": [], "threat": ["legal", -0.426]}
+{"row": 77429, "same": [{"m": 2163, "geometric": true, "gain": 0.265}], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 106947, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 70495, "same": [], "other": [{"m": 731, "geometric": false, "gain": 0.224}, {"m": 593, "geometric": false, "gain": 0.185}], "threat": ["legal", 0.165]}
+{"row": 97585, "same": [], "other": [], "threat": ["legal", 0.303]}
+{"row": 74144, "same": [], "other": [], "threat": ["legal", 0.337]}
+{"row": 36342, "same": [{"m": 1802, "geometric": true, "gain": 0.243}], "other": [], "threat": ["legal", 0.242]}
+{"row": 43525, "same": [], "other": [], "threat": ["legal", 0.256]}
+{"row": 79091, "same": [], "other": [], "threat": ["legal", 0.038]}
+{"row": 78389, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 50402, "same": [], "other": [{"m": 723, "geometric": true, "gain": 0.25}, {"m": 1814, "geometric": true, "gain": 0.207}], "threat": ["legal", 0.362]}
+{"row": 68561, "same": [], "other": [], "threat": ["legal", 0.348]}
+{"row": 113182, "same": [{"m": 2339, "geometric": true, "gain": 0.304}, {"m": 2348, "geometric": true, "gain": 0.275}], "other": [], "threat": ["legal", 0.334]}
+{"row": 38355, "same": [], "other": [], "threat": ["legal", 0.571]}
+{"row": 117374, "same": [], "other": [{"m": 838, "geometric": false, "gain": 0.187}, {"m": 836, "geometric": false, "gain": 0.2}], "threat": ["legal", 0.3]}
+{"row": 68486, "same": [], "other": [], "threat": ["legal", 0.0]}
+{"row": 33841, "same": [], "other": [], "threat": ["legal", 0.713]}
+{"row": 50051, "same": [], "other": [], "threat": ["legal", 0.197]}
+{"row": 64688, "same": [], "other": [{"m": 1813, "geometric": true, "gain": 0.429}], "threat": ["legal", 0.559]}
+{"row": 62004, "same": [], "other": [], "threat": ["legal", 0.747]}
+{"row": 108070, "same": [{"m": 1096, "geometric": false, "gain": 0.236}], "other": [{"m": 1959, "geometric": false, "gain": 0.288}, {"m": 1048, "geometric": false, "gain": 0.284}], "threat": ["legal", 0.001]}
+{"row": 99599, "same": [{"m": 69, "geometric": false, "gain": 0.16}, {"m": 71, "geometric": false, "gain": 0.18}, {"m": 70, "geometric": false, "gain": 0.159}], "other": [], "threat": ["legal", -0.11]}
+{"row": 72891, "same": [], "other": [{"m": 919, "geometric": true, "gain": 0.182}, {"m": 983, "geometric": true, "gain": 0.19}], "threat": ["illegal before M", 0.0]}
+{"row": 67860, "same": [], "other": [], "threat": ["legal", 0.452]}
+{"row": 83764, "same": [], "other": [], "threat": ["legal", 0.143]}
+{"row": 116640, "same": [], "other": [{"m": 2729, "geometric": true, "gain": 0.337}, {"m": 2739, "geometric": true, "gain": 0.378}], "threat": ["legal", 0.856]}
+{"row": 78279, "same": [], "other": [], "threat": ["legal", 0.298]}
+{"row": 99148, "same": [], "other": [], "threat": ["legal", -0.362]}
+{"row": 69770, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 75454, "same": [], "other": [], "threat": ["legal", 0.41]}
+{"row": 55053, "same": [], "other": [], "threat": ["legal", 0.393]}
+{"row": 116601, "same": [], "other": [{"m": 658, "geometric": false, "gain": 0.153}], "threat": ["legal", 0.463]}
+{"row": 86241, "same": [], "other": [], "threat": ["legal", 0.309]}
+{"row": 91252, "same": [{"m": 2124, "geometric": false, "gain": 0.266}], "other": [], "threat": ["legal", 0.31]}
+{"row": 80211, "same": [], "other": [], "threat": ["legal", -0.664]}
+{"row": 98023, "same": [], "other": [], "threat": ["legal", 0.288]}
+{"row": 90882, "same": [], "other": [], "threat": ["legal", 0.629]}
+{"row": 48821, "same": [], "other": [{"m": 991, "geometric": true, "gain": 0.306}], "threat": ["legal", 0.281]}
+{"row": 41314, "same": [{"m": 1439, "geometric": false, "gain": 0.474}], "other": [{"m": 326, "geometric": false, "gain": 0.465}, {"m": 321, "geometric": false, "gain": 0.458}], "threat": ["legal", 0.01]}
+{"row": 53901, "same": [], "other": [], "threat": ["legal", 0.273]}
+{"row": 36198, "same": [{"m": 3258, "geometric": true, "gain": 0.272}, {"m": 3234, "geometric": true, "gain": 0.248}, {"m": 3251, "geometric": false, "gain": 0.314}], "other": [{"m": 332, "geometric": true, "gain": 0.254}, {"m": 1217, "geometric": false, "gain": 0.218}], "threat": ["legal", -0.341]}
+{"row": 107490, "same": [], "other": [], "threat": ["legal", 0.222]}
+{"row": 96082, "same": [], "other": [{"m": 216, "geometric": true, "gain": 0.384}], "threat": ["legal", 0.42]}
+{"row": 99256, "same": [{"m": 1178, "geometric": true, "gain": 0.341}, {"m": 1169, "geometric": true, "gain": 0.342}], "other": [], "threat": ["legal", 0.839]}
+{"row": 103640, "same": [], "other": [{"m": 196, "geometric": true, "gain": 0.209}, {"m": 204, "geometric": true, "gain": 0.277}], "threat": ["legal", -0.203]}
+{"row": 110374, "same": [], "other": [], "threat": ["legal", 0.013]}
+{"row": 57075, "same": [{"m": 67, "geometric": true, "gain": 0.169}, {"m": 81, "geometric": false, "gain": 0.151}], "other": [{"m": 1876, "geometric": true, "gain": 0.132}], "threat": ["legal", 0.316]}
+{"row": 80284, "same": [], "other": [], "threat": ["legal", 0.018]}
+{"row": 71159, "same": [], "other": [], "threat": ["legal", 0.307]}
+{"row": 37252, "same": [], "other": [], "threat": ["legal", 0.45]}
+{"row": 64298, "same": [], "other": [], "threat": ["legal", -0.22]}
+{"row": 89283, "same": [], "other": [], "threat": ["legal", 0.222]}
+{"row": 38009, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 69721, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 66909, "same": [], "other": [], "threat": ["legal", 0.249]}
+{"row": 38074, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 116613, "same": [], "other": [], "threat": ["legal", 0.26]}
+{"row": 32188, "same": [{"m": 1445, "geometric": false, "gain": 0.292}], "other": [{"m": 316, "geometric": false, "gain": 0.299}], "threat": ["legal", 0.335]}
+{"row": 118363, "same": [], "other": [{"m": 1827, "geometric": false, "gain": 0.275}], "threat": ["legal", 0.281]}
+{"row": 31754, "same": [], "other": [], "threat": ["legal", 0.502]}
+{"row": 94866, "same": [], "other": [], "threat": ["legal", 0.6]}
+{"row": 117295, "same": [], "other": [], "threat": ["legal", 0.269]}
+{"row": 80290, "same": [], "other": [], "threat": ["legal", 0.346]}
+{"row": 53090, "same": [{"m": 1941, "geometric": false, "gain": 0.499}, {"m": 1943, "geometric": false, "gain": 0.499}, {"m": 1942, "geometric": false, "gain": 0.5}], "other": [], "threat": ["in check", 9.0]}
+{"row": 53014, "same": [], "other": [{"m": 1226, "geometric": true, "gain": 0.147}, {"m": 268, "geometric": true, "gain": 0.145}], "threat": ["legal", 0.017]}
+{"row": 103397, "same": [], "other": [{"m": 926, "geometric": true, "gain": 0.189}, {"m": 789, "geometric": false, "gain": 0.207}], "threat": ["legal", 0.265]}
+{"row": 39414, "same": [], "other": [], "threat": ["legal", 0.838]}
+{"row": 108654, "same": [], "other": [], "threat": ["legal", 0.523]}
+{"row": 88052, "same": [], "other": [], "threat": ["legal", -0.282]}
+{"row": 118877, "same": [], "other": [], "threat": ["legal", 0.608]}
+{"row": 70094, "same": [], "other": [], "threat": ["legal", 0.767]}
+{"row": 58153, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 113010, "same": [{"m": 257, "geometric": true, "gain": 0.516}], "other": [{"m": 853, "geometric": true, "gain": 0.203}], "threat": ["legal", -0.046]}
+{"row": 78805, "same": [], "other": [], "threat": ["legal", 0.208]}
+{"row": 119449, "same": [], "other": [], "threat": ["legal", 0.372]}
+{"row": 34473, "same": [], "other": [], "threat": ["legal", 0.489]}
+{"row": 65475, "same": [{"m": 648, "geometric": false, "gain": 0.141}, {"m": 651, "geometric": true, "gain": 0.144}, {"m": 642, "geometric": true, "gain": 0.179}, {"m": 659, "geometric": true, "gain": 0.181}, {"m": 666, "geometric": false, "gain": 0.16}, {"m": 643, "geometric": false, "gain": 0.142}, {"m": 664, "geometric": false, "gain": 0.163}, {"m": 652, "geometric": true, "gain": 0.151}], "other": [{"m": 391, "geometric": false, "gain": 0.162}, {"m": 1282, "geometric": true, "gain": 0.152}], "threat": ["legal", 0.057]}
+{"row": 86738, "same": [], "other": [], "threat": ["legal", -0.009]}
+{"row": 76512, "same": [{"m": 80, "geometric": true, "gain": 0.34}], "other": [{"m": 391, "geometric": true, "gain": 0.326}, {"m": 1380, "geometric": true, "gain": 0.356}], "threat": ["legal", -0.418]}
+{"row": 66666, "same": [], "other": [], "threat": ["legal", 0.295]}
+{"row": 102788, "same": [], "other": [], "threat": ["legal", 0.261]}
+{"row": 84391, "same": [], "other": [], "threat": ["legal", 0.26]}
+{"row": 34171, "same": [], "other": [{"m": 658, "geometric": false, "gain": 0.136}, {"m": 2193, "geometric": true, "gain": 0.381}], "threat": ["legal", 0.299]}
+{"row": 65335, "same": [], "other": [], "threat": ["legal", -0.003]}
+{"row": 100582, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 88397, "same": [{"m": 2138, "geometric": false, "gain": 0.144}], "other": [{"m": 723, "geometric": false, "gain": 0.203}, {"m": 536, "geometric": false, "gain": 0.136}], "threat": ["legal", 0.037]}
+{"row": 40107, "same": [], "other": [], "threat": ["legal", 0.363]}
+{"row": 100863, "same": [], "other": [], "threat": ["legal", 0.361]}
+{"row": 49910, "same": [], "other": [], "threat": ["legal", 0.383]}
+{"row": 31173, "same": [{"m": 917, "geometric": false, "gain": 0.31}], "other": [{"m": 796, "geometric": true, "gain": 0.329}], "threat": ["legal", -0.013]}
+{"row": 78980, "same": [], "other": [], "threat": ["legal", -0.165]}
+{"row": 43765, "same": [], "other": [], "threat": ["legal", -0.748]}
+{"row": 104597, "same": [], "other": [], "threat": ["legal", 0.331]}
+{"row": 47910, "same": [], "other": [], "threat": ["legal", 0.509]}
+{"row": 95166, "same": [], "other": [], "threat": ["legal", 0.326]}
+{"row": 69807, "same": [], "other": [{"m": 196, "geometric": true, "gain": 0.159}], "threat": ["legal", 0.054]}
+{"row": 59540, "same": [], "other": [], "threat": ["legal", 0.239]}
+{"row": 43281, "same": [{"m": 1153, "geometric": true, "gain": 0.137}, {"m": 1180, "geometric": true, "gain": 0.163}], "other": [{"m": 926, "geometric": true, "gain": 0.148}, {"m": 1383, "geometric": true, "gain": 0.133}], "threat": ["illegal before M", 0.0]}
+{"row": 90724, "same": [], "other": [{"m": 722, "geometric": true, "gain": 0.37}], "threat": ["legal", 0.375]}
+{"row": 86757, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 98762, "same": [], "other": [{"m": 324, "geometric": true, "gain": 0.253}, {"m": 399, "geometric": true, "gain": 0.287}], "threat": ["illegal before M", 0.0]}
+{"row": 111778, "same": [], "other": [], "threat": ["legal", -0.057]}
+{"row": 95076, "same": [], "other": [], "threat": ["legal", 0.7]}
+{"row": 94702, "same": [], "other": [{"m": 148, "geometric": true, "gain": 0.188}, {"m": 166, "geometric": true, "gain": 0.183}], "threat": ["legal", -0.284]}
+{"row": 75252, "same": [{"m": 219, "geometric": false, "gain": 0.197}], "other": [], "threat": ["legal", 0.01]}
+{"row": 65957, "same": [], "other": [], "threat": ["legal", -0.006]}
+{"row": 78560, "same": [], "other": [{"m": 339, "geometric": true, "gain": 0.288}, {"m": 983, "geometric": false, "gain": 0.138}], "threat": ["legal", 0.132]}
+{"row": 72945, "same": [{"m": 1884, "geometric": true, "gain": 0.159}, {"m": 1881, "geometric": true, "gain": 0.17}, {"m": 1882, "geometric": true, "gain": 0.168}], "other": [], "threat": ["legal", -0.054]}
+{"row": 109493, "same": [{"m": 231, "geometric": true, "gain": 0.712}], "other": [], "threat": ["legal", 0.222]}
+{"row": 69875, "same": [], "other": [{"m": 2131, "geometric": true, "gain": 0.317}], "threat": ["legal", 0.325]}
+{"row": 44448, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 64652, "same": [{"m": 853, "geometric": false, "gain": 0.277}], "other": [], "threat": ["in check", 9.0]}
+{"row": 93387, "same": [], "other": [], "threat": ["legal", 0.044]}
+{"row": 88079, "same": [{"m": 1309, "geometric": true, "gain": 0.222}], "other": [], "threat": ["legal", 0.122]}
+{"row": 31035, "same": [], "other": [], "threat": ["illegal before M", 0.0]}
+{"row": 44837, "same": [], "other": [{"m": 1942, "geometric": true, "gain": 0.183}], "threat": ["legal", 0.099]}
+{"row": 53698, "same": [], "other": [{"m": 166, "geometric": true, "gain": 0.383}], "threat": ["legal", 0.058]}
+{"row": 80497, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 37743, "same": [], "other": [{"m": 1447, "geometric": true, "gain": 0.281}, {"m": 1436, "geometric": true, "gain": 0.294}], "threat": ["legal", 0.0]}
+{"row": 106148, "same": [], "other": [], "threat": ["legal", 0.273]}
+{"row": 117995, "same": [], "other": [], "threat": ["legal", 0.323]}
+{"row": 67044, "same": [], "other": [], "threat": ["legal", 0.195]}
+{"row": 61816, "same": [], "other": [], "threat": ["legal", 0.6]}
+{"row": 39075, "same": [], "other": [], "threat": ["legal", 0.5]}
+{"row": 55321, "same": [{"m": 707, "geometric": true, "gain": 0.127}], "other": [{"m": 261, "geometric": true, "gain": 0.153}], "threat": ["legal", 0.108]}
+{"row": 53797, "same": [], "other": [], "threat": ["legal", -0.137]}
+{"row": 83968, "same": [], "other": [], "threat": ["legal", 0.543]}
+{"row": 68331, "same": [], "other": [{"m": 2525, "geometric": true, "gain": 0.167}], "threat": ["legal", -0.104]}
+{"row": 77834, "same": [], "other": [], "threat": ["legal", 0.116]}
+{"row": 59821, "same": [], "other": [], "threat": ["legal", 0.137]}
+{"row": 92444, "same": [], "other": [], "threat": ["legal", 0.16]}
+{"row": 53324, "same": [], "other": [{"m": 594, "geometric": false, "gain": 0.245}], "threat": ["legal", 0.22]}
+{"row": 98852, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 68019, "same": [], "other": [], "threat": ["legal", -0.114]}
+{"row": 79585, "same": [], "other": [], "threat": ["legal", -0.351]}
+{"row": 97314, "same": [], "other": [{"m": 1048, "geometric": true, "gain": 0.249}, {"m": 1, "geometric": true, "gain": 0.266}], "threat": ["legal", 0.133]}
+{"row": 59673, "same": [], "other": [], "threat": ["legal", 0.333]}
+{"row": 103574, "same": [{"m": 2124, "geometric": false, "gain": 0.163}], "other": [], "threat": ["legal", 0.24]}
+{"row": 89352, "same": [{"m": 1389, "geometric": true, "gain": 0.425}], "other": [{"m": 1837, "geometric": true, "gain": 0.504}], "threat": ["legal", 0.629]}
+{"row": 44774, "same": [], "other": [], "threat": ["legal", 0.141]}
+{"row": 74293, "same": [{"m": 398, "geometric": true, "gain": 0.507}], "other": [], "threat": ["in check", 9.0]}
+{"row": 116667, "same": [], "other": [], "threat": ["legal", 0.337]}
+{"row": 46479, "same": [], "other": [], "threat": ["legal", 0.048]}
+{"row": 34494, "same": [{"m": 1691, "geometric": false, "gain": 0.433}, {"m": 1699, "geometric": false, "gain": 0.391}, {"m": 1689, "geometric": false, "gain": 0.423}, {"m": 1698, "geometric": false, "gain": 0.423}], "other": [], "threat": ["legal", 0.021]}
+{"row": 61186, "same": [], "other": [{"m": 2455, "geometric": true, "gain": 0.158}], "threat": ["legal", 0.337]}
+{"row": 64446, "same": [], "other": [{"m": 926, "geometric": true, "gain": 0.287}], "threat": ["illegal before M", 0.0]}
+{"row": 100695, "same": [], "other": [], "threat": ["legal", 0.059]}
+{"row": 51538, "same": [], "other": [{"m": 983, "geometric": true, "gain": 0.127}], "threat": ["illegal before M", 0.0]}
+{"row": 65009, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 42007, "same": [{"m": 1672, "geometric": true, "gain": 0.13}], "other": [{"m": 773, "geometric": true, "gain": 0.158}, {"m": 389, "geometric": true, "gain": 0.137}], "threat": ["legal", 0.018]}
+{"row": 69455, "same": [], "other": [], "threat": ["legal", 0.517]}
+{"row": 72049, "same": [], "other": [], "threat": ["legal", 1.0]}
+{"row": 48892, "same": [], "other": [{"m": 193, "geometric": false, "gain": 0.163}, {"m": 216, "geometric": false, "gain": 0.171}], "threat": ["legal", 0.488]}
+{"row": 89571, "same": [], "other": [], "threat": ["legal", 0.322]}
+{"row": 35855, "same": [], "other": [], "threat": ["legal", 0.488]}
+{"row": 51897, "same": [], "other": [], "threat": ["legal", 0.417]}
+{"row": 106922, "same": [], "other": [], "threat": ["legal", 0.074]}
+{"row": 111816, "same": [], "other": [], "threat": ["in check", 9.0]}
+{"row": 91387, "same": [], "other": [{"m": 334, "geometric": false, "gain": 0.264}, {"m": 2, "geometric": true, "gain": 0.235}], "threat": ["legal", 0.255]}
