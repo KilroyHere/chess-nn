@@ -1,0 +1,435 @@
+{
+ "model": "/tmp/claude-0/s/489200778688/scratchpad/pawn/pawn-1m",
+ "layers": 8,
+ "1 rescue - control, M against the best move": {
+  "reply, logits": [
+   2.427,
+   2.177,
+   2.69
+  ],
+  "reply, rises in": [
+   0.847,
+   0.816,
+   0.875
+  ],
+  "static, logits": [
+   4.187,
+   3.781,
+   4.629
+  ],
+  "reply / static per win probability": [
+   0.662,
+   0.578,
+   0.759
+  ],
+  "M preferred: original / rescue": [
+   0.143,
+   0.399
+  ]
+ },
+ "2 share of M's rise undone by one square's original content": {
+  "after 1": {
+   "R lands": [
+    0.025,
+    0.018,
+    0.033
+   ],
+   "M lands": [
+    -0.001,
+    -0.003,
+    0.002
+   ],
+   "other square": [
+    0.001,
+    -0.001,
+    0.003
+   ]
+  },
+  "after 2": {
+   "R lands": [
+    0.156,
+    0.127,
+    0.188
+   ],
+   "M lands": [
+    -0.003,
+    -0.008,
+    0.003
+   ],
+   "other square": [
+    0.001,
+    -0.001,
+    0.004
+   ]
+  },
+  "after 3": {
+   "R lands": [
+    0.426,
+    0.381,
+    0.477
+   ],
+   "M lands": [
+    -0.004,
+    -0.013,
+    0.005
+   ],
+   "other square": [
+    0.002,
+    -0.001,
+    0.005
+   ]
+  },
+  "after 4": {
+   "R lands": [
+    0.468,
+    0.423,
+    0.518
+   ],
+   "M lands": [
+    0.004,
+    -0.009,
+    0.016
+   ],
+   "other square": [
+    0.001,
+    -0.002,
+    0.004
+   ]
+  },
+  "after 5": {
+   "R lands": [
+    0.548,
+    0.495,
+    0.601
+   ],
+   "M lands": [
+    0.013,
+    -0.007,
+    0.033
+   ],
+   "other square": [
+    0.002,
+    -0.001,
+    0.004
+   ]
+  },
+  "after 6": {
+   "R lands": [
+    0.385,
+    0.337,
+    0.434
+   ],
+   "M lands": [
+    0.068,
+    0.035,
+    0.099
+   ],
+   "other square": [
+    0.001,
+    -0.001,
+    0.004
+   ]
+  },
+  "after 7": {
+   "R lands": [
+    0.178,
+    0.149,
+    0.209
+   ],
+   "M lands": [
+    0.235,
+    0.186,
+    0.285
+   ],
+   "other square": [
+    0.002,
+    -0.0,
+    0.004
+   ]
+  },
+  "after 8": {
+   "R lands": [
+    0.032,
+    0.012,
+    0.051
+   ],
+   "M lands": [
+    0.41,
+    0.353,
+    0.471
+   ],
+   "other square": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "3 blanking a square: change in log-probability": {
+  "n own line / refuted": [
+   457,
+   561
+  ],
+  "after 1": {
+   "own top move, its reply's square": [
+    -0.314,
+    -0.548,
+    -0.124
+   ],
+   "own top move, control square": [
+    -0.017,
+    -0.029,
+    -0.005
+   ],
+   "refuted M, R's square": [
+    0.601,
+    0.333,
+    0.871
+   ],
+   "refuted M, control square": [
+    0.009,
+    -0.078,
+    0.085
+   ],
+   "refuted M, R's square minus control": [
+    0.592,
+    0.315,
+    0.864
+   ],
+   "own top move, reply minus control": [
+    -0.298,
+    -0.536,
+    -0.112
+   ]
+  },
+  "after 2": {
+   "own top move, its reply's square": [
+    -0.283,
+    -0.517,
+    -0.082
+   ],
+   "own top move, control square": [
+    -0.004,
+    -0.014,
+    0.006
+   ],
+   "refuted M, R's square": [
+    1.053,
+    0.781,
+    1.322
+   ],
+   "refuted M, control square": [
+    -0.013,
+    -0.08,
+    0.038
+   ],
+   "refuted M, R's square minus control": [
+    1.066,
+    0.79,
+    1.333
+   ],
+   "own top move, reply minus control": [
+    -0.279,
+    -0.508,
+    -0.088
+   ]
+  },
+  "after 3": {
+   "own top move, its reply's square": [
+    -0.16,
+    -0.357,
+    0.0
+   ],
+   "own top move, control square": [
+    0.002,
+    -0.008,
+    0.011
+   ],
+   "refuted M, R's square": [
+    1.448,
+    1.227,
+    1.678
+   ],
+   "refuted M, control square": [
+    -0.036,
+    -0.117,
+    0.019
+   ],
+   "refuted M, R's square minus control": [
+    1.483,
+    1.248,
+    1.716
+   ],
+   "own top move, reply minus control": [
+    -0.162,
+    -0.378,
+    -0.006
+   ]
+  },
+  "after 4": {
+   "own top move, its reply's square": [
+    -0.141,
+    -0.316,
+    -0.009
+   ],
+   "own top move, control square": [
+    0.007,
+    -0.001,
+    0.014
+   ],
+   "refuted M, R's square": [
+    1.422,
+    1.187,
+    1.636
+   ],
+   "refuted M, control square": [
+    -0.036,
+    -0.115,
+    0.013
+   ],
+   "refuted M, R's square minus control": [
+    1.457,
+    1.211,
+    1.69
+   ],
+   "own top move, reply minus control": [
+    -0.148,
+    -0.329,
+    -0.013
+   ]
+  },
+  "after 5": {
+   "own top move, its reply's square": [
+    -0.087,
+    -0.233,
+    0.03
+   ],
+   "own top move, control square": [
+    0.009,
+    0.002,
+    0.016
+   ],
+   "refuted M, R's square": [
+    1.475,
+    1.27,
+    1.677
+   ],
+   "refuted M, control square": [
+    0.008,
+    -0.006,
+    0.021
+   ],
+   "refuted M, R's square minus control": [
+    1.468,
+    1.247,
+    1.677
+   ],
+   "own top move, reply minus control": [
+    -0.096,
+    -0.241,
+    0.017
+   ]
+  },
+  "after 6": {
+   "own top move, its reply's square": [
+    -0.081,
+    -0.218,
+    0.019
+   ],
+   "own top move, control square": [
+    0.012,
+    0.007,
+    0.018
+   ],
+   "refuted M, R's square": [
+    1.166,
+    0.964,
+    1.364
+   ],
+   "refuted M, control square": [
+    0.015,
+    0.005,
+    0.025
+   ],
+   "refuted M, R's square minus control": [
+    1.152,
+    0.938,
+    1.355
+   ],
+   "own top move, reply minus control": [
+    -0.094,
+    -0.228,
+    0.009
+   ]
+  },
+  "after 7": {
+   "own top move, its reply's square": [
+    -0.076,
+    -0.208,
+    0.027
+   ],
+   "own top move, control square": [
+    0.013,
+    0.008,
+    0.019
+   ],
+   "refuted M, R's square": [
+    0.809,
+    0.624,
+    0.993
+   ],
+   "refuted M, control square": [
+    0.022,
+    0.016,
+    0.028
+   ],
+   "refuted M, R's square minus control": [
+    0.787,
+    0.602,
+    0.964
+   ],
+   "own top move, reply minus control": [
+    -0.089,
+    -0.217,
+    0.014
+   ]
+  },
+  "after 8": {
+   "own top move, its reply's square": [
+    -0.1,
+    -0.247,
+    0.016
+   ],
+   "own top move, control square": [
+    0.015,
+    0.01,
+    0.021
+   ],
+   "refuted M, R's square": [
+    0.498,
+    0.342,
+    0.661
+   ],
+   "refuted M, control square": [
+    0.014,
+    0.01,
+    0.018
+   ],
+   "refuted M, R's square minus control": [
+    0.485,
+    0.311,
+    0.64
+   ],
+   "own top move, reply minus control": [
+    -0.115,
+    -0.271,
+    0.001
+   ]
+  }
+ },
+ "4 as the opponent, plays R": [
+  0.895,
+  0.868,
+  0.92
+ ]
+}

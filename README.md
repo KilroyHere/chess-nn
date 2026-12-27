@@ -46,14 +46,19 @@ CPU only) found, among other things:
   attention layer; without them, agreement with Stockfish's move falls from 56.5% to 16.9%.
 - **Layer 1 is a lookup table.** Its two key heads can be replaced by a fixed (square, piece) table at a
   cost of 0.5 points.
-- **A queen-in-danger head.** Last-layer head 5 attends to the own queen 50% of the time when it is
-  attacked, 10% when it is safe, and raises queen moves. The 1M model has the same head.
+- **A piece-in-danger head, mostly for the queen.** Last-layer head 5 attends to the own queen 50% of the
+  time when it is attacked, 10% when it is safe, and raises queen moves. The 1M model has the same head.
 - **Decisions collect on the destination square** of the chosen move, not on the piece that moves.
 - **Found, then dropped.** In 62% of failed puzzles the right move was the favourite at some middle
-  layer; the last MLP drops it, mostly when it is a sacrifice. One pass plans its own next move but does
-  not weigh the opponent's reply, which is what search fixes (puzzle first moves 89.8% → 99.0%).
+  layer, and 45% of those are lost in the last two layers. The last MLP is the largest single cause, yet on
+  ordinary positions it is a useful check: it raises sound sacrifices and lowers unsound ones.
+- **It weighs the opponent's reply, through a circuit we can trace.** Early heads mark danger on the square
+  where the reply would land; later heads read that mark from each square a move could land on. Quiet replies
+  (no capture, no check) are marked more faintly, though in our test the 9M finds 92% of them one move later.
+  Tree search helps with what one pass misses (puzzle first moves 89.8% → 99.0%).
 
-Write-ups: [`experiments/interp/PHASE_A_REPORT.md`](experiments/interp/PHASE_A_REPORT.md). The site's
+Paper-style write-up of the reply circuit: [`experiments/interp/paper/PAPER.md`](experiments/interp/paper/PAPER.md).
+All findings: [`experiments/interp/PHASE_A_REPORT.md`](experiments/interp/PHASE_A_REPORT.md). The site's
 “What's inside” tour shows five of these on the board.
 
 ## What did not work

@@ -1,6 +1,6 @@
 # The reply circuit: how a searchless chess transformer weighs the opponent's answer
 
-*Draft, 27 December 2026. Models, data and code: the chess-nn repository. Experiment notes A1–A18 hold the full detail.*
+*Draft, 27 December 2026. Models, data and code: the chess-nn repository. Experiment notes A1–A19 hold the full detail.*
 
 ## Abstract
 
@@ -10,7 +10,8 @@ pass) and a 1M one (2347). We edit positions by moving a single bystander piece 
 Over 561 such cases the networks do use the reply. Turning it off raises the refuted move by 3.4 logits in the 9M (95% interval 3.1–3.7). The effect belongs to the move, not to the piece that makes it. We then trace a
 circuit with four steps. Early heads, on the square where the reply lands, look back along the attack at the piece that will reply. MLPs there write a danger mark. Later heads read the mark from each square a move could
 land on. The last MLPs there turn it into a verdict. On held-out cases 12 of 63 parts write 94% of the mark, and holding seven later heads at their "no danger" outputs removes 82% of its effect. On a second, fresh set the
-writing half holds up fully, but the reading half is more spread out (37%). The 1M model has the same steps in other heads.
+writing half holds up fully, but the reading half is more spread out (37%). The 1M model has the same steps in other heads. Pawn, an independently trained 0.94M network that is not told which pieces attack what,
+also uses the reply and holds it on the same square.
 
 The circuit explains a weakness. When the refutation is quiet, neither a capture nor a check, the same parts mark the same square about half as strongly, and the heads that usually read the mark look at it a third as much.
 Yet one move later, playing the opponent, both networks find that reply in about 90% of cases or more. They know the answer but do not bring all of it forward.
@@ -32,7 +33,7 @@ nothing to lose. The question needs positions where the reply *decides* whether 
 **What we add**, as far as our literature search shows (Section 2):
 
 1. A paired-edit test showing that the opponent's refutation is used causally, across hundreds of positions and with matched controls, and that its effect is specific to the move it punishes.
-2. A circuit for it, down to heads and MLP layers, scored on positions not used to find it and repeated on a second network.
+2. A circuit for it, down to heads and MLP layers, scored on positions not used to find it and repeated on a second network. The basic effect also holds in Pawn, a network trained by others.
 3. How one danger mark becomes a different message for each candidate move.
 4. A mechanism for a known weakness: quiet refutations are written in the usual place, more faintly, and mostly missed by the usual readers.
 
@@ -49,8 +50,9 @@ Their method is finer-grained than ours. Ours is narrower and statistical: one c
 **When good moves are dropped.** Sandmann et al. [5] show that correct puzzle solutions often appear in Leela's middle layers and are overridden late, and give causal evidence for safety priors. We see the same dropping, but in our
 9M the last MLP is not a blunt prior: it raises sound sacrifices and lowers unsound ones (Section 5).
 
-**The reply in small networks.** A December 2026 preprint on Pawn, a network of under one million parameters [6], argues that the opponent's reply is weakly represented and carries almost no weight in the choice. We could
-read only its search listing, not the paper. Our 1M model is a different network, and our test finds that it does use the reply, though less than it should when the reply is quiet.
+**The reply in small networks.** Dubray [6] studies Pawn, a 0.94M-parameter network with no told board relations. He finds that it reads attacks and hanging pieces correctly before its blunders, and that it finds the refutation
+of 467 of its 651 blunders itself when it plays the other side. He also concludes that the opponent's reply "carries almost no weight in the choice". The first two findings agree with ours. The third seems to conflict, but his causal tests take the reply on
+Pawn's own chosen line, where it seldom refutes the move, the setting of the null results above. We ran our test on Pawn itself (Section 4.6).
 
 **Features and automatic explanations.** Sparse features for piece movement are known in Leela [4], and rule-like legal-move neurons in Othello networks [7]. LLM-written explanations scored by simulation go back to Bills et al. [8]. Skill
 level shifts attention work deeper in a human-like chess transformer [9].
@@ -153,6 +155,30 @@ Heads read the danger from every square a move could land on, not only from M's.
 Is the whole response weaker? Per point of win probability it is 0.53 of the forcing one in the 1M (0.21–0.99), which meets our pre-set mark, and 0.62 in the 9M (0.30–1.10), which **does not**. Pooling all cases puts both below 1 (0.66, 0.44–0.92, and 0.60, 0.38–0.86), but
 that was not the planned test.
 
+### 4.6 The same test on Pawn
+
+Pawn [6] is a useful outside check: another author's network, another training recipe, no teacher, and no told attack relations. Our copy reproduces its published puzzle score (74.6% of 10,000). We ran it on the cases of Section 4.1, next to an early 1M model of ours trained on about as many positions, also without a teacher.
+
+| 561 reply cases, same positions | Pawn | Ours, early 1M | Ours, 1M | Ours, 9M |
+|---|---|---|---|---|
+| Layers; told attack relations; teacher | 8; no; no | 8; yes; no | 14; yes; yes | 13; yes; yes |
+| Rescue − control, logits | +2.43 (2.18 to 2.69) | +2.86 (2.58 to 3.14) | +3.14 (2.85 to 3.44) | +3.41 (3.12 to 3.71) |
+| Response relative to static cases | **66%** (58–76) | **69%** (60–79) | **69%** (60–78) | **71%** (63–80) |
+| Danger on the reply's landing square, at its peak | 55% (50–60), after 5 | 49% (45–54), after 5 | 48% (44–52), after 8 | 48% (45–52), after 7 |
+| Our move's landing square, last layer | 41% (35–47) | 25% (20–30) | 23% (18–27) | 23% (18–28) |
+| Blanking the reply's square: refuted move, at its peak | +1.48 (1.25 to 1.72) | +1.80 (1.62 to 1.96) | +2.08 (1.89 to 2.28) | +2.15 (1.97 to 2.33) |
+| Same, for the network's own top move, over all layers | −0.30 to −0.09 | −0.04 to 0.00 | −0.01 to +0.03 | −0.02 to +0.01 |
+| Plays the refutation one move later | 90% (87–92) | 92% (89–94) | 95% (93–97) | 96% (94–98) |
+
+Shares are of M's rise against the best move; blanking is the change in log-probability, less that of a matched other square.
+
+- **Pawn uses the reply,** at two thirds of its response to a plain recapture, close to our networks. Our pre-set mark was 25%.
+- **It holds the danger in the same place.** The reply's landing square carries most after layer 5 of 8, and our move's landing square takes over by layer 8 (41%, 35–47). Unrelated squares carry nothing.
+- **The two tests differ, more than the networks.** Blanking the reply's square raises a *refuted* move strongly in Pawn, but moves its *own* top move little, as Dubray reports. On these positions the small effect on Pawn's own move is not quite nothing: −0.30 after layer 1 and
+  about −0.1 from layer 5, just past the 0.1 margin we had set. In our networks it is close to zero.
+
+So "almost no weight" holds for the line Pawn has already chosen. When the reply decides whether a move is good, it has weight in Pawn too. We did not trace Pawn's heads, and did not repeat Dubray's tests on moves into an attack.
+
 ## 5. Around the circuit
 
 **The last MLP is a check, not a veto.** Over 991 pairs of a sound and an unsound sacrifice in the same position, the 9M's last MLP moves sound ones by +4.2 logits and unsound ones by −1.6 (338 test pairs). Among sacrifices the network already took seriously,
@@ -180,12 +206,12 @@ We list these because each came from a method others may use.
 ## 7. Limitations
 
 - **Selected positions.** One clear refutation, stopped by moving one piece. Messier positions, long combinations and replies that work only together are not covered. M came from the 9M's own top choices.
-- **Two related networks,** both told the board's attack relations. A network that must learn them may do step 1 differently. We did not test Leela.
+- **The circuit is traced only in our two related networks,** both told the board's attack relations. Pawn, which is not told them, uses the reply and holds it on the same square, but we did not trace its heads. We did not test Leela.
 - **Patching.** Swapping parts between similar boards keeps activations realistic, but parts can stand in for each other, and an MLP's output includes what earlier heads brought in. The four steps are an order of events, not a clean division of credit.
 - **Shares are ratios** and noisy for the smaller sets. The fresh cases (147) and the quiet test cases (106) are the weakest links.
 - **Many tests on shared data.** The 561 reply cases served several experiments. Only the held-out halves and the fresh sets are clean.
 - **Not shown:** that moves are played out internally, or that training on quiet refutations would help.
-- **The literature check** covers what we could find and read by December 2026. We read refs. 2–5 and 9 in part, and only the search listing of ref. 6.
+- **The literature check** covers what we could find and read by December 2026. We read refs. 2–5 and 9 in part, and ref. 6 in full.
 
 ## 8. Reproducing this
 
@@ -197,6 +223,7 @@ Everything ran on four CPU cores, except the LLM calls ($11.11 at list price). F
 | 4.2, 4.3 | [A14](../A14_reply_test.md), [A16](../A16_reply_circuit.md) | `reply_strict.py`, `reply_circuit.py` |
 | 4.4 | [A17](../A17_per_move.md) | `per_move.py`, `per_move_heads.py` |
 | 4.5 | [A18](../A18_quiet_replies.md) | `quiet_data.py`, `quiet_test.py`, `quiet_desc.py` |
+| 4.6 | [A19](../A19_pawn.md) | `pawn_reply.py` |
 | 5 | [A13](../A13_safety_bias.md), [pilot](../PILOT_RESULTS.md) | `safety_pairs.py`, `pilot.py`, `move_features.py` |
 
 ## References
@@ -206,7 +233,7 @@ Everything ran on four CPU cores, except the LLM calls ($11.11 at list price). F
 3. Cruz. *Understanding the learned look-ahead behavior of chess neural networks.* 2025. [arXiv:2505.21552](https://arxiv.org/abs/2505.21552)
 4. Lin et al. *Tracing the Thought of a Grandmaster-level Chess-Playing Transformer.* 2026. [arXiv:2604.10158](https://arxiv.org/abs/2604.10158)
 5. Sandmann, Lapuschkin, Samek. *The Algorithm Is Not the Behavior: Learned Priors Override Look-Ahead in a Chess-Playing Neural Network.* NeurIPS 2026. [arXiv:2508.21380](https://arxiv.org/abs/2508.21380)
-6. *Right Board, Wrong Move: A STAR Reading of a Small Chess Transformer.* Preprint, December 2026. [preprints.org 202612.1122](https://www.preprints.org/manuscript/202612.1122) (listing only)
+6. Dubray. *Right Board, Wrong Move: A STAR Reading of a Small Chess Transformer.* Preprint, not peer-reviewed, December 2026. [preprints.org 202612.1122](https://www.preprints.org/manuscript/202612.1122). Pawn itself: Joshi, [github.com/d3xvn/pawn](https://github.com/d3xvn/pawn)
 7. Singh, Wen, Medicherla, Karvonen, Rager. *Automatically Finding Rule-Based Neurons in OthelloGPT.* 2025. [arXiv:2511.00059](https://arxiv.org/abs/2511.00059) (abstract only)
 8. Bills et al. *Language models can explain neurons in language models.* OpenAI, 2023. [link](https://openai.com/index/language-models-can-explain-neurons-in-language-models/)
 9. Litman. *Increasing Skill Level Recruits Deeper Attention Layers in a Frozen Chess Transformer.* 2026. [arXiv:2609.23917](https://arxiv.org/abs/2609.23917)

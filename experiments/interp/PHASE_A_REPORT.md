@@ -20,6 +20,7 @@ controls and caveats:
 | A9 the MLPs, layer by layer | [A9_mlp_ablations.md](A9_mlp_ablations.md) | `tools/mlp_ablation.py` |
 | A10 what drops a found move | [A10_dropped_moves.md](A10_dropped_moves.md) | `tools/dropped_move.py`, `tools/dropped_followup.py` |
 | LLM pilot | [PILOT_RESULTS.md](PILOT_RESULTS.md) | `tools/pilot.py`, `tools/move_features.py` |
+| A19 the reply test on Pawn | [A19_pawn.md](A19_pawn.md) | `tools/pawn_reply.py` |
 | A18 quiet replies | [A18_quiet_replies.md](A18_quiet_replies.md) | `tools/quiet_data.py`, `tools/quiet_test.py` |
 | A17 the per-move step | [A17_per_move.md](A17_per_move.md) | `tools/per_move.py`, `tools/per_move_heads.py` |
 | A16 the reply circuit | [A16_reply_circuit.md](A16_reply_circuit.md) | `tools/reply_circuit.py` |
@@ -146,6 +147,9 @@ inconclusive by its fixed rule.
 **15. Quiet replies are known but underused** ([A18](A18_quiet_replies.md)). When the refutation is neither a capture nor a check, the danger is written on the same square by the same parts, at about half the strength, and the
 heads that usually pick it up look a third as much. The response per point of win probability is 0.62 of that to forcing replies in the 9M (0.30–1.10, not settled) and 0.53 in the 1M (0.21–0.99). One move later, as the
 opponent, the network plays the quiet refutation in 90–96% of cases.
+
+**16. The original Pawn uses the reply too** ([A19](A19_pawn.md)). Dubray's preprint on Pawn concludes that the reply carries almost no weight. On our cases Pawn responds at 66% of the static rate (our networks 69–71%) and holds the
+danger on the same square, without being told attack relations. His tests take the reply on Pawn's own chosen line, where it seldom refutes the move; there the effect is small in every network.
 
 ## What is not understood
 
