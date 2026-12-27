@@ -56,7 +56,7 @@ Claude Opus 5.6 for both roles, through the Batch API at half price ($2 / $10 pe
 
 | Step | Calls | Assumed tokens per call (in / out) | Cost |
 |---|---|---|---|
-| Trial run at list price: 2 explainer + 6 simulator calls | 8 | as below | ~$0.40 |
+| Trial run at list price: 2 explainer + 6 simulator calls | 8 | as below | ~$0.60 |
 | Explainer | 40 | 6,000 / 4,000 | $2.08 |
 | Simulator | 440 | 3,000 / 2,500 | $13.64 |
 | **Total** | 488 | | **~$16** |
