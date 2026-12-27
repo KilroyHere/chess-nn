@@ -33,7 +33,7 @@ header .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .brand{font:700 20px/1 "Inter Tight",Inter,sans-serif;text-decoration:none;display:flex;align-items:center;gap:10px}
 .brand img{width:26px;height:26px}
 header nav{margin-left:auto;display:flex;gap:20px;font-size:15px}
-header nav a{text-decoration:none;opacity:.85}header nav a:hover{opacity:1;text-decoration:underline}
+header nav a{text-decoration:none;opacity:.85;white-space:nowrap}header nav a:hover{opacity:1;text-decoration:underline}
 
 /* studio: one board, one panel */
 #studio{padding-top:clamp(18px,2.6vw,36px)}
@@ -206,6 +206,69 @@ h1{font:700 clamp(28px,2.9vw,38px)/1.08 "Inter Tight",Inter,sans-serif;margin:0 
 footer{color:var(--mute);font-size:14px}
 footer p{margin:0 0 6px;max-width:90ch}
 
+
+/* tour bar under the board */
+.tourbar{margin-top:12px;background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 20px -12px rgba(228,87,46,.6)}
+.tb-h{margin:0;font:700 17px/1.25 "Inter Tight",Inter,sans-serif}
+.tb-h span{display:block;font:500 12px/1.3 Inter,sans-serif;color:var(--acc-ink);text-transform:uppercase;letter-spacing:.06em}
+.tb-c{margin:0;font-size:15px}
+.tb-row{display:flex;gap:8px;flex-wrap:wrap}.tb-row .btn{flex:0 1 auto}.tb-x{margin-left:auto;flex:none!important;width:42px;padding:0}
+
+/* what's inside */
+#inside,#tried{border-top:1px solid var(--line)}
+.sec-lede{margin:0;max-width:80ch}
+.stops{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.stop{position:relative;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel);transition:border-color .15s,box-shadow .15s}
+.stop[data-on]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.stop h3{margin:0;font:700 17px/1.2 "Inter Tight",Inter,sans-serif;text-wrap:balance}
+.stop p{margin:0;font-size:14.5px}
+.st-n{font:700 13px/1 "Inter Tight",Inter,sans-serif;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--on);color:#fff}
+.st-k{color:var(--mute)}.st-k b{display:block;font:700 20px/1.15 "Inter Tight",Inter,sans-serif;color:var(--acc-ink)}
+.stop .show{margin-top:auto;flex:none}
+.more{margin-top:18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 24px}
+.more h3{margin:0 0 4px;font:700 16px/1.25 "Inter Tight",Inter,sans-serif}
+.more p{margin:0 0 6px;font-size:14.5px;color:var(--mute)}
+.pv{display:grid;gap:3px}
+.pv span{display:grid;grid-template-columns:4.2em minmax(0,1fr) 2.2em;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+.pv i{display:block;height:8px;border-radius:4px;background:var(--ink);opacity:.75}
+.pv em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+
+/* what we tried: dot plot */
+.dp-card{margin-top:18px;padding:16px 18px}
+.dp{display:grid;gap:2px}
+.dp-axis{position:relative;height:18px;margin-left:calc(min(38%,300px) + 14px);margin-right:calc(5.5em + 14px);font-size:12px;color:var(--mute)}
+.dp-axis span{position:absolute;transform:translateX(-50%)}
+.dp-row{display:grid;grid-template-columns:min(38%,300px) minmax(0,1fr) 5.5em;gap:14px;align-items:center;padding:6px 0;border-radius:8px;outline-offset:2px}
+.dp-row:hover,.dp-row:focus-visible{background:light-dark(#f4f6f2,#111915)}
+.dp-l b{display:block;font-weight:600;font-size:15px}.dp-l span{display:block;font-size:13px;color:var(--mute)}
+.dp-plot{position:relative;height:28px}
+.dp-grid{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.dp-ref{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--mute);opacity:.6}
+.dp-ci{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink);opacity:.45;border-radius:1px}
+.dp-dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--panel)}
+.dp-row.base .dp-dot{background:var(--panel);box-shadow:inset 0 0 0 2px var(--ink),0 0 0 2px var(--panel)}
+.dp-tip{position:absolute;bottom:calc(100% + 2px);transform:translateX(-50%);background:rgba(20,26,22,.94);color:#fff;font-size:12px;padding:3px 7px;border-radius:5px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:2}
+.dp-row:hover .dp-tip,.dp-row:focus-visible .dp-tip{opacity:1}
+.dp-v{text-align:right}.dp-v b{display:block;font:700 17px/1.1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}.dp-v span{font-size:13px;color:var(--mute)}
+.dp-table{margin-top:10px;font-size:14px}.dp-table summary{cursor:pointer;color:var(--mute)}
+.dp-table table{border-collapse:collapse;margin-top:8px;width:100%}
+.dp-table th,.dp-table td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}
+.dp-table td:nth-child(n+3),.dp-table th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.tried-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px;margin-top:16px}
+.tried-notes p{margin:0;font-size:15px}
+
+/* told vs learned */
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.tl-col{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel);border-top:3px solid var(--mute)}
+.tl-col.learned{border-top-color:var(--acc)}.tl-col.miss{border-top-color:var(--alt)}
+.tl-col h3{margin:0;font:700 17px/1.2 "Inter Tight",Inter,sans-serif}
+.tl-col ul{margin:8px 0 0;padding-left:1.1em;display:grid;gap:4px;font-size:14.5px}
+@media (max-width:1100px){.stops{grid-template-columns:repeat(3,minmax(0,1fr))}.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.tried-notes,.tl{grid-template-columns:minmax(0,1fr)}}
+@media (hover:none){.dp-row:hover .dp-tip{opacity:0}}
+@media (max-width:640px){header nav{gap:14px;font-size:14px;overflow-x:auto;max-width:100%;scrollbar-width:none;padding-bottom:2px}
+  .stops,.more{grid-template-columns:minmax(0,1fr)}
+  .dp-row{grid-template-columns:minmax(0,1fr) 4.5em;row-gap:2px}.dp-plot{grid-column:1/-1;grid-row:2}.dp-axis{margin-left:0;margin-right:0}}
 @media (max-width:900px){
   .studio{grid-template-columns:minmax(0,1fr)}
   .stage{width:100%;justify-self:stretch;position:static}
@@ -229,7 +292,7 @@ footer p{margin:0 0 6px;max-width:90ch}
 <header class="band" style="padding-block:14px">
   <div class="wrap">
     <a class="brand" href="./"><img src="pieces/wN.svg" alt="">chess-nn</a>
-    <nav><a href="#studio">Play</a><a href="#network">The network</a><a href="#numbers">Results</a><a href="https://github.com/KilroyHere/chess-nn">Code</a></nav>
+    <nav><a href="#studio">Play</a><a href="#inside">Inside</a><a href="#tried">Experiments</a><a href="#network">Network</a><a href="#numbers">Results</a><a href="https://github.com/KilroyHere/chess-nn">Code</a></nav>
   </div>
 </header>
 
@@ -242,6 +305,7 @@ footer p{margin:0 0 6px;max-width:90ch}
         <div id="status" role="status" aria-live="polite">Loading</div>
         <p id="result" hidden></p>
       </div>
+      <div id="tourbar" class="tourbar" hidden aria-live="polite"></div>
     </div>
 
     <div class="panel">
@@ -307,11 +371,79 @@ footer p{margin:0 0 6px;max-width:90ch}
   </div>
 </section>
 
+<section id="inside" class="band">
+  <div class="wrap">
+    <h2 class="h2">What's inside</h2>
+    <p class="mute sec-lede">An interpretability study of the 9M model: all 104 attention heads, the MLPs, and thousands of positions it gets right and wrong. Five findings you can see on the board:</p>
+    <ol class="stops">
+      <li class="stop" data-stop="told"><span class="st-n">1</span>
+        <h3>It is told the geometry</h3>
+        <p>Before the network runs, code works out exact facts about every pair of squares: what attacks what, clear lines, pins, knight jumps. They steer attention in every layer.</p>
+        <p class="st-k"><b>56.5% → 16.9%</b> agreement with Stockfish's move when they are taken away</p>
+        <button class="btn show" data-show="told">Show me on the board</button></li>
+      <li class="stop" data-stop="lookup"><span class="st-n">2</span>
+        <h3>Its first layer is a lookup table</h3>
+        <p>Two heads of layer 1 rebuild the board at the scale the rest of the network uses; one mostly looks at its own square. Replace both with a fixed table of (square, piece) and almost nothing is lost. The most important heads are plumbing, not reasoning.</p>
+        <p class="st-k"><b>−0.5 points</b> of agreement with the table in their place</p>
+        <button class="btn show" data-show="lookup">Show me on the board</button></li>
+      <li class="stop" data-stop="queen"><span class="st-n">3</span>
+        <h3>One head watches for a queen in danger</h3>
+        <p>Head 5 of the last layer looks at your own queen far more when it is attacked. The “attacked” signal sits on the queen's own square, and the head pushes queen moves up. The 1M model grew the same head on its own.</p>
+        <p class="st-k"><b>50% vs 10%</b> of its attention on the queen, attacked vs safe</p>
+        <button class="btn show" data-show="queen">Show me on the board</button></li>
+      <li class="stop" data-stop="dropped"><span class="st-n">4</span>
+        <h3>It finds the right move, then drops it</h3>
+        <p>Read its choice after every layer and you can watch a decision form. When it fails a puzzle, the right move was usually its favourite somewhere in the middle. The last layer's MLP does most of the dropping, mostly of sacrifices: a learned safety rule.</p>
+        <p class="st-k"><b>62%</b> of failed puzzles: found mid-network, then dropped</p>
+        <button class="btn show" data-show="dropped">Show me on the board</button></li>
+      <li class="stop" data-stop="search"><span class="st-n">5</span>
+        <h3>Search catches what one pass drops</h3>
+        <p>Tree search asks the same network 128 times, trying each idea and judging what follows. One pass plans its own next move but does not weigh your best reply; search does.</p>
+        <p class="st-k"><b>89.8% → 99.0%</b> of puzzle first moves right, one pass vs search</p>
+        <button class="btn show" data-show="search">Show me on the board</button></li>
+    </ol>
+    <div class="more">
+      <div><h3>Decisions collect on the destination square</h3><p>Remove one piece so the best move changes, and trace where the change travels: it ends up on the square the chosen piece moves <em>to</em> (61% of the effect), almost never on the square it moves from.</p></div>
+      <div><h3>It plans its own next move, not your reply</h3><p>While choosing a move, it already represents where its <em>next</em> move will land (right 40% of the time out of 64 squares), and erasing that hurts the choice. Your best reply is readable too, but erasing it changes nothing: it is not used.</p></div>
+      <div><h3>It learned piece values nobody gave it</h3><p class="pv" role="img" aria-label="Learned piece values: pawn 1, knight 3.6, bishop 3.9, rook 4.5, queen 6.8"><span>Pawn<i style="width:15%"></i><em>1</em></span><span>Knight<i style="width:53%"></i><em>3.6</em></span><span>Bishop<i style="width:57%"></i><em>3.9</em></span><span>Rook<i style="width:66%"></i><em>4.5</em></span><span>Queen<i style="width:100%"></i><em>6.8</em></span></p><p>The value head's worth of each piece in the middlegame, from positions alone. Its verdicts match Stockfish's (correlation 0.97).</p></div>
+      <div><h3>The 1M and 9M are the same kind of network</h3><p>The same layer-1 lookup, the same reliance on the told facts, the same queen watcher. They play the same move 86% of the time; the 9M settles on it earlier in its depth.</p></div>
+    </div>
+    <p class="cap">Full write-ups, with numbers, controls and caveats: <a href="https://github.com/KilroyHere/chess-nn/blob/main/experiments/interp/PHASE_A_REPORT.md">experiments/interp</a>.</p>
+  </div>
+</section>
+
+<section id="tried" class="band">
+  <div class="wrap">
+    <h2 class="h2">What we tried: making it think before it moves</h2>
+    <p class="mute sec-lede">The findings point at one weakness: one pass does not look at what happens next. So we gave the network a scratchpad of imagined future moves and tested ways to use it. Every arm was the same 13-layer network on the same 20M training positions, with its success criteria written down before it ran.</p>
+    <div id="tried-chart" class="card dp-card"></div>
+    <div class="tried-notes">
+      <p><b>Refinement helps, modestly.</b> Guessing the likely lines and rereading them is worth +29 Elo for about twice the compute per move. More passes buy nothing.</p>
+      <p><b>Diffusion did not.</b> The first recipe showed the true future moves during training, and the network learned to lean on them (about 50 Elo lost). The fix recovered that but still fell short of one pass, and more denoising steps never helped.</p>
+      <p><b>Neither did predicting future boards, or recirculation</b> (feeding the last layers' state back into the middle, untrained): 96 settings, none helped on held-out positions.</p>
+    </div>
+    <p class="cap">Other choices tested the same way: 18 layers × 216 instead of 13 × 256 (+24, short of the +25 bar, kept 13 × 256); less teacher in the training mix (−43, kept the teacher). Records: <a href="https://github.com/KilroyHere/chess-nn/blob/main/experiments/diff20/RESULTS.md">diffusion and refinement</a>, <a href="https://github.com/KilroyHere/chess-nn/blob/main/experiments/n9/LEDGER.md">the 9M pilot</a>, <a href="https://github.com/KilroyHere/chess-nn/blob/main/experiments/recirc/RESULTS.md">recirculation</a>.</p>
+  </div>
+</section>
+
 <section id="network" class="band">
   <div class="wrap">
     <h2 class="h2">The network</h2>
     <p class="mute" id="arch-p" style="margin:0"></p>
     <ol id="arch" class="arch"></ol>
+    <div class="tl">
+      <div class="tl-col"><h3>Told</h3><p class="small">computed by code and handed in</p><ul>
+        <li>The board, as 64 squares seen from the side to move</li>
+        <li>Ten exact relations between every pair of squares: attacks and defences, clear lines, pins and x-rays, knight jumps, king steps</li>
+        <li>Which moves are legal: illegal ones are masked out, and the policy never learned the rules itself</li></ul></div>
+      <div class="tl-col learned"><h3>Learned</h3><p class="small">from 254M positions and Stockfish's choices</p><ul>
+        <li>What each piece is worth, and who is winning</li>
+        <li>Which piece is in danger, and its own follow-up move</li>
+        <li>Where a decision lives: on the destination square</li></ul></div>
+      <div class="tl-col miss"><h3>Missed</h3><p class="small">what search has to supply</p><ul>
+        <li>Your best reply to its move: readable inside it, but not used</li>
+        <li>Sacrifices: a late safety habit overrides moves that give material away</li></ul></div>
+    </div>
     <p class="cap">Relation bias: before each attention step, every pair of squares gets a learned bonus for the exact relations between them: attacks, defences, clear lines, pins. The Relations lens shows that input. Trained on 254M positions from the Lichess evaluation database, with a 4M-parameter teacher's move choices mixed into Stockfish's (80/20). No hand-written evaluation.</p>
   </div>
 </section>
@@ -336,5 +468,7 @@ footer p{margin:0 0 6px;max-width:90ch}
 
 <script type="module" src="js/app.js"></script>
 <script type="module" src="js/lens.js"></script>
+<script type="module" src="js/tour.js"></script>
+<script type="module" src="js/tried.js"></script>
 </body>
 </html>

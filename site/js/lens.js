@@ -2,7 +2,7 @@
 // network itself (board -> relations -> layers -> policy / value -> search). Each stage shows a live
 // preview of the current position; clicking it applies its lens to the board and opens its detail.
 // Hovering anything (a move, a square, a layer, a head) lights up its counterpart.
-import { ELO, board, state } from "./app.js";
+import { ELO, board, loadPosition, setModel, state } from "./app.js";
 import { encode, legalMoves, MODELS, net, sqIndex, sqName } from "./net.js";
 import { analyse, mcts, principalVariation } from "./search.js";
 import { store } from "./store.js";
@@ -613,3 +613,19 @@ function renderArch() {
 }
 renderArch();
 setLens("policy");
+
+/** Set up a position and a lens from code (the guided tour, tour.js): always on the 9M model.
+ *  opts: fen, note, lens, and optionally sub ("attention" | "choice"), layer and head (0-based), q (square),
+ *  rel (a RELS id), psub, sims. */
+export function showMe(o) {
+  setModel("n9");
+  loadPosition(o.fen, o.note || "");
+  if (o.sub) L.sub = o.sub;
+  if (o.psub) L.psub = o.psub;
+  if (o.layer != null) L.layer = o.layer;
+  if (o.head != null) L.head = o.head;
+  if (o.q) L.q = o.q;
+  if (o.rel) L.rel = o.rel;
+  if (o.sims) L.sims = o.sims;
+  setLens(o.lens);
+}

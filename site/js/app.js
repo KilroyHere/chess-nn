@@ -129,6 +129,12 @@ function renderModeInfo() {
 }
 
 const restart = () => { token++; state.thinking = false; refresh(); };
+/** Switch model from code (the guided tour), keeping the model buttons in step. */
+export function setModel(v) {
+  if (store.model === v) return;
+  for (const x of $("model").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x.dataset.v === v));
+  store.set("model", v); renderModeInfo(); restart();
+}
 segmented("model", (v) => { store.set("model", v); renderModeInfo(); restart(); });
 segmented("mode", (v) => { store.set("mode", v); renderModeInfo(); if (store.game.turn() !== store.human) restart(); });
 segmented("side", (v) => {
@@ -158,8 +164,8 @@ export const EXAMPLES = [
     note: "White to move: the king is shut in by its own pawns." },
   { id: "scholar", name: "Defending against Scholar's mate", fen: "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
     note: "Black to move: queen and bishop both aim at f7. Look at f7 in the Relations stage." },
-  { id: "pin", name: "A pin: Queen's Gambit, Bg5", fen: "rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4",
-    note: "Black to move: the bishop on g5 pins the f6 knight to the queen. In Relations, pick g5 and \u201cThrough their piece\u201d." },
+  { id: "pin", name: "A pin: Queen's Gambit, Bg5", fen: "r1bqkb1r/pppn1ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR w KQkq - 4 5",
+    note: "White to move: the bishop on g5 pins the f6 knight to the black queen. In Relations, pick g5 and \u201cThrough their piece\u201d." },
   { id: "lucena", name: "Lucena position (rook endgame)", fen: "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
     note: "White to move: the classic winning method in rook endgames." },
   { id: "kp", name: "King and pawn endgame", fen: "8/8/8/4k3/8/4K3/4P3/8 w - - 0 1",
