@@ -59,7 +59,8 @@ def one(f, r2, M, XM, names):
         good = lambda i: legal.setdefault(i, board_of(E[i], X_[i]).is_valid())
         for k, c in test:
             if n[k] >= 40 or r in seen[k]: continue
-            for i in np.flatnonzero((V[:, c[0]] > c[1]) != c[2]):
+            before = [d for d in C[:k] if d[0] != c[0]]  # a later condition only counts if the earlier ones stay true
+            for i in np.flatnonzero(((V[:, c[0]] > c[1]) != c[2]) & hold(V, before)):
                 q = [j for j in np.flatnonzero(keep & (own == own[i])) if good(j)] if good(i) else []
                 if not q: continue
                 j = min(q, key=lambda j: abs(val[j] - val[i])); seen[k].add(r); n[k] += 1

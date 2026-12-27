@@ -16,3 +16,5 @@ Written 2026-12-27 after T1 ([RESULTS.md](RESULTS.md)) and before this run. T1's
 | C3 relational facts are learned | share of features losing ≥ 0.2 R² without relational facts: trained ≥ 3%, random network ≤ 1% |
 
 Output: `catalogue.json`, one entry per described feature with its tree, the tested conditions and the verdict.
+
+**Amendment, before any result:** an edit that flips a later condition must leave the earlier conditions on the path true (other facts), so that a later condition gets no credit for the root's effect.
