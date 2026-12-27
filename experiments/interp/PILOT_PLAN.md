@@ -79,3 +79,14 @@ What is sent: chess positions, moves and measured numbers. No personal data, wei
 - The LLM reads **measurements we chose**, not raw activations. A pass means "an LLM can turn good measurements into a correct, predictive explanation", not "it reads the network's mind".
 - For known targets the highlighted squares come from our own hypotheses, which helps the explainer. The unknown features do not have that help.
 - Explainer and simulator are the same model and may share blind spots. Ten targets give a direction, not a general rate.
+
+## Details fixed before the first call (2026-12-27)
+
+The user approved Opus 5.6 in both roles with a $20 cap. Code: `tools/pilot.py` (prompts, our explanations, splits, spend guard, scoring), `tools/pilot_features.py`.
+
+- **Amendment:** an unknown feature must also be active on 0.5–20% of squares, or there is nothing to test. 1,502 of 2,048 were eligible; the five picked have a KL of 0.007–0.014 when removed
+  (`pilot_features.json`). Each gets 60 active squares, 30 silent squares with the same kinds of piece, and 30 random silent ones.
+- **Numbers** are rescaled to 0–100 between the target's 2nd and 98th percentile, the same way for every target.
+- **Recovery** is the ratio of the mean gains over qualifying targets. The two LLM explanations per target are scored separately and averaged.
+- **Missing answers** are asked for again in the next run of the same stage; cases still missing in any arm are left out of all arms.
+- **Trial** uses spare K1 and K4 cases that are never scored.

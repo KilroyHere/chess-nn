@@ -1,0 +1,55 @@
+{
+ "eligible": 1502,
+ "picked": [
+  {
+   "target": "U1",
+   "feature": 359,
+   "mean KL when removed": 0.0137,
+   "active on": 0.1043,
+   "best simple label": [
+    "Stockfish to-square",
+    0.5971234440803528
+   ]
+  },
+  {
+   "target": "U2",
+   "feature": 1993,
+   "mean KL when removed": 0.0131,
+   "active on": 0.0849,
+   "best simple label": [
+    "Stockfish to-square",
+    0.607339084148407
+   ]
+  },
+  {
+   "target": "U3",
+   "feature": 1189,
+   "mean KL when removed": 0.0095,
+   "active on": 0.0633,
+   "best simple label": [
+    "own piece hanging (attacked, undefended)",
+    0.5694295167922974
+   ]
+  },
+  {
+   "target": "U4",
+   "feature": 636,
+   "mean KL when removed": 0.0079,
+   "active on": 0.0838,
+   "best simple label": [
+    "Stockfish to-square",
+    0.598425030708313
+   ]
+  },
+  {
+   "target": "U5",
+   "feature": 1333,
+   "mean KL when removed": 0.0071,
+   "active on": 0.0209,
+   "best simple label": [
+    "own piece hanging (attacked, undefended)",
+    0.8557093739509583
+   ]
+  }
+ ]
+}
